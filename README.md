@@ -4,7 +4,7 @@ Static website for the Creative Vision & Multimedia Lab at Chung-Ang University.
 
 ## Local preview
 
-Run `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000`. Serving over HTTP allows the browser to load the JSON data. The custom 404 page uses root-relative navigation for the organization's root GitHub Pages site.
+Run `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000`. Serving over HTTP allows the browser to load the JSON data. The sole official website is [CMLab](https://cmlab-korea.github.io/).
 
 ## Data security
 
@@ -24,6 +24,7 @@ Run `python3 -m http.server 8000` from the repository root, then open `http://lo
 | File | Content |
 | --- | --- |
 | `data/publications.json` | Titles, authors, venues, catalog numbers, research areas, links and teaser paths |
+| `data/journals.json` | Official public JCR Registry and publication-year SCIE evidence |
 | `data/publication-archive.json` | Numbered regional publications, software registrations and patents |
 | `data/projects.json` | Projects, roles, funding organizations and project dates |
 | `data/people.json` | Directly supervised graduate researchers and interns |
@@ -31,7 +32,7 @@ Run `python3 -m http.server 8000` from the repository root, then open `http://lo
 | `data/news.json` | Selected news |
 | `data/media-migration.json` | Original project asset paths, revisions, licenses and adaptations |
 
-The preview bundles the lab's official logo from the [branding repository](https://github.com/CMLab-Korea/cmlab-web-assets/tree/272aab0f610ca1f5fd5a2d5635cb4ceb9f4d99e6/branding). Media credits and source links are in the migration manifest. Home and Publications calculate their counts from the deployed publication catalog. Home loads career-wide PI Scholar metrics from the [asset repository](https://github.com/CMLab-Korea/cmlab-web-assets) and shows an em dash if those metrics are unavailable.
+This repository owns the official catalogs and site media. Web Assets owns the shared brand and research assets, Asset Manifest, PI Scholar data and derived publication statistics. Home and Publications calculate counts from the deployed Website Catalog. Home loads career-wide PI Scholar metrics from Web Assets and shows an em dash when unavailable. The website bundles optimized derivatives of shared assets, with credits in the media migration manifest. See the [public data interfaces](docs/public-data-interfaces.md) for ownership, update schedules and export guidance.
 
 ## Home updates
 
@@ -68,9 +69,7 @@ For a publication news item, use `publication_updates` with the existing paper I
 
 Use `Journal` for a journal acceptance. For a release announcement, add only the paper ID and the new `arxiv_url` or `project_url`. Put an official paper page in `venue_url` once it is public.
 
-`scripts/collect_cmlab_sources.py` captures rendered source HTML and structured evidence. Run it in a Python environment with Playwright Chromium installed and pass `--output capture`. For Chrome exports, pass `--publications-html`, `--home-html` or `--lab-html` with the saved page file. Review the candidates against their source HTML before transferring them into the catalog. The Actions run retains the HTML in its archive.
-
-The Pages build excludes legacy-site and captured Google Sites image references from editorial source fields in the staged catalog. The source files in this repository retain those references for migration records. Keep the career-wide PI citation metrics and venue metrics distinct.
+The retired Google Sites collector and recovery workflow are preserved as [historical source-capture tools](docs/legacy-capture/README.md). Use the current catalogs and verified public paper or project pages for updates. The Pages build removes old-site URLs and captured image references from editorial provenance fields in the staged copy, retaining them in source files for review.
 
 ## Projects and media
 

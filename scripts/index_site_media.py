@@ -301,8 +301,10 @@ def check_staged_site_links():
     for path in ROOT.rglob("*"):
         if path.is_file() and path.suffix.lower() in text_suffixes:
             source = path.read_text(encoding="utf-8")
-            if RETIRED_SITE.search(source) or "cmlab-web-assets/data/publication-stats.js" in source:
+            if RETIRED_SITE.search(source) or SITES_IMAGE.search(source):
                 raise ValueError(f"Retired CMLab site reference in {path.relative_to(ROOT)}")
+            if "cmlab-web-assets/data/publication-stats.js" in source:
+                raise ValueError(f"Derived publication statistics feed in {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
