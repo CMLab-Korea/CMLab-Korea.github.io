@@ -596,6 +596,8 @@
     const displayMetric = value => Number.isInteger(value) ? value.toFixed(1) : String(value);
     const displayTop = value => displayMetric(value) + '%';
 
+    const supportsJournalPopover = typeof HTMLElement.prototype.showPopover === 'function' &&
+      typeof HTMLElement.prototype.hidePopover === 'function';
     let activeJournalPopover;
     let journalNamesByMetric = new Map();
 
@@ -604,7 +606,8 @@
       if (!current) return;
       current.button.setAttribute('aria-expanded', 'false');
       if (restoreFocus) current.button.focus({preventScroll: true});
-      current.panel.hidePopover();
+      if (supportsJournalPopover) current.panel.hidePopover();
+      else current.panel.hidden = true;
       activeJournalPopover = null;
     }
 
@@ -661,7 +664,8 @@
 
       const panel = node('section', 'journal-metric-popover');
       panel.id = 'journal-metric-' + paperId;
-      panel.setAttribute('popover', 'manual');
+      if (supportsJournalPopover) panel.setAttribute('popover', 'manual');
+      else panel.hidden = true;
       button.setAttribute('aria-controls', panel.id);
       const title = node('h3', '', journalName);
       title.id = panel.id + '-title';
@@ -694,7 +698,8 @@
         clearTimeout(closeTimer);
         if (activeJournalPopover?.button === button) return;
         closeJournalPopover();
-        panel.showPopover();
+        if (supportsJournalPopover) panel.showPopover();
+        else panel.hidden = false;
         activeJournalPopover = {button, panel, pinned: false};
         button.setAttribute('aria-expanded', 'true');
         positionJournalPopover();

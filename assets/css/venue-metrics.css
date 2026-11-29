@@ -81,16 +81,19 @@
 .journal-metric-label span { overflow-wrap: anywhere; }
 .journal-metric-label span + span::before { content: '· '; }
 @media (max-width: 700px) {
-  .journal-metric-badge { gap: 2px; padding-inline: 3px; font-size: .63rem; }
+  .journal-metric-badge { gap: 2px; min-height: 44px; padding-inline: 3px; font-size: .68rem; }
   .journal-metric-badge svg { width: 8px; flex-basis: 8px; }
   .journal-metric-label span + span::before { content: none; }
 }
 
+.journal-metric-popover[hidden] { display: none; }
 .journal-metric-popover {
+  z-index: 20;
   box-sizing: border-box;
   position: fixed;
   inset: auto;
   width: min(23rem, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
   margin: 0;
   padding: .85rem;
