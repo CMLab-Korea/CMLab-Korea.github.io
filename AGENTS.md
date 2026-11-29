@@ -4,10 +4,10 @@
 Maintain the official public website of the Creative Vision & Multimedia Lab (CMLab), operated by its PI at Chung-Ang University. Deliver an attractive, fast, accessible, and maintainable research-lab website that attracts excellent prospective graduate students, academic collaborators, and industry partners.
 
 ## Source of truth and repositories
-- Primary website repository: `CMLab-Korea/CMLab-Korea.github.io` (to be created by the owner if not present).
-- Existing media/metrics repository: `CMLab-Korea/cmlab-web-assets`. DO NOT rewrite its existing Actions or data generators without a separate request.
-- Existing legacy public website: `https://cmlab.cau.ac.kr/`. Keep this live and unchanged unless the owner explicitly approves a migration and the institution authorizes DNS changes.
-- Home and Publications count records from `data/publications.json`. Home loads Google Scholar counts from `https://cmlab-korea.github.io/cmlab-web-assets/data/scholar-stats.js`. Do not put API keys into client-side code.
+- Website repository: `CMLab-Korea/CMLab-Korea.github.io`. The sole official website is `https://cmlab-korea.github.io/`.
+- Website owns the official `data/publications.json` Catalog, `data/journals.json` JCR Registry, structured news, people, projects and publication archive, site design and publication/gallery media.
+- Web Assets (`CMLab-Korea/cmlab-web-assets`) owns shared brand and research images, the Asset Manifest, PI Google Scholar statistics and derived publication statistics. Home and Publications calculate counts from the Website Catalog. Home reads the PI Scholar feed from Web Assets. Maintain public originals in the owning repository and document approved website derivatives. Changes to Web Assets require a separate request.
+- The former university-hosted Google Sites website has retired. Keep historical source records and migrated media. Use the official Pages site and [public data interfaces](docs/public-data-interfaces.md) for operations, automation and exports. The old capture tools are archived and excluded from runtime and CI.
 - An initial static HTML/CSS/JS website prototype was produced in the companion ZIP. It is a design and content starting point, not a fully verified canonical database.
 
 ## Data security
@@ -71,7 +71,7 @@ Real-World AI Systems and Industry Translation is a cross-cutting application di
 - Collaborate: practical CV capabilities, demonstrated projects, verified collaborations and an obvious contact path.
 
 ## Engineering & change management
-- Never modify DNS or retire `cmlab.cau.ac.kr` without explicit written approval.
+- University DNS and domain configuration changes require separate explicit approval.
 - Develop in a feature branch and open a PR by default. Verify the changes and applicable checks, then merge and confirm deployment without waiting for owner review unless the owner asks to preview or hold the change. In the final update, link directly to the affected live page.
 - Do not overwrite the old assets repo and its GitHub Actions. Keep publication URLs and old paths working during migration planning.
 - Treat user-provided initial v1.1 archive as preliminary. Check every publication, collaborator, student and link before production launch.
