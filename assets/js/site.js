@@ -596,19 +596,146 @@
     const displayMetric = value => Number.isInteger(value) ? value.toFixed(1) : String(value);
     const displayTop = value => displayMetric(value) + '%';
 
-    function journalMetricBadge(metric) {
-      const {record, category} = metric;
-      const details = node('details', 'journal-metric-badge');
-      const tier = [1, 5, 10].find(threshold => category.s2_if_percent <= threshold);
-      if (tier) details.dataset.tier = String(tier);
-      const summary = node('summary', '', `JCR Top ${displayTop(category.s2_if_percent)} · ${category.quartile} · IF ${displayMetric(record.jif)}`);
-      const ranking = category.rank !== null && category.total !== null ? ` · Rank ${category.rank}/${category.total}` : '';
-      const explanation = node('p', '', `${record.data_year} JCR · ${record.release_year} release · ${category.name}${ranking}. Top percentage uses S2Journal IF(%).`);
-      if (/^https:\/\//.test(record.source_url)) {
-        explanation.append(' ', externalLink(record.source, record.source_url, ''));
+    const supportsJournalPopover = typeof HTMLElement.prototype.showPopover === 'function' &&
+      typeof HTMLElement.prototype.hidePopover === 'function';
+    let activeJournalPopover;
+    let journalNamesByMetric = new Map();
+
+    function closeJournalPopover(restoreFocus = false) {
+      const current = activeJournalPopover;
+      if (!current) return;
+      current.button.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) current.button.focus({preventScroll: true});
+      if (supportsJournalPopover) current.panel.hidePopover();
+      else current.panel.hidden = true;
+      activeJournalPopover = null;
+    }
+
+    function positionJournalPopover() {
+      if (!activeJournalPopover) return;
+      const {button, panel} = activeJournalPopover;
+      const anchor = button.getBoundingClientRect();
+      const {clientWidth: width, clientHeight: height} = document.documentElement;
+      if (anchor.bottom < 0 || anchor.top > height) {
+        closeJournalPopover();
+        return;
       }
-      details.append(summary, explanation);
-      return details;
+      const margin = 12;
+      const below = height - anchor.bottom - margin;
+      const above = anchor.top - margin;
+      panel.style.maxHeight = '';
+      const openBelow = panel.offsetHeight <= below || below >= above;
+      panel.style.maxHeight = Math.max(0, openBelow ? below : above) + 'px';
+      panel.style.left = Math.max(margin, Math.min(anchor.left, width - panel.offsetWidth - margin)) + 'px';
+      panel.style.top = (openBelow ? anchor.bottom : anchor.top - panel.offsetHeight) + 'px';
+    }
+
+    document.addEventListener('pointerdown', event => {
+      if (!activeJournalPopover) return;
+      const {button, panel} = activeJournalPopover;
+      if (!button.contains(event.target) && !panel.contains(event.target)) closeJournalPopover();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && activeJournalPopover) {
+        const {panel} = activeJournalPopover;
+        closeJournalPopover(panel.contains(document.activeElement));
+        event.preventDefault();
+      }
+    });
+    window.addEventListener('resize', positionJournalPopover);
+    window.addEventListener('scroll', positionJournalPopover, {passive: true});
+
+    function journalMetricBadge(metric, paperId) {
+      const {record, category} = metric;
+      const journalName = journalNamesByMetric.get(metric);
+      const button = node('button', 'journal-metric-badge');
+      button.type = 'button';
+      const tier = [1, 5, 10].find(threshold => category.s2_if_percent <= threshold);
+      if (tier) button.dataset.tier = String(tier);
+      const top = `JCR Top ${displayTop(category.s2_if_percent)}`;
+      const values = `${category.quartile} · IF ${displayMetric(record.jif)}`;
+      button.setAttribute('aria-label', `Journal metrics for ${journalName}. ${top} · ${values}`);
+      button.setAttribute('aria-expanded', 'false');
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13V8m5 5V5m5 8V2"/></svg>';
+      const label = node('span', 'journal-metric-label');
+      label.append(node('span', '', top), node('span', '', values));
+      button.append(label);
+      button.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7v4m0-6v.25"/></svg>');
+
+      const panel = node('section', 'journal-metric-popover');
+      panel.id = 'journal-metric-' + paperId;
+      if (supportsJournalPopover) panel.setAttribute('popover', 'manual');
+      else panel.hidden = true;
+      button.setAttribute('aria-controls', panel.id);
+      const title = node('h3', '', journalName);
+      title.id = panel.id + '-title';
+      panel.setAttribute('aria-labelledby', title.id);
+      panel.append(title, node('p', 'journal-metric-edition', `${record.data_year} JCR Data · ${record.release_year} Release`),
+        node('p', '', `Journal Impact Factor · ${displayMetric(record.jif)}`), node('h4', '', 'JCR Subject Categories'));
+      const categories = node('ul');
+      for (const subject of record.categories) {
+        const item = node('li');
+        const fields = [`Top ${displayTop(subject.s2_if_percent)}`, subject.quartile];
+        if (subject === category) fields.push('Best-ranked category');
+        if (Number.isFinite(subject.rank)) fields.push(`Rank ${subject.rank}`);
+        if (Number.isFinite(subject.total)) fields.push(`Category size ${subject.total}`);
+        if (Number.isFinite(subject.jif_percentile)) fields.push(`Official JIF percentile ${subject.jif_percentile}`);
+        item.append(node('strong', '', subject.name), node('span', '', fields.join(' · ')));
+        categories.append(item);
+      }
+      panel.append(categories, node('p', 'journal-metric-note', 'The best-ranked category has the lowest verified S2Journal IF(%) in the common JCR edition. Top % uses the S2Journal IF(%) directly.'));
+      const provenance = node('p', 'journal-metric-note', 'Source · ');
+      provenance.append(/^https:\/\//.test(record.source_url) ? externalLink(record.source, record.source_url, '') : record.source);
+      if (record.last_verified) {
+        const date = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(record.last_verified));
+        provenance.append(` · Last verified ${date}`);
+      }
+      panel.append(provenance);
+
+      let closeTimer;
+      let hovered = false;
+      function openPopover() {
+        clearTimeout(closeTimer);
+        if (activeJournalPopover?.button === button) return;
+        closeJournalPopover();
+        if (supportsJournalPopover) panel.showPopover();
+        else panel.hidden = false;
+        activeJournalPopover = {button, panel, pinned: false};
+        button.setAttribute('aria-expanded', 'true');
+        positionJournalPopover();
+      }
+      function closeAfterLeaving() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          if (activeJournalPopover?.button === button && !activeJournalPopover.pinned && !hovered &&
+              !panel.contains(document.activeElement) && document.activeElement !== button) closeJournalPopover();
+        }, 150);
+      }
+      for (const element of [button, panel]) {
+        element.addEventListener('pointerenter', event => {
+          if (event.pointerType !== 'mouse') return;
+          hovered = true;
+          if (element === button || activeJournalPopover?.button === button) openPopover();
+        });
+        element.addEventListener('pointerleave', () => {
+          hovered = false;
+          closeAfterLeaving();
+        });
+        element.addEventListener('focusout', closeAfterLeaving);
+      }
+      button.addEventListener('focus', () => {
+        if (button.matches(':focus-visible') && activeJournalPopover?.button !== button) openPopover();
+      });
+      button.addEventListener('click', () => {
+        if (activeJournalPopover?.button === button && activeJournalPopover.pinned) closeJournalPopover();
+        else {
+          openPopover();
+          if (activeJournalPopover) activeJournalPopover.pinned = true;
+        }
+      });
+      const fragment = document.createDocumentFragment();
+      fragment.append(button, panel);
+      return fragment;
     }
 
     function paintJournalOverview(report, edition) {
@@ -655,7 +782,7 @@
         badge.append(distinction);
       }
       const journalMetric = journalMetricsByPaper.get(paper.id);
-      if (journalMetric) badge.append(journalMetricBadge(journalMetric));
+      if (journalMetric) badge.append(journalMetricBadge(journalMetric, paper.id));
       if (paper.venue.includes('Findings')) badge.append(node('span', 'venue-kind', 'Findings'));
       row.append(badge);
 
@@ -757,6 +884,7 @@
 
 
       function render() {
+        closeJournalPopover();
         const query = search.value.trim().toLowerCase();
         const matches = items.filter(p => {
           const tags = paperAreas(p);
@@ -787,6 +915,7 @@
         publicationJournalReport(items).then(({report, edition}) => {
           paintJournalOverview(report, edition);
           journalMetricsByPaper = report.metricsByPaper;
+          journalNamesByMetric = new Map(report.rows.map(({journal, metric}) => [metric, journal.official_name]));
           if (journalMetricsByPaper.size) render();
         }).catch(() => { /* The publication catalog is independent of metrics availability. */ });
       }
