@@ -223,7 +223,8 @@ def import_photos(args):
     root = Path.cwd()
     if not source.is_dir() or source == root or root in source.parents:
         raise SystemExit("Choose a photo directory outside the website repository")
-    if subprocess.run(["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True).stdout.strip() != ".githooks":
+    hook_path = subprocess.run(["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True)
+    if hook_path.stdout.strip() != ".githooks" or not os.access(".githooks/pre-push", os.X_OK):
         raise SystemExit("Enable the Gallery pre-push hook with git config --local core.hooksPath .githooks")
     if sys.prefix == sys.base_prefix or not os.getenv("VIRTUAL_ENV"):
         raise SystemExit("Activate the Gallery Python environment before importing")
@@ -256,8 +257,9 @@ def import_photos(args):
             mapping[target] = original
     print(f"Matched {len(mapping)} new photos across {len({p.parent for p in mapping})} events.")
     if not args.apply:
-        flags = sum(bool(inspect(p.read_bytes(), p.suffix.lower())[0]) for p in mapping.values())
-        sizing = sum(inspect(p.read_bytes(), p.suffix.lower())[1] for p in mapping.values())
+        results = [inspect(p.read_bytes(), p.suffix.lower()) for p in mapping.values()]
+        flags = sum(bool(markers) for markers, _ in results)
+        sizing = sum(oversize for _, oversize in results)
         print(f"Metadata cleanup needed: {flags}. Resize needed: {sizing}. No files copied.")
         return 0
     copied = []
