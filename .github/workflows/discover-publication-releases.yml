@@ -1,0 +1,90 @@
+name: Discover public publication releases
+on:
+  schedule:
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        description: Report without creating a pull request
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: publication-release-discovery
+  cancel-in-progress: false
+jobs:
+  discovery:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan public sources
+        run: |
+          flags=()
+          if [[ "$DRY_RUN" != "true" ]]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=all&base=main&per_page=100" \
+              --jq '.[] | select(.user.login=="github-actions[bot]" and (.head.ref | startswith("automation/publication-releases-"))) | .body' \
+              > "$RUNNER_TEMP/release-previous-prs.md"
+            sed -nE 's/^<!-- release-candidate:([a-f0-9]{20}) -->$/\1/p' "$RUNNER_TEMP/release-previous-prs.md" > "$RUNNER_TEMP/release-seen.txt"
+            flags+=(--apply --seen "$RUNNER_TEMP/release-seen.txt")
+          fi
+          python -B scripts/discover_publication_releases.py --report "$RUNNER_TEMP/publication-release-discovery.json" "${flags[@]}"
+      - name: Summarize public candidates
+        run: |
+          report="$RUNNER_TEMP/publication-release-discovery.json"
+          {
+            printf '## Publication release discovery\n\n'
+            jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence)"' "$report"
+            jq -r '.provider_errors[] | "- Incomplete source · \(.)"' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publication-release-discovery
+          path: ${{ runner.temp }}/publication-release-discovery.json
+          retention-days: 7
+      - name: Open one review PR for new changes
+        if: env.DRY_RUN != 'true'
+        run: |
+          git diff --quiet -- data/publications.json && exit 0
+          report="$RUNNER_TEMP/publication-release-discovery.json"
+          branch="automation/publication-releases-$(jq -r .fingerprint "$report")"
+          prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=all&head=${GITHUB_REPOSITORY_OWNER}:$branch" --jq '.[].number')
+          if [[ -n "$prs" ]]; then
+            printf 'The same proposed changes already have a PR.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.ref | startswith("automation/publication-releases-")) | .number')
+          if [[ -n "$open" ]]; then
+            printf 'A release discovery PR is already open.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git fetch --no-tags origin main
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]]; then
+            printf 'Main advanced during discovery. The next scan will use the new catalog.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git switch -c "$branch"
+          git add -- data/publications.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Propose verified public publication links'
+          jq -r '.proposals[] | "- Publication ID \(.id) · \(.field) · \(.url) · evidence \(.evidence)"' "$report" > "$RUNNER_TEMP/release-pr.md"
+          jq -r '.proposals[] | "<!-- release-candidate:\(.key) -->"' "$report" >> "$RUNNER_TEMP/release-pr.md"
+          if [[ -z "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git push origin "HEAD:refs/heads/$branch"
+          else
+            git fetch origin "refs/heads/$branch"
+            git diff --quiet HEAD FETCH_HEAD -- data/publications.json || exit 1
+          fi
+          gh pr create --base main --head "$branch" --title 'Review discovered public publication releases' --body-file "$RUNNER_TEMP/release-pr.md"
