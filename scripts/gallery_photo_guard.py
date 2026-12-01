@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit, prepare and validate Lab Life photos. Metadata values are never printed."""
 import argparse
+import json
 from collections import Counter
 from hashlib import sha256
 from io import BytesIO
@@ -8,6 +9,7 @@ from pathlib import Path
 from shutil import copy2, which
 import os
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unicodedata
 
@@ -89,7 +91,7 @@ def system_file(path):
                for part in Path(path).parts)
 
 
-def evaluate(paths, read, visible, *, audit=False):
+def evaluate(paths, read, visible, *, audit=False, size_exempt=()):
     counts = Counter()
     rejected = 0
     spellings = {}
@@ -138,7 +140,7 @@ def evaluate(paths, read, visible, *, audit=False):
             counts.update(flags)
         if oversize:
             counts["over 2560px"] += 1
-        rejected += bool(flags or oversize)
+        rejected += bool(flags or (oversize and path not in size_exempt))
     print(", ".join(f"{key}: {value}" for key, value in sorted(counts.items())) or "No gallery changes")
     return 0 if audit else int(rejected > 0)
 
@@ -148,13 +150,16 @@ def check_tree(base, head):
     if not paths:
         return 0
     visible = split_paths(git("ls-tree", "-rz", "--name-only", head, "--", GALLERY))
-    return evaluate(paths, lambda p: git("show", f"{head}:{p}"), visible)
+    before = set(split_paths(git("ls-tree", "-rz", "--name-only", base, "--", GALLERY)))
+    return evaluate(paths, lambda p: git("show", f"{head}:{p}"), visible, size_exempt=before)
 
 
-def prepare(args):
+def prepare(args, selected=None):
     tracked = set(split_paths(git("ls-files", "-z", "--", GALLERY)))
     paths = sorted(p for p in split_paths(git("ls-files", "--others", "--exclude-standard", "-z", "--", GALLERY))
                    if Path(p).suffix.lower() in FORMATS and p not in tracked and not system_file(p))
+    if selected is not None:
+        paths = sorted(set(paths) & set(selected))
     pending = []
     for name in paths:
         path = Path(name)
@@ -199,7 +204,7 @@ def prepare(args):
                     copy2(path, target)
                     if not which("exiftool"):
                         raise SystemExit("Install ExifTool to remove metadata without recompressing this photo")
-                    subprocess.run(["exiftool", "-overwrite_original", "-all=", "--ICC_Profile", str(target)],
+                    subprocess.run(["exiftool", "-overwrite_original", "-all=", "--ICC_Profile:all", str(target)],
                                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 flags, oversize = inspect(target.read_bytes(), path.suffix.lower())
                 if flags or oversize:
@@ -213,6 +218,69 @@ def prepare(args):
     return evaluate(paths, lambda p: Path(p).read_bytes(), sorted(tracked | set(paths)))
 
 
+def import_photos(args):
+    source = args.source.resolve()
+    root = Path.cwd()
+    if not source.is_dir() or source == root or root in source.parents:
+        raise SystemExit("Choose a photo directory outside the website repository")
+    if subprocess.run(["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True).stdout.strip() != ".githooks":
+        raise SystemExit("Enable the Gallery pre-push hook with git config --local core.hooksPath .githooks")
+    if sys.prefix == sys.base_prefix or not os.getenv("VIRTUAL_ENV"):
+        raise SystemExit("Activate the Gallery Python environment before importing")
+    events = json.loads(Path("data/gallery.json").read_text())
+    normalize = lambda text: unicodedata.normalize("NFC", text).casefold()
+    aliases = {}
+    for event in events:
+        for key in (event.get("media_folder"), event["id"], event.get("catalog_number")):
+            if key:
+                aliases.setdefault(normalize(key), set()).add(event["media_folder"])
+    mapping = {}
+    for album in sorted(source.iterdir()):
+        if not album.is_dir() or album.is_symlink() or system_file(album.name):
+            continue
+        photos = [path for path in album.iterdir() if path.is_file() and not path.is_symlink()
+                  and not system_file(path.name) and path.suffix.lower() in FORMATS]
+        if not photos:
+            continue
+        match = aliases.get(normalize(album.name), set())
+        if len(match) != 1:
+            raise SystemExit("An album folder could not be matched unambiguously to a Gallery event")
+        for original in photos:
+            target = Path(GALLERY) / next(iter(match)) / unicodedata.normalize("NFC", original.name)
+            if target in mapping:
+                raise SystemExit("Duplicate target filename")
+            if target.exists():
+                if target.read_bytes() == original.read_bytes():
+                    continue
+                raise SystemExit("An upload would overwrite an existing photo; no files copied")
+            mapping[target] = original
+    print(f"Matched {len(mapping)} new photos across {len({p.parent for p in mapping})} events.")
+    if not args.apply:
+        flags = sum(bool(inspect(p.read_bytes(), p.suffix.lower())[0]) for p in mapping.values())
+        sizing = sum(inspect(p.read_bytes(), p.suffix.lower())[1] for p in mapping.values())
+        print(f"Metadata cleanup needed: {flags}. Resize needed: {sizing}. No files copied.")
+        return 0
+    copied = []
+    completed = False
+    try:
+        for target, original in mapping.items():
+            if not target.parent.is_dir() or target.parent.is_symlink():
+                raise SystemExit("The registered event folder is absent or is a symlink")
+            with target.open("xb") as output:
+                copied.append(target)
+                output.write(original.read_bytes())
+        status = prepare(args, (str(p) for p in mapping))
+        completed = status == 0
+        if completed:
+            print("Photos are verified and ready to stage. Pages will index them by event folder.")
+        return status
+    finally:
+        if not completed:
+            for target in copied:
+                target.unlink()
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -220,8 +288,13 @@ def main():
     prep = sub.add_parser("prepare", help="Dry-run by default; only prepares untracked gallery photos")
     prep.add_argument("--apply", action="store_true")
     prep.add_argument("--backup-dir", type=Path)
+    importer = sub.add_parser("import", help="Map external event folders and prepare photos")
+    importer.add_argument("source", type=Path)
+    importer.add_argument("--apply", action="store_true")
+    importer.add_argument("--backup-dir", type=Path)
     check = sub.add_parser("check", help="Validate committed or staged gallery changes")
     check.add_argument("--base")
+    check.add_argument("--all", action="store_true", help="Validate metadata for the entire tracked gallery")
     check.add_argument("--head", default="HEAD")
     check.add_argument("--history", action="store_true")
     args = parser.parse_args()
@@ -231,9 +304,15 @@ def main():
         return evaluate(tracked, lambda p: Path(p).read_bytes(), tracked, audit=True)
     if args.command == "prepare":
         return prepare(args)
+    if args.command == "import":
+        return import_photos(args)
+    if args.all:
+        tracked = split_paths(git("ls-files", "-z", "--", GALLERY))
+        return evaluate(tracked, lambda p: Path(p).read_bytes(), tracked, size_exempt=tracked)
     if not args.base:
         paths = split_paths(git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z", "--", GALLERY))
-        return evaluate(paths, lambda p: git("show", f":{p}"), split_paths(git("ls-files", "-z", "--", GALLERY))) if paths else 0
+        before = set(split_paths(git("ls-tree", "-rz", "--name-only", "HEAD", "--", GALLERY)))
+        return evaluate(paths, lambda p: git("show", f":{p}"), split_paths(git("ls-files", "-z", "--", GALLERY)), size_exempt=before) if paths else 0
     if args.history:
         for sha in git("rev-list", "--reverse", args.head, f"^{args.base}", "--", GALLERY).decode().splitlines():
             if check_tree(sha + "^", sha):
