@@ -15,6 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check added or modified gallery photos
+        env:
+          GALLERY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$GALLERY_BASE" || "$GALLERY_BASE" =~ ^0+$ ]]; then
+            GALLERY_BASE="$(git rev-parse HEAD)^"
+            if ! git cat-file -e "$GALLERY_BASE^{commit}"; then
+              git fetch --no-tags --depth=2 origin "$(git rev-parse HEAD)"
+            fi
+          fi
+          if ! git cat-file -e "$GALLERY_BASE^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$GALLERY_BASE"
+          fi
+          python3 -m pip install Pillow==12.2.0
+          python3 -B scripts/gallery_photo_guard.py check --base "$GALLERY_BASE"
       - name: Stage website files
         run: |
           mkdir _site
