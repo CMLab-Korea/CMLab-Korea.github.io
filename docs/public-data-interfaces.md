@@ -13,3 +13,13 @@
 For Excel, LaTeX CV, Overleaf, PPTX and reports, obtain publication rows from the Catalog and keep the stable ID. Use the Website JCR matcher and selectors for journal/year joins. Record publication selection rules, source URLs, retrieval date and applicable JCR edition and revision. Preserve JCR and Scholar definitions when quoting aggregate figures. Use the JS statistics feeds as snapshots and check their source. To establish when an unchanged snapshot was last checked, consult the corresponding successful workflow run. Before reusing an asset or JCR field in another output, verify the permission for that destination and preserve its attribution. Keep credentials, private inputs and licensed originals outside public repositories and exports.
 
 Historical URLs in the repository's editorial fields and media manifest document earlier verification and migration. Pages omits retired source references from the published projection and rejects any surviving retired host or Google Sites image endpoint. Current collaborator profile and workshop links hosted independently on Google Sites remain valid use cases. The Website's local media URL aliases are preserved from the manifest.
+
+## CMLab OS publication join
+
+Read the public Website Catalog and join by its numeric `id`. This ID survives a transition from U to C/J. Display `short` (fall back to `title`), `type`, `status`, `catalog_number`, `venue` and `venue_short`. `accepted_on` is optional and comes from an approved publication acceptance news entry. Keep dates at the precision supplied.
+
+Use `arxiv_url`, `project_url`, `code_url`, `dataset_url`, `venue_url` and any `additional_links` as public URLs. Skip entries in `unavailable_urls`. Optional `arxiv_revision` is a verified versioned arXiv URL. `release_evidence` maps each discovery field to its public evidence URL.
+
+For collaboration IDs explicitly recorded on the publication, take the union of `organizations` and the values of `author_organizations`. Resolve only IDs present in the [institution dictionary](https://cmlab-korea.github.io/data/institutions.json). Display-only labels in `affiliations` and UI-derived current affiliations should not be used as historical paper affiliations.
+
+Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` with the previous public snapshot for that ID. `media_folder` is relative to `assets/media/publications/`. A folder or number can also change when the catalog is reordered. Treat a new `accepted_on` paired with the approved type transition as the acceptance signal. Keep any private mapping and Drive synchronization in CMLab OS.
