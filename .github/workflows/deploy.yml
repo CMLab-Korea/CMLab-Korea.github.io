@@ -30,6 +30,7 @@ jobs:
           fi
           python3 -m pip install Pillow==12.2.0
           python3 -B scripts/gallery_photo_guard.py check --base "$GALLERY_BASE"
+          python3 -B scripts/gallery_photo_guard.py check --all
       - name: Stage website files
         run: |
           mkdir _site

@@ -10,5 +10,9 @@ while read -r local_ref local_oid remote_ref remote_oid; do
     *[!0]*) base="$remote_oid" ;;
     *) base=refs/remotes/origin/main ;;
   esac
+  if ! python3 -c 'import PIL' >/dev/null 2>&1; then
+    printf '%s\n' 'Gallery check cannot start. Activate the Gallery Python environment or install Pillow as documented.' >&2
+    exit 1
+  fi
   python3 -B scripts/gallery_photo_guard.py check --history --base "$base" --head "$local_oid"
 done

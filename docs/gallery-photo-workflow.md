@@ -24,3 +24,5 @@ Check for any existing custom Git hooks before changing `core.hooksPath` and int
 Every photo is scanned regardless of dimensions. When required, the tool applies EXIF rotation and caps the long edge at 2,560 px without enlarging. Metadata-only cleanup uses ExifTool to avoid recompression. Already safe photos are unchanged. The guard preserves color profiles and checks the result again. EXIF, XMP, IPTC, GPS, other ancillary metadata, NFC/NFD filename collisions and identical file contents in changed photos can fail validation. Resolve blockers in a local copy and recheck before pushing. Do not use a follow-up commit to clean an unpublished commit that contains sensitive photos. Rebuild the branch from clean images without that commit in its history.
 
 Run `python3 -B scripts/gallery_photo_guard.py audit` for aggregate metadata findings in the existing tracked Gallery. The audit is read-only. Leave precision publication figures and research result images in the separate publication workflow.
+
+For the short upload procedure, see [Gallery Quick Start](gallery-quick-start.md).
