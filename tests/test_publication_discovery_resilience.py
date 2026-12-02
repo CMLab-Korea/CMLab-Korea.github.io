@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from discover_publication_releases import (
-    Sources, deduplicate_review, discovery_health, from_secondary,
+    Sources, catalog_outcome, classify_code_repository, deduplicate_review, discovery_health, from_secondary,
     new_organization_review, primary_arxiv_leads, reconcile,
 )
 
@@ -23,7 +23,7 @@ class DataCiteFixture(Sources):
 
     def json(self, url, provider):
         assert provider == "DataCite" and "2611.35430" not in url
-        return {"data": [{"attributes": {
+        return {"meta": {"total": 1}, "data": [{"attributes": {
             "titles": [{"title": PAPER["title"].upper().replace("-", "–")}],
             "creators": [{"name": n} for n in ["Samuel Teodoro", "Soo Ye Kim", "Jihyong Oh", self.last_author]],
             "doi": "10.48550/arXiv." + ID, "publisher": self.publisher, "state": "findable",
@@ -36,10 +36,56 @@ class ResilienceTest(unittest.TestCase):
         self.assertEqual(discovery_health(source), "BLOCKED")
         source.metrics["arXiv"]["responses"] = 1
         self.assertEqual(discovery_health(source), "BLOCKED")
-        source.metrics["arXiv"]["parsed_feeds"] = 1
+        source.metrics["arXiv"].update(parsed_feeds=1, targeted_papers=4, searched_papers=4)
         self.assertEqual(discovery_health(source), "SUCCESS")
         source.errors.add("Crossref: unavailable")
         self.assertEqual(discovery_health(source), "DEGRADED")
+
+    def test_empty_valid_fallback_means_degraded_incomplete(self):
+        class Empty(Sources):
+            responses = [{"meta": {"total": 0}, "data": []}, {"meta": {"total": 6}, "data": []}]
+
+            def json(self, url, provider):
+                self.metrics[provider]["responses"] += 1
+                return self.responses.pop(0)
+
+        source = Empty()
+        source.errors.add("arXiv: HTTP 403")
+        results = list(from_secondary([PAPER, {**PAPER, "id": 42}], source, "DataCite"))
+        self.assertFalse(results)
+        self.assertEqual(source.metrics["DataCite"]["targeted_papers"], 2)
+        self.assertEqual(source.metrics["DataCite"]["attempted_papers"], 2)
+        self.assertEqual(source.metrics["DataCite"]["searched_papers"], 1)
+        self.assertEqual(source.metrics["DataCite"]["matched_records"], 0)
+        health = discovery_health(source)
+        self.assertEqual(health, "DEGRADED")
+        self.assertEqual(catalog_outcome(health, [], [], []), "INCOMPLETE")
+        self.assertEqual(catalog_outcome(health, [], [{"id": 40}], []), "REVIEW_REQUIRED")
+
+    def test_bad_payload_and_unattempted_target_do_not_count_as_coverage(self):
+        class Unavailable(Sources):
+            def json(self, url, provider):
+                self.errors.add("DataCite: HTTP 403")
+                return None
+
+        source = Unavailable()
+        self.assertFalse(list(from_secondary([PAPER, {**PAPER, "id": 42}], source, "DataCite")))
+        self.assertEqual(source.metrics["DataCite"]["targeted_papers"], 2)
+        self.assertEqual(source.metrics["DataCite"]["attempted_papers"], 1)
+        self.assertEqual(source.metrics["DataCite"]["searched_papers"], 0)
+        self.assertEqual(discovery_health(source), "BLOCKED")
+
+    def test_previously_ineligible_repositories_are_reclassified_from_current_evidence(self):
+        tree = {"tree": [{"path": "index.html"}]}
+        cases = [
+            ("Awesome-Example", "A curated collection of works", True, True, tree, False, False, "survey_collection"),
+            ("Example", "Code will be released soon.", True, True, tree, False, False, "placeholder"),
+            ("Example", "Paper project page", True, True, tree, False, False, "project_page"),
+            ("Example", "Paper project page", True, True, None, False, False, "insufficient_evidence"),
+            ("Example", "Official implementation", True, True, tree, True, True, "implementation"),
+        ]
+        for *evidence, category in cases:
+            self.assertEqual(classify_code_repository(*evidence), category)
 
     def test_datacite_fallback_and_repeat(self):
         source = DataCiteFixture()
