@@ -20,7 +20,18 @@
     "teaser_alt": "OTTER restoration result for the degraded building facade",
     "use_current_collaborator_affiliations": true,
     "catalog_number": "U17",
-    "media_folder": "01 Preprints and Under Review/001 [U17] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation"
+    "media_folder": "01 Preprints and Under Review/001 [U17] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2611.40957"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2611.40957v2",
+      "arxiv_revision": "https://arxiv.org/abs/2611.40957v2"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2611.40957v2"
   },
   {
     "id": 30,
@@ -67,7 +78,18 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
-    "catalog_number": "U16"
+    "catalog_number": "U16",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2608.10708"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2608.10708v3",
+      "arxiv_revision": "https://arxiv.org/abs/2608.10708v3"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2608.10708v3"
   },
   {
     "id": 41,
@@ -116,9 +138,16 @@
     "catalog_number": "U14",
     "project_url": "https://cmlab-korea.github.io/PerturbGS/",
     "release_evidence": {
-      "project_url": "https://github.com/CMLab-Korea/PerturbGS"
+      "project_url": "https://github.com/CMLab-Korea/PerturbGS",
+      "Hugging Face Paper": "https://arxiv.org/abs/2611.39362v1"
     },
-    "arxiv_url": "https://arxiv.org/abs/2611.39362"
+    "arxiv_url": "https://arxiv.org/abs/2611.39362",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2611.39362"
+      }
+    ]
   },
   {
     "id": 43,
@@ -142,9 +171,16 @@
     "catalog_number": "U13",
     "project_url": "https://cmlab-korea.github.io/DOMINO/",
     "release_evidence": {
-      "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO"
+      "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO",
+      "Hugging Face Paper": "https://arxiv.org/abs/2611.39488v1"
     },
-    "arxiv_url": "https://arxiv.org/abs/2611.39488"
+    "arxiv_url": "https://arxiv.org/abs/2611.39488",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2611.39488"
+      }
+    ]
   },
   {
     "id": 29,
@@ -251,7 +287,18 @@
     "project_url": "https://cmlab-korea.github.io/DiTTo/",
     "code_url": "https://github.com/CMLab-Korea/DiTTo-arxiv",
     "media_folder": "01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
-    "catalog_number": "U11"
+    "catalog_number": "U11",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2605.30915"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2605.30915v2",
+      "arxiv_revision": "https://arxiv.org/abs/2605.30915v2"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2605.30915v2"
   },
   {
     "id": 32,
@@ -301,7 +348,18 @@
       "adobe"
     ],
     "media_folder": "01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
-    "catalog_number": "U10"
+    "catalog_number": "U10",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2606.01079"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2606.01079v3",
+      "arxiv_revision": "https://arxiv.org/abs/2606.01079v3"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2606.01079v3"
   },
   {
     "id": 33,
@@ -397,7 +455,11 @@
       "lunit"
     ],
     "media_folder": "01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
-    "catalog_number": "U8"
+    "catalog_number": "U8",
+    "arxiv_revision": "https://arxiv.org/abs/2604.26883v2",
+    "release_evidence": {
+      "arxiv_revision": "https://arxiv.org/abs/2604.26883v2"
+    }
   },
   {
     "id": 35,
@@ -446,6 +508,10 @@
       {
         "label": "Awesome-Efficient-GS",
         "url": "https://github.com/CMLab-Korea/Awesome-Efficient-GS"
+      },
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2512.07197"
       }
     ],
     "source_affiliations": "KyungheeUniv.",
@@ -453,7 +519,12 @@
       "khu"
     ],
     "media_folder": "01 Preprints and Under Review/011 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
-    "catalog_number": "U7"
+    "catalog_number": "U7",
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2512.07197v2",
+      "arxiv_revision": "https://arxiv.org/abs/2512.07197v2"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2512.07197v2"
   },
   {
     "id": 38,
@@ -505,7 +576,11 @@
       "princeton"
     ],
     "media_folder": "01 Preprints and Under Review/012 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision",
-    "catalog_number": "U6"
+    "catalog_number": "U6",
+    "arxiv_revision": "https://arxiv.org/abs/2506.16262v2",
+    "release_evidence": {
+      "arxiv_revision": "https://arxiv.org/abs/2506.16262v2"
+    }
   },
   {
     "id": 44,
@@ -543,7 +618,7 @@
     "type": "Preprint",
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
-    "venue_short": "Manuscript",
+    "venue_short": "Preprint",
     "teaser": "",
     "teaser_video": "",
     "authors": "Jaeyoon Lee*, Hojoon Jung*, Woohyeon Kim, Jihyong Oh+, Jongwon Choi+",
@@ -554,7 +629,20 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/014 [U4] OnQue - Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding",
-    "catalog_number": "U4"
+    "catalog_number": "U4",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2612.01380"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2612.01380v1",
+      "arxiv_revision": "https://arxiv.org/abs/2612.01380v1",
+      "arxiv_url": "https://arxiv.org/abs/2612.01380v1"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2612.01380v1",
+    "arxiv_url": "https://arxiv.org/abs/2612.01380v1"
   },
   {
     "id": 40,
@@ -581,8 +669,15 @@
     "project_url": "https://kaist-viclab.github.io/taco-zero-site/",
     "release_evidence": {
       "arxiv_url": "https://github.com/sateodoro/taco-zero-site/blob/main/index.html",
-      "project_url": "https://github.com/sateodoro/taco-zero-site/blob/main/index.html"
-    }
+      "project_url": "https://github.com/sateodoro/taco-zero-site/blob/main/index.html",
+      "Hugging Face Paper": "https://arxiv.org/abs/2611.35430v1"
+    },
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2611.35430"
+      }
+    ]
   },
   {
     "id": 36,
