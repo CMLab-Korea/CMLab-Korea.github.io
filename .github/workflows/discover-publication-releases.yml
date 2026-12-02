@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discovery:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.verify_tracking)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -32,10 +32,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Restore last healthy production scan
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/release-last-healthy
+          key: release-health-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: release-health-v1-
       - name: Scan public sources
         run: |
           flags=()
@@ -49,9 +55,21 @@ jobs:
           fi
           python -B scripts/discover_publication_releases.py --report "$RUNNER_TEMP/publication-release-discovery.json" "${flags[@]}"
       - name: Summarize public candidates
+        id: result
         run: |
           report="$RUNNER_TEMP/publication-release-discovery.json"
+          health=$(jq -r .health "$report")
+          if [[ "$health" == SUCCESS && "$VERIFY_TRACKING" != true && "$GITHUB_REF" == refs/heads/main ]]; then
+            date -u +%FT%TZ > "$RUNNER_TEMP/release-last-healthy"
+          fi
+          last_healthy=unrecorded
+          if [[ -f "$RUNNER_TEMP/release-last-healthy" ]]; then
+            read -r last_healthy < "$RUNNER_TEMP/release-last-healthy"
+          fi
+          printf 'health=%s\n' "$health" >> "$GITHUB_OUTPUT"
           {
+            printf 'Health: %s · Outcome: %s · Last healthy production scan: %s\n\n' "$health" "$(jq -r '.outcome // "DIAGNOSTIC"' "$report")" "$last_healthy"
+            jq -c '{sources,http,fallback_verification,otter_found}' "$report"
             printf '## Publication release discovery\n\n'
             jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence)"' "$report"
             jq -r '.provider_errors[] | "- Incomplete source · \(.)"' "$report"
@@ -59,14 +77,25 @@ jobs:
             jq -r '.tracking_verification[]? | "- Held-out title lookup · ID \(.id) · matched \(.matched)"' "$report"
             jq -r '.official_verification[]? | "- Official arXiv metadata · ID \(.id) · matched \(.matched) · date \(.published // "unverified")"' "$report"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -cr '"::notice::Release verification " + ({proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
+          jq -cr '"::notice::Release verification " + ({health,outcome,sources,http,fallback:.fallback_verification,otter_found,proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
       - uses: actions/upload-artifact@v4
         with:
           name: publication-release-discovery
           path: ${{ runner.temp }}/publication-release-discovery.json
           retention-days: 7
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && env.VERIFY_TRACKING != 'true' && steps.result.outputs.health == 'SUCCESS'
+        with:
+          path: ${{ runner.temp }}/release-last-healthy
+          key: release-health-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Flag blocked or degraded discovery
+        run: |
+          case "$(jq -r .health "$RUNNER_TEMP/publication-release-discovery.json")" in
+            BLOCKED) echo '::error::Core release tracking was blocked. Read the workflow summary.'; exit 1 ;;
+            DEGRADED) echo '::warning::Release tracking used partial or fallback coverage.' ;;
+          esac
       - name: Open one review PR for new changes
-        if: env.DRY_RUN != 'true'
+        if: github.ref == 'refs/heads/main' && env.DRY_RUN != 'true'
         run: |
           git diff --quiet -- data/publications.json && exit 0
           report="$RUNNER_TEMP/publication-release-discovery.json"

@@ -2,7 +2,7 @@
 """Find public release candidates without changing acceptance or existing links."""
 import argparse
 import base64
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import html
 import json
@@ -75,7 +75,8 @@ def safe_url(url):
     if parts.netloc == "huggingface.co":
         return bool(re.fullmatch(r"/(?:papers/" + ARXIV_ID.pattern + r"|(?:datasets/)?[\w.-]+/[\w.-]+)/?", path))
     if parts.netloc == "github.com":
-        return bool(re.fullmatch(r"/CMLab-Korea/[\w.-]+/?", path))
+        return bool(re.fullmatch(r"/CMLab-Korea/[\w.-]+/?", path)
+                    or re.fullmatch(r"/[\w.-]+/[\w.-]+/blob/[\w.-]+/[\w.-]+\.html", path))
     return bool(re.fullmatch(r"/[\w.-]+/?", path)) and not path.startswith("/.")
 
 
@@ -88,12 +89,15 @@ class Sources:
     def __init__(self):
         self.cache = {}
         self.errors = set()
+        self.metrics = defaultdict(Counter)
+        self.http_diagnostics = {}
         self.arxiv_at = 0
         self.no_redirect = build_opener(NoRedirect())
 
     def get(self, url, provider):
         if url in self.cache:
             return self.cache[url]
+        self.metrics[provider]["lookups"] += 1
         headers = {"User-Agent": "CMLab-Publication-Discovery/1.0 (https://cmlab-korea.github.io/)"}
         if url.startswith(GITHUB):
             headers["Accept"] = "application/vnd.github+json"
@@ -103,6 +107,7 @@ class Sources:
             if provider == "arXiv":
                 time.sleep(max(0, self.arxiv_at + 3 - time.monotonic()))
                 self.arxiv_at = time.monotonic()
+            self.metrics[provider]["requests"] += 1
             try:
                 open_url = self.no_redirect.open if url.startswith(GITHUB) or provider == "GitHub Pages" else urlopen
                 with open_url(Request(url, headers=headers), timeout=15) as response:
@@ -110,8 +115,16 @@ class Sources:
                 if len(content) > 2_000_000:
                     raise ValueError("response too large")
                 self.cache[url] = content.decode("utf-8")
+                self.metrics[provider]["responses"] += 1
                 return self.cache[url]
             except HTTPError as error:
+                self.metrics[provider][f"http_{error.code}"] += 1
+                if provider == "arXiv":
+                    self.http_diagnostics[provider] = {
+                        "status": error.code,
+                        "content_type": error.headers.get_content_type(),
+                        "retry_after_present": bool(error.headers.get("Retry-After")),
+                    }
                 if error.code == 404 or (provider == "Hugging Face" and error.code == 401):
                     break
                 if attempt or error.code not in {429, 500, 502, 503, 504}:
@@ -131,6 +144,7 @@ class Sources:
             except ValueError:
                 self.errors.add(f"{provider}: invalid response")
                 break
+        self.metrics[provider]["unavailable"] += 1
         self.cache[url] = None
         return None
 
@@ -183,11 +197,22 @@ def arxiv_entries(query, sources, limit=30, *, newest=False):
     params = {"search_query": query, "max_results": limit}
     if newest:
         params.update(sortBy="submittedDate", sortOrder="descending")
+    if "arXiv: HTTP 403" in sources.errors:
+        return []
     body = sources.get(ARXIV + "?" + urlencode(params), "arXiv")
     if not body:
         return []
     try:
-        return ET.fromstring(body).findall(ATOM + "entry")
+        root = ET.fromstring(body)
+        if root.tag != ATOM + "feed":
+            raise ET.ParseError("not an Atom feed")
+        entries = root.findall(ATOM + "entry")
+        if any(entry.findtext(ATOM + "title", "").strip().casefold() == "error" for entry in entries):
+            sources.errors.add("arXiv: API error feed")
+            return []
+        if hasattr(sources, "metrics"):
+            sources.metrics["arXiv"]["parsed_feeds"] += 1
+        return entries
     except ET.ParseError:
         sources.errors.add("arXiv: invalid Atom feed")
         return []
@@ -195,6 +220,8 @@ def arxiv_entries(query, sources, limit=30, *, newest=False):
 
 def from_arxiv(papers, sources):
     for offset in range(0, len(papers), 4):
+        if "arXiv: HTTP 403" in sources.errors:
+            return
         batch = papers[offset:offset + 4]
         query = " OR ".join(
             'id:' + aid.split("v")[0] if (aid := arxiv_id(paper.get("arxiv_url")))
@@ -216,6 +243,8 @@ def from_arxiv(papers, sources):
                 if not current or not verified:
                     yield candidate(paper, "arxiv_url", url, url, "arXiv title and author comparison", not verified)
                 if verified:
+                    if hasattr(sources, "metrics"):
+                        sources.metrics["arXiv"]["matched_records"] += 1
                     yield candidate(paper, "arxiv_revision", url, url, "Official arXiv revision")
                     yield from arxiv_projects(paper, entry, url, sources)
                     hf = "https://huggingface.co/papers/" + aid.split("v")[0]
@@ -345,6 +374,8 @@ def from_github(papers, sources, institutions):
                     verified_documents.append((readme, url))
                 for document, evidence in verified_documents:
                     yield from linked_artifacts(paper, document, evidence, sources)
+                    yield from primary_arxiv_leads(paper, document, evidence, sources,
+                                                   "GitHub Pages" if evidence == page_url else "GitHub")
 
 
 def linked_artifacts(paper, document, evidence, sources):
@@ -367,13 +398,41 @@ def linked_artifacts(paper, document, evidence, sources):
                     yield candidate(paper, field, link, evidence, "Public artifact linked by a verified project; check authorization", True)
 
 
+def known_project_source(paper, sources):
+    evidence = paper.get("release_evidence", {}).get("project_url", "")
+    if not safe_url(evidence) or not evidence.startswith("https://github.com/"):
+        return None, None
+    parts = urlsplit(evidence).path.strip("/").split("/")
+    if len(parts) != 5 or parts[2] != "blob" or not parts[4].endswith(".html"):
+        return None, None
+    owner, repo, _, ref, filename = parts
+    api = GITHUB + f"repos/{owner}/{repo}"
+    metadata = sources.json(api, "GitHub")
+    if not isinstance(metadata, dict) or metadata.get("visibility") != "public" or metadata.get("private"):
+        return None, None
+    record = sources.json(api + f"/contents/{filename}?" + urlencode({"ref": ref}), "GitHub")
+    if not isinstance(record, dict) or record.get("encoding") != "base64":
+        return None, None
+    try:
+        return base64.b64decode(record["content"]).decode("utf-8"), evidence
+    except (KeyError, ValueError, TypeError):
+        return None, None
+
+
+
 def from_known_pages(papers, sources):
     for paper in papers:
         url = paper.get("project_url") or ""
         if url in paper.get("unavailable_urls", ()) or not safe_url(url) or not urlsplit(url).netloc.endswith(".github.io"):
             continue
-        if (page := sources.get(url, "GitHub Pages")) and identity(paper, page):
+        page = sources.get(url, "GitHub Pages")
+        if not page:
+            document, evidence = known_project_source(paper, sources)
+            if document:
+                yield from primary_arxiv_leads(paper, document, evidence, sources, "GitHub", trusted_project=True)
+        if page and identity(paper, page):
             yield from linked_artifacts(paper, page, url, sources)
+            yield from primary_arxiv_leads(paper, page, url, sources, "GitHub Pages")
         if not page or paper.get("arxiv_url"):
             continue
         ids = sorted({aid.split("v")[0] for link in URL.findall(page)
@@ -405,6 +464,122 @@ def from_crossref(papers, sources):
             if any(exact(paper, title, names) for title in item.get("title", [])):
                 url = "https://doi.org/" + item.get("DOI", "")
                 yield candidate(paper, "venue_url", url, url, "Crossref publisher record; verify the official publication and approval", True)
+
+
+def id_from_doi(doi):
+    match = re.fullmatch(r"(?:https://doi\.org/)?10\.48550/arxiv\.(" + ARXIV_ID.pattern + r")", doi or "", re.I)
+    return match[1].split("v")[0] if match else None
+
+
+def from_secondary(papers, sources, provider):
+    """Title lookup only. OpenAlex is a lead; DataCite can corroborate an arXiv deposit."""
+    for paper in papers:
+        if paper.get("arxiv_url"):
+            continue
+        title = paper["title"]
+        if provider == "DataCite":
+            query = "prefix:10.48550 AND titles.title:" + json.dumps(title, ensure_ascii=False)
+            url = "https://api.datacite.org/dois?" + urlencode({"query": query, "page[size]": 5})
+        else:
+            url = "https://api.openalex.org/works?" + urlencode({"search": title, "per-page": 5})
+        data = sources.json(url, provider)
+        if not isinstance(data, dict):
+            if any(message.startswith(provider + ":") for message in sources.errors):
+                return
+            continue
+        rows = data.get("data" if provider == "DataCite" else "results")
+        if not isinstance(rows, list):
+            sources.errors.add(f"{provider}: invalid search response")
+            continue
+        for item in rows:
+            if provider == "DataCite":
+                record = item.get("attributes", {})
+                titles = [item.get("title", "") for item in record.get("titles", [])]
+                names = [f'{a["givenName"]} {a["familyName"]}' if a.get("givenName") and a.get("familyName")
+                         else a.get("name", "") for a in record.get("creators", [])]
+                doi = record.get("doi")
+                publisher = record.get("publisher", "")
+                deposit = isinstance(publisher, str) and publisher.casefold() == "arxiv"
+                deposit = deposit and record.get("state") == "findable"
+            else:
+                titles = [item.get("display_name") or ""]
+                names = [entry.get("author", {}).get("display_name", "") for entry in item.get("authorships", [])]
+                doi = item.get("doi")
+                deposit = False
+            if not (aid := id_from_doi(doi)) or not any(exact(paper, value, names) for value in titles):
+                continue
+            sources.metrics[provider]["matched_records"] += 1
+            evidence = "https://doi.org/10.48550/arXiv." + aid
+            yield candidate(paper, "arxiv_url", "https://arxiv.org/abs/" + aid, evidence,
+                            f"{provider} exact title and ordered authors; " +
+                            ("findable arXiv deposit" if deposit else "verify official metadata"), not deposit)
+
+
+def primary_arxiv_leads(paper, document, evidence, sources, provider, *, trusted_project=False):
+    """Require paper-level citation metadata or a single explicit arXiv reference."""
+    if paper.get("arxiv_url"):
+        return
+    matches = identity(paper, document)
+    if trusted_project and not matches:
+        subtitle = paper["title"].partition(": ")[2]
+        text = " " + normalize(plain(document)) + " "
+        matches = bool(subtitle and f" {normalize(subtitle)} " in text and len(authors(paper)) >= 2
+                       and all(f" {name} " in text for name in authors(paper)))
+    if not matches:
+        return
+    links = {aid.split("v")[0] for url in URL.findall(document)
+             if (aid := arxiv_id(url.rstrip(").,;")))}
+    if len(links) != 1:
+        return
+    aid = next(iter(links))
+    sources.metrics[provider]["matched_records"] += 1
+    yield candidate(paper, "arxiv_url", "https://arxiv.org/abs/" + aid, evidence,
+                    "Official page or organization README ties the title and authors to one arXiv record", True)
+
+
+def new_organization_review(papers, people, sources):
+    known = {normalize(p["title"]) for p in papers}
+    known_aliases = {normalize(p["short"]) for p in papers if p.get("short")}
+    members = {normalize(p.get("author_name") or p["name"]) for p in people}
+    for repo in repo_records(sources):
+        name = repo["name"]
+        if not repo.get("has_pages") or not re.fullmatch(r"[A-Za-z0-9_-]+", name) or normalize(name) in known_aliases:
+            continue
+        url = PAGES + name + "/"
+        page = sources.get(url, "GitHub Pages")
+        if not page:
+            continue
+        byline = re.search(r"""<div[^>]+class=["']authors["'][^>]*>(.*?)</div>""", page, re.I | re.S)
+        heading = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.I | re.S)
+        subtitle = re.search(r"""<p[^>]+class=["']subtitle["'][^>]*>(.*?)</p>""", page, re.I | re.S)
+        if not byline or not heading:
+            continue
+        names = " " + normalize(plain(byline[1])) + " "
+        title = " ".join(plain(heading[1] + (" " + subtitle[1] if subtitle else "")).split())
+        if normalize(title) in known or len(normalize(title).split()) < 4 or " jihyong oh " not in names:
+            continue
+        if not any(f" {name} " in names for name in members - {""}):
+            continue
+        if "chung ang university" not in normalize(plain(page)):
+            continue
+        known.add(normalize(title))
+        sources.metrics["GitHub Pages"]["matched_new_leads"] += 1
+        yield {"url": url, "decision": "Review Required", "reason": "Organization Pages with PI, a roster author and CAU"}
+
+
+def discovery_health(sources):
+    arxiv = sources.metrics["arXiv"]
+    if arxiv["parsed_feeds"] and not sources.errors:
+        return "SUCCESS"
+    if arxiv["parsed_feeds"] or any(sources.metrics[source]["matched_records"]
+                                 for source in ("GitHub Pages", "GitHub", "DataCite", "OpenAlex")):
+        return "DEGRADED"
+    return "BLOCKED"
+
+
+def deduplicate_review(items):
+    return list({(item.get("id"), item.get("field"), item["url"].rstrip("/")): item for item in items}.values())
+
 
 
 def reconcile(papers, candidates):
@@ -500,33 +675,52 @@ def main():
     papers = load(args.site_dir / "data/publications.json")
     active = [paper for paper in papers if paper["type"] == "Preprint"]
     institutions = load(args.site_dir / "data/institutions.json")
+    people = load(args.site_dir / "data/people.json")
     sources = Sources()
     if args.verify_tracking:
         if args.apply:
             parser.error("--verify-tracking is read-only")
         results = verify_tracking(papers, sources)
         official = verify_official_releases(papers, sources)
-        report = {"proposals": [], "review_required": [], "new_publication_review": [],
-                  "provider_errors": sorted(sources.errors), "tracking_verification": results, "official_verification": official}
+        names = {"TACO-Zero", "PerturbGS", "DOMINO"}
+        held_out = [{**p, "arxiv_url": "", "arxiv_revision": ""} for p in papers if p.get("short") in names]
+        fallback = []
+        for provider in ("DataCite", "OpenAlex"):
+            fallback.extend(item for item in from_secondary(held_out, sources, provider) if item)
+        fallback.extend(item for item in from_known_pages(held_out, sources) if item and item["field"] == "arxiv_url")
+        new_input = [p for p in papers if p.get("short") != "OTTER"]
+        leads = deduplicate_review([*new_arxiv_review(new_input, people, sources),
+                                    *new_organization_review(new_input, people, sources)])
+        expected = {p["id"]: arxiv_id(p["arxiv_url"]).split("v")[0] for p in papers if p.get("short") in names}
+        fallback_results = [{"id": i["id"], "source": i["reason"], "decision": i["decision"]}
+                            for i in fallback if arxiv_id(i["url"]).split("v")[0] == expected[i["id"]]]
+        report = {"proposals": [], "review_required": deduplicate_review(fallback), "new_publication_review": leads,
+                  "provider_errors": sorted(sources.errors), "tracking_verification": results,
+                  "official_verification": official, "fallback_verification": fallback_results,
+                  "otter_found": any(i["url"].rstrip("/") in {PAGES + "OTTER", "https://arxiv.org/abs/2611.40957"} for i in leads),
+                  "health": discovery_health(sources), "sources": sources.metrics, "http": sources.http_diagnostics}
         save(args.report, report)
-        print(json.dumps({"tracking_verification": results, "provider_errors": sorted(sources.errors)}))
         return
-    proposals, review = reconcile(papers, [
-        *from_github(active, sources, institutions),
-        *from_known_pages(active, sources),
-        *from_arxiv(active, sources),
-        *from_crossref(active, sources),
-    ])
+    candidates = [*from_arxiv(active, sources), *from_github(active, sources, institutions),
+                  *from_known_pages(active, sources), *from_crossref(active, sources)]
+    if not sources.metrics["arXiv"]["parsed_feeds"] or any(e.startswith("arXiv:") for e in sources.errors):
+        candidates.extend(from_secondary(active, sources, "DataCite"))
+    proposals, review = reconcile(papers, candidates)
     if args.seen:
         proposals = unseen_proposals(proposals, set(args.seen.read_text().splitlines()))
     for item in proposals:
         item["key"] = proposal_key(item)
     fingerprint = release_fingerprint(proposals)
-    new_review = list(new_arxiv_review(papers, load(args.site_dir / "data/people.json"), sources))
+    new_review = deduplicate_review([*new_arxiv_review(papers, people, sources),
+                                     *new_organization_review(papers, people, sources)])
     report = {"proposals": proposals, "review_required": review, "new_publication_review": new_review,
               "provider_errors": sorted(sources.errors), "fingerprint": fingerprint}
+    health = discovery_health(sources)
+    report.update(health=health, outcome="REVIEW_REQUIRED" if review or new_review else
+                  ("CHANGES" if proposals else ("NO_CHANGES" if health == "SUCCESS" else "INCOMPLETE")),
+                  sources=sources.metrics, http=sources.http_diagnostics)
     save(args.report, report)
-    if args.apply and proposals:
+    if args.apply and proposals and health != "BLOCKED":
         apply(args.site_dir, proposals)
     print(f"{len(proposals)} verified proposals; {len(review)} review candidates; {len(new_review)} new-paper leads; {len(sources.errors)} provider errors")
 
