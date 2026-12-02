@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discovery:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.verify_tracking)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -127,3 +127,29 @@ jobs:
             git diff --quiet HEAD FETCH_HEAD -- data/publications.json || exit 1
           fi
           gh pr create --base main --head "$branch" --title 'Review discovered public publication releases' --body-file "$RUNNER_TEMP/release-pr.md"
+
+  branch-diagnostic:
+    if: github.ref != 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.verify_tracking
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify held-out cases with live providers
+        run: |
+          report="$RUNNER_TEMP/publication-release-discovery.json"
+          python -B scripts/discover_publication_releases.py --verify-tracking --report "$report"
+          jq '{health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,otter_found}' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -cr '"::notice::Release verification " + ({health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,otter_found}|tojson)' "$report"
+          if [[ "$(jq -r .health "$report")" == BLOCKED ]]; then
+            echo '::error::Core release tracking was blocked.'
+            exit 1
+          fi
