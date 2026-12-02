@@ -122,8 +122,14 @@ class Sources:
                     self.errors.add(f"{provider}: retry deferred")
                     break
                 time.sleep(int(retry) if retry.isdigit() else 3)
-            except (OSError, ValueError, URLError):
+            except (OSError, URLError) as error:
+                if not attempt and not any(word in str(error).casefold() for word in ("forbidden", "403")):
+                    time.sleep(3)
+                    continue
                 self.errors.add(f"{provider}: unavailable")
+                break
+            except ValueError:
+                self.errors.add(f"{provider}: invalid response")
                 break
         self.cache[url] = None
         return None
@@ -173,6 +179,20 @@ def arxiv_projects(paper, entry, release_url, sources):
 
 
 
+def arxiv_entries(query, sources, limit=30, *, newest=False):
+    params = {"search_query": query, "max_results": limit}
+    if newest:
+        params.update(sortBy="submittedDate", sortOrder="descending")
+    body = sources.get(ARXIV + "?" + urlencode(params), "arXiv")
+    if not body:
+        return []
+    try:
+        return ET.fromstring(body).findall(ATOM + "entry")
+    except ET.ParseError:
+        sources.errors.add("arXiv: invalid Atom feed")
+        return []
+
+
 def from_arxiv(papers, sources):
     for offset in range(0, len(papers), 4):
         batch = papers[offset:offset + 4]
@@ -180,14 +200,7 @@ def from_arxiv(papers, sources):
             'id:' + aid.split("v")[0] if (aid := arxiv_id(paper.get("arxiv_url")))
             else 'ti:"' + " ".join(normalize(paper["title"]).split()[:5]) + '"' for paper in batch
         )
-        body = sources.get(ARXIV + "?" + urlencode({"search_query": query, "max_results": 30}), "arXiv")
-        if not body:
-            continue
-        try:
-            entries = ET.fromstring(body).findall(ATOM + "entry")
-        except ET.ParseError:
-            sources.errors.add("arXiv: invalid Atom feed")
-            continue
+        entries = arxiv_entries(query, sources)
         for entry in entries:
             url = entry.findtext(ATOM + "id", "").replace("http://", "https://")
             aid = arxiv_id(url)
@@ -209,6 +222,57 @@ def from_arxiv(papers, sources):
                     info = sources.json(hf.replace("/papers/", "/api/papers/"), "Hugging Face")
                     if isinstance(info, dict) and info.get("id") == aid.split("v")[0]:
                         yield candidate(paper, "Hugging Face Paper", hf, url, "Hugging Face paper with matching arXiv ID")
+
+
+def new_arxiv_review(papers, people, sources):
+    """Report strong affiliation-backed leads. Never create a Catalog row."""
+    member_names = {normalize(person.get("author_name") or person.get("name", "")) for person in people}
+    member_names.discard("")
+    known_titles = {normalize(paper["title"]) for paper in papers}
+    seen = {aid.split("v")[0] for paper in papers if (aid := arxiv_id(paper.get("arxiv_url")))}
+    affiliation_tag = "{http://arxiv.org/schemas/atom}affiliation"
+    for entry in arxiv_entries('au:"Oh Jihyong" OR au:"Jihyong Oh"', sources, 30, newest=True):
+        title = " ".join(entry.findtext(ATOM + "title", "").split())
+        link = entry.findtext(ATOM + "id", "").replace("http://", "https://")
+        aid = arxiv_id(link)
+        if not aid or not safe_url(link) or aid.split("v")[0] in seen or not title or normalize(title) in known_titles:
+            continue
+        people_in_entry = {normalize(a.findtext(ATOM + "name", "")):
+                           normalize(a.findtext(affiliation_tag, "")) for a in entry.findall(ATOM + "author")}
+        if "chung ang university" not in people_in_entry.get("jihyong oh", ""):
+            continue
+        if not any("chung ang university" in people_in_entry.get(name, "") for name in member_names - {"jihyong oh"}):
+            continue
+        seen.add(aid.split("v")[0])
+        yield {"url": link, "decision": "Review Required", "reason": "Exact PI and roster author with CAU affiliation; confirm registration"}
+
+
+def verify_tracking(papers, sources):
+    names = {"TACO-Zero", "PerturbGS", "DOMINO"}
+    original = [paper for paper in papers if paper.get("short") in names]
+    held_out = [{**paper, "arxiv_url": "", "arxiv_revision": ""} for paper in original]
+    proposals, _ = reconcile(held_out, list(from_arxiv(held_out, sources)))
+    matches = {item["id"]: arxiv_id(item["url"]).split("v")[0] for item in proposals if item["field"] == "arxiv_url"}
+    return [{"id": paper["id"], "matched": matches.get(paper["id"]) == arxiv_id(paper["arxiv_url"]).split("v")[0]}
+            for paper in original]
+
+
+
+def verify_official_releases(papers, sources):
+    target = [p for p in papers if p.get("short") in {"OTTER", "TACO-Zero", "PerturbGS", "DOMINO"}]
+    ids = {arxiv_id(p["arxiv_url"]).split("v")[0]: p for p in target}
+    releases = {}
+    for entry in arxiv_entries(" OR ".join("id:" + aid for aid in ids), sources, len(ids)):
+        url = entry.findtext(ATOM + "id", "").replace("http://", "https://")
+        if not (aid := arxiv_id(url)) or (base := aid.split("v")[0]) not in ids:
+            continue
+        names = [author.findtext(ATOM + "name") for author in entry.findall(ATOM + "author")]
+        date = entry.findtext(ATOM + "published", "")[:10]
+        if exact(ids[base], entry.findtext(ATOM + "title", ""), names):
+            releases[base] = date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else None
+    return [{"id": paper["id"], "matched": aid in releases, "published": releases.get(aid)}
+            for aid, paper in ids.items()]
+
 
 
 def repo_records(sources):
@@ -310,6 +374,17 @@ def from_known_pages(papers, sources):
             continue
         if (page := sources.get(url, "GitHub Pages")) and identity(paper, page):
             yield from linked_artifacts(paper, page, url, sources)
+        if not page or paper.get("arxiv_url"):
+            continue
+        ids = sorted({aid.split("v")[0] for link in URL.findall(page)
+                      if (aid := arxiv_id(link.rstrip(").,;")))})
+        # Limit cross-references on pages that also cite other papers.
+        if 0 < len(ids) <= 3:
+            for entry in arxiv_entries(" OR ".join("id:" + aid for aid in ids), sources, 3):
+                release = entry.findtext(ATOM + "id", "").replace("http://", "https://")
+                names = [author.findtext(ATOM + "name") for author in entry.findall(ATOM + "author")]
+                if arxiv_id(release) and exact(paper, entry.findtext(ATOM + "title", ""), names):
+                    yield candidate(paper, "arxiv_url", release, url, "Existing project backlink and verified arXiv title and authors")
 
 
 def from_crossref(papers, sources):
@@ -351,7 +426,7 @@ def reconcile(papers, candidates):
                 continue
             old_base, _, old_rev = (old or "").partition("v")
             new_base, _, new_rev = new.partition("v")
-            if not new_rev or (old and (old_base != new_base or int(old_rev or "0") >= int(new_rev))):
+            if not new_rev or (old and (old_base != new_base or int(old_rev or "1") >= int(new_rev))):
                 continue
         elif paper.get(field):
             item = {**item, "decision": "Review Required", "reason": "Existing catalog URL retained"}
@@ -419,12 +494,23 @@ def main():
     parser.add_argument("--site-dir", type=Path, default=ROOT)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--verify-tracking", action="store_true")
     parser.add_argument("--seen", type=Path, help="Previously proposed candidate fingerprints")
     args = parser.parse_args()
     papers = load(args.site_dir / "data/publications.json")
     active = [paper for paper in papers if paper["type"] == "Preprint"]
     institutions = load(args.site_dir / "data/institutions.json")
     sources = Sources()
+    if args.verify_tracking:
+        if args.apply:
+            parser.error("--verify-tracking is read-only")
+        results = verify_tracking(papers, sources)
+        official = verify_official_releases(papers, sources)
+        report = {"proposals": [], "review_required": [], "new_publication_review": [],
+                  "provider_errors": sorted(sources.errors), "tracking_verification": results, "official_verification": official}
+        save(args.report, report)
+        print(json.dumps({"tracking_verification": results, "provider_errors": sorted(sources.errors)}))
+        return
     proposals, review = reconcile(papers, [
         *from_github(active, sources, institutions),
         *from_known_pages(active, sources),
@@ -436,12 +522,13 @@ def main():
     for item in proposals:
         item["key"] = proposal_key(item)
     fingerprint = release_fingerprint(proposals)
-    report = {"proposals": proposals, "review_required": review,
+    new_review = list(new_arxiv_review(papers, load(args.site_dir / "data/people.json"), sources))
+    report = {"proposals": proposals, "review_required": review, "new_publication_review": new_review,
               "provider_errors": sorted(sources.errors), "fingerprint": fingerprint}
     save(args.report, report)
     if args.apply and proposals:
         apply(args.site_dir, proposals)
-    print(f"{len(proposals)} verified proposals; {len(review)} review candidates; {len(sources.errors)} provider errors")
+    print(f"{len(proposals)} verified proposals; {len(review)} review candidates; {len(new_review)} new-paper leads; {len(sources.errors)} provider errors")
 
 
 if __name__ == "__main__":
