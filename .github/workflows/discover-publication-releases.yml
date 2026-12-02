@@ -69,7 +69,7 @@ jobs:
           printf 'health=%s\n' "$health" >> "$GITHUB_OUTPUT"
           {
             printf 'Health: %s · Outcome: %s · Last healthy production scan: %s\n\n' "$health" "$(jq -r '.outcome // "DIAGNOSTIC"' "$report")" "$last_healthy"
-            jq -c '{sources,http,fallback_verification,otter_found}' "$report"
+            jq -c '{sources,http,fallback_verification,otter_found,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length}))}' "$report"
             printf '## Publication release discovery\n\n'
             jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence)"' "$report"
             jq -r '.provider_errors[] | "- Incomplete source · \(.)"' "$report"
@@ -77,7 +77,7 @@ jobs:
             jq -r '.tracking_verification[]? | "- Held-out title lookup · ID \(.id) · matched \(.matched)"' "$report"
             jq -r '.official_verification[]? | "- Official arXiv metadata · ID \(.id) · matched \(.matched) · date \(.published // "unverified")"' "$report"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -cr '"::notice::Release verification " + ({health,outcome,sources,http,fallback:.fallback_verification,otter_found,proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
+          jq -cr '"::notice::Release verification " + ({health,outcome,sources,http,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length})),fallback:.fallback_verification,otter_found,proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
       - uses: actions/upload-artifact@v4
         with:
           name: publication-release-discovery

@@ -26,7 +26,10 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV_ID = re.compile(r"\d{4}\.\d{4,5}(?:v[1-9]\d*)?")
 URL = re.compile(r'https://[^\s<>"\x27\x60]+')
 IMPLEMENTATION = re.compile(r"official (?:[\w-]+ ){0,3}implementation|(?:train|inference)\.py", re.I)
-PLACEHOLDER = re.compile(r"(?:implementation|code)\s+(?:is\s+coming|will\s+be\s+released|coming\s+soon)", re.I)
+PLACEHOLDER = re.compile(
+    r"(?:implementation|code)\s+(?:is\s+coming|will\s+be\s+released|coming\s+soon)"
+    r"|code and preprint:\s*\**\s*coming soon", re.I,
+)
 EXTERNAL_FIELDS = {"Hugging Face Paper", "Checkpoint"}
 PUBLIC_HOSTS = {"arxiv.org", "doi.org", "huggingface.co", "github.com", "cmlab-korea.github.io"}
 
@@ -91,6 +94,7 @@ class Sources:
         self.errors = set()
         self.metrics = defaultdict(Counter)
         self.http_diagnostics = {}
+        self.code_audit = {}
         self.arxiv_at = 0
         self.no_redirect = build_opener(NoRedirect())
 
@@ -219,6 +223,8 @@ def arxiv_entries(query, sources, limit=30, *, newest=False):
 
 
 def from_arxiv(papers, sources):
+    metrics = sources.metrics["arXiv"] if hasattr(sources, "metrics") else Counter()
+    metrics["targeted_papers"] += len(papers)
     for offset in range(0, len(papers), 4):
         if "arXiv: HTTP 403" in sources.errors:
             return
@@ -227,7 +233,11 @@ def from_arxiv(papers, sources):
             'id:' + aid.split("v")[0] if (aid := arxiv_id(paper.get("arxiv_url")))
             else 'ti:"' + " ".join(normalize(paper["title"]).split()[:5]) + '"' for paper in batch
         )
+        metrics["attempted_papers"] += len(batch)
+        parsed_before = metrics["parsed_feeds"]
         entries = arxiv_entries(query, sources)
+        if metrics["parsed_feeds"] > parsed_before:
+            metrics["searched_papers"] += len(batch)
         for entry in entries:
             url = entry.findtext(ATOM + "id", "").replace("http://", "https://")
             aid = arxiv_id(url)
@@ -316,6 +326,22 @@ def repo_records(sources):
     sources.errors.add("GitHub: repository pagination limit reached")
 
 
+def classify_code_repository(name, readme, page_match, readme_match, tree, implementation, public_code):
+    if public_code:
+        return "implementation"
+    if (readme_match and name.casefold().startswith("awesome")
+            and "curated collection" in normalize(plain(readme)) and not IMPLEMENTATION.search(plain(readme))):
+        return "survey_collection"
+    if readme_match and PLACEHOLDER.search(readme) and not implementation:
+        return "placeholder"
+    tree_checked = isinstance(tree, dict) and not tree.get("truncated") and isinstance(tree.get("tree"), list)
+    if not implementation and ((page_match and tree_checked)
+                               or (readme_match and "static project website" in normalize(plain(readme)))):
+        return "project_page"
+    return "insufficient_evidence"
+
+
+
 def from_github(papers, sources, institutions):
     for repo in repo_records(sources):
         name = repo["name"]
@@ -366,7 +392,12 @@ def from_github(papers, sources, institutions):
                                and not PLACEHOLDER.search(readme)
                                and bool(page_match or (paper.get("project_url") and paper["project_url"].rstrip("/") in readme)
                                         or (homepage.startswith(PAGES) and homepage in readme)))
-                yield candidate(paper, "code_url", url, url, "Organization repository and implementation check", not public_code)
+                category = classify_code_repository(name, readme, page_match, readme_match, code_files, implementation, public_code)
+                audit = candidate(paper, "code_url", url, url, category, not public_code)
+                if audit:
+                    sources.code_audit[proposal_key(audit)] = {**audit, "classification": category}
+                    if category in {"implementation", "insufficient_evidence"}:
+                        yield audit
             if page_match or readme_match:
                 # Source links alone are insufficient to prove artifact ownership or that a file is public.
                 verified_documents = [(page or "", page_url)] if page_match else []
@@ -471,11 +502,44 @@ def id_from_doi(doi):
     return match[1].split("v")[0] if match else None
 
 
+def valid_secondary_rows(data, rows, provider):
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        return False
+    if provider == "DataCite":
+        meta = data.get("meta")
+        if not isinstance(meta, dict) or type(meta.get("total")) is not int:
+            return False
+        total = meta["total"]
+        if total < len(rows) or (total > 0 and not rows):
+            return False
+        for row in rows:
+            record = row.get("attributes")
+            if not isinstance(record, dict) or not isinstance(record.get("doi"), str):
+                return False
+            for field in ("titles", "creators"):
+                entries = record.get(field)
+                if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+                    return False
+            if not all(isinstance(title.get("title"), str) for title in record["titles"]):
+                return False
+            if not all(all(isinstance(author.get(field, ""), str) for field in ("givenName", "familyName", "name"))
+                       for author in record["creators"]):
+                return False
+        return True
+    return all(isinstance(row.get("display_name"), str) and isinstance(row.get("authorships"), list)
+               and all(isinstance(entry, dict) and isinstance(entry.get("author"), dict)
+                       and isinstance(entry["author"].get("display_name"), str) for entry in row["authorships"])
+               for row in rows)
+
+
+
 def from_secondary(papers, sources, provider):
     """Title lookup only. OpenAlex is a lead; DataCite can corroborate an arXiv deposit."""
-    for paper in papers:
-        if paper.get("arxiv_url"):
-            continue
+    targets = [paper for paper in papers if not paper.get("arxiv_url")]
+    metrics = sources.metrics[provider]
+    metrics["targeted_papers"] += len(targets)
+    for paper in targets:
+        metrics["attempted_papers"] += 1
         title = paper["title"]
         if provider == "DataCite":
             query = "prefix:10.48550 AND titles.title:" + json.dumps(title, ensure_ascii=False)
@@ -488,9 +552,13 @@ def from_secondary(papers, sources, provider):
                 return
             continue
         rows = data.get("data" if provider == "DataCite" else "results")
-        if not isinstance(rows, list):
+        if not valid_secondary_rows(data, rows, provider):
             sources.errors.add(f"{provider}: invalid search response")
             continue
+        metrics["parsed_searches"] += 1
+        metrics["searched_papers"] += 1
+        if not rows:
+            metrics["empty_searches"] += 1
         for item in rows:
             if provider == "DataCite":
                 record = item.get("attributes", {})
@@ -569,12 +637,21 @@ def new_organization_review(papers, people, sources):
 
 def discovery_health(sources):
     arxiv = sources.metrics["arXiv"]
-    if arxiv["parsed_feeds"] and not sources.errors:
+    if (arxiv["targeted_papers"] and arxiv["searched_papers"] == arxiv["targeted_papers"]
+            and not sources.errors):
         return "SUCCESS"
-    if arxiv["parsed_feeds"] or any(sources.metrics[source]["matched_records"]
-                                 for source in ("GitHub Pages", "GitHub", "DataCite", "OpenAlex")):
+    if (arxiv["searched_papers"] or sources.metrics["DataCite"]["searched_papers"]
+            or any(sources.metrics[source]["matched_records"] for source in ("GitHub Pages", "GitHub", "OpenAlex"))):
         return "DEGRADED"
     return "BLOCKED"
+
+
+def catalog_outcome(health, proposals, review, new_review):
+    if review or new_review:
+        return "REVIEW_REQUIRED"
+    if proposals:
+        return "CHANGES"
+    return "NO_CHANGES" if health == "SUCCESS" else "INCOMPLETE"
 
 
 def deduplicate_review(items):
@@ -716,8 +793,8 @@ def main():
     report = {"proposals": proposals, "review_required": review, "new_publication_review": new_review,
               "provider_errors": sorted(sources.errors), "fingerprint": fingerprint}
     health = discovery_health(sources)
-    report.update(health=health, outcome="REVIEW_REQUIRED" if review or new_review else
-                  ("CHANGES" if proposals else ("NO_CHANGES" if health == "SUCCESS" else "INCOMPLETE")),
+    report.update(health=health, outcome=catalog_outcome(health, proposals, review, new_review),
+                  code_audit=list(sources.code_audit.values()),
                   sources=sources.metrics, http=sources.http_diagnostics)
     save(args.report, report)
     if args.apply and proposals and health != "BLOCKED":
