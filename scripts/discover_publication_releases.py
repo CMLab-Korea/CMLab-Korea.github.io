@@ -144,12 +144,41 @@ def candidate(paper, field, url, evidence, reason, review=False):
             "decision": "Review Required" if review else "Verified", "reason": reason}
 
 
+def arxiv_projects(paper, entry, release_url, sources):
+    """Resolve only paper-level links declared by the matching arXiv record."""
+    fields = [entry.findtext("{http://arxiv.org/schemas/atom}comment", ""),
+              entry.findtext(ATOM + "summary", "")]
+    links = set(URL.findall(" ".join(fields)))
+    links.update(link.get("href", "") for link in entry.findall(ATOM + "link"))
+    aid = arxiv_id(release_url).split("v")[0]
+    for link in sorted(links):
+        link = link.rstrip(").,;")
+        if not safe_url(link) or not urlsplit(link).netloc.endswith(".github.io"):
+            continue
+        page = sources.get(link, "GitHub Pages")
+        if not page:
+            yield candidate(paper, "project_url", link, release_url, "arXiv-linked page could not be verified", True)
+            continue
+        content = " " + normalize(plain(page)) + " "
+        subtitle = paper["title"].partition(": ")[2]
+        backlinked = any(
+            match and match.split("v")[0] == aid
+            for url in URL.findall(page) if (match := arxiv_id(url.rstrip(").,;")))
+        )
+        verified = backlinked and (identity(paper, page) or (
+            subtitle and f" {normalize(subtitle)} " in content
+            and all(f" {name} " in content for name in authors(paper))
+        ))
+        yield candidate(paper, "project_url", link, release_url, "arXiv declaration and project identity", not verified)
+
+
+
 def from_arxiv(papers, sources):
     for offset in range(0, len(papers), 4):
         batch = papers[offset:offset + 4]
         query = " OR ".join(
             'id:' + aid.split("v")[0] if (aid := arxiv_id(paper.get("arxiv_url")))
-            else 'ti:"' + normalize(paper["title"]) + '"' for paper in batch
+            else 'ti:"' + " ".join(normalize(paper["title"]).split()[:5]) + '"' for paper in batch
         )
         body = sources.get(ARXIV + "?" + urlencode({"search_query": query, "max_results": 30}), "arXiv")
         if not body:
@@ -175,6 +204,7 @@ def from_arxiv(papers, sources):
                     yield candidate(paper, "arxiv_url", url, url, "arXiv title and author comparison", not verified)
                 if verified:
                     yield candidate(paper, "arxiv_revision", url, url, "Official arXiv revision")
+                    yield from arxiv_projects(paper, entry, url, sources)
                     hf = "https://huggingface.co/papers/" + aid.split("v")[0]
                     info = sources.json(hf.replace("/papers/", "/api/papers/"), "Hugging Face")
                     if isinstance(info, dict) and info.get("id") == aid.split("v")[0]:

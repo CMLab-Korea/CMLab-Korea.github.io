@@ -67,6 +67,40 @@ class DiscoveryTest(unittest.TestCase):
         self.assertEqual({item["field"] for item in found}, {"arxiv_url", "arxiv_revision", "Hugging Face Paper"})
         self.assertTrue(all(item["decision"] == "Verified" for item in found))
 
+    def test_taco_zero_external_project_and_repeat(self):
+        paper = {"id": 40, "title": "TACO-Zero: Zero-Shot Multi-Reference Compositional Video Editing",
+                 "authors": "Samuel Teodoro, Soo Ye Kim, Jihyong Oh+, Munchurl Kim+"}
+        project = "https://kaist-viclab.github.io/taco-zero-site/"
+        arxiv = "https://arxiv.org/abs/2611.35430v1"
+
+        class TacoSource:
+            errors = set()
+            page = f'<h1>Zero-Shot Multi-Reference Compositional Video Editing</h1>Samuel Teodoro, Soo Ye Kim, Jihyong Oh, Munchurl Kim <a href="{arxiv}">Paper</a>'
+
+            def get(self, url, provider):
+                if provider == "GitHub Pages":
+                    return self.page
+                return f"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:a="http://arxiv.org/schemas/atom">
+                <entry><id>{arxiv}</id><title>{paper["title"]}</title>
+                <author><name>Samuel Teodoro</name></author><author><name>Soo Ye Kim</name></author>
+                <author><name>Jihyong Oh</name></author><author><name>Munchurl Kim</name></author>
+                <a:comment>Project: {project}</a:comment></entry></feed>"""
+
+            def json(self, url, provider):
+                return None
+
+        source = TacoSource()
+        proposed, review = reconcile([paper], from_arxiv([paper], source))
+        self.assertFalse(review)
+        changes = {item["field"]: item["url"] for item in proposed}
+        self.assertEqual(changes["project_url"], project)
+        current = {**paper, **changes}
+        self.assertEqual(reconcile([current], from_arxiv([current], source)), ([], []))
+        source.page = source.page.replace("Soo Ye Kim", "Different Author")
+        proposed, review = reconcile([paper], from_arxiv([paper], source))
+        self.assertNotIn("project_url", {item["field"] for item in proposed})
+        self.assertIn("project_url", {item["field"] for item in review})
+
     def test_apply_preserves_identity_and_acceptance(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
