@@ -5,8 +5,10 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from discover_publication_releases import (apply, candidate, exact, from_arxiv, identity,
-                                           proposal_key, reconcile, release_fingerprint, repo_records, safe_url, unseen_proposals)
+from discover_publication_releases import (
+    apply, authors, candidate, exact, from_arxiv, identity, new_arxiv_review,
+    proposal_key, reconcile, release_fingerprint, repo_records, safe_url, unseen_proposals, verify_tracking,
+)
 
 
 class DiscoveryTest(unittest.TestCase):
@@ -66,6 +68,92 @@ class DiscoveryTest(unittest.TestCase):
         found = list(from_arxiv([self.paper], Fixture()))
         self.assertEqual({item["field"] for item in found}, {"arxiv_url", "arxiv_revision", "Hugging Face Paper"})
         self.assertTrue(all(item["decision"] == "Verified" for item in found))
+
+    def test_taco_zero_external_project_and_repeat(self):
+        paper = {"id": 40, "title": "TACO-Zero: Zero-Shot Multi-Reference Compositional Video Editing",
+                 "authors": "Samuel Teodoro, Soo Ye Kim, Jihyong Oh+, Munchurl Kim+"}
+        project = "https://kaist-viclab.github.io/taco-zero-site/"
+        arxiv = "https://arxiv.org/abs/2611.35430v1"
+
+        class TacoSource:
+            errors = set()
+            page = f'<h1>Zero-Shot Multi-Reference Compositional Video Editing</h1>Samuel Teodoro, Soo Ye Kim, Jihyong Oh, Munchurl Kim <a href="{arxiv}">Paper</a>'
+
+            def get(self, url, provider):
+                if provider == "GitHub Pages":
+                    return self.page
+                return f"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:a="http://arxiv.org/schemas/atom">
+                <entry><id>{arxiv}</id><title>{paper["title"]}</title>
+                <author><name>Samuel Teodoro</name></author><author><name>Soo Ye Kim</name></author>
+                <author><name>Jihyong Oh</name></author><author><name>Munchurl Kim</name></author>
+                <a:comment>Project: {project}</a:comment></entry></feed>"""
+
+            def json(self, url, provider):
+                return None
+
+        source = TacoSource()
+        proposed, review = reconcile([paper], from_arxiv([paper], source))
+        self.assertFalse(review)
+        changes = {item["field"]: item["url"] for item in proposed}
+        self.assertEqual(changes["project_url"], project)
+        current = {**paper, **changes}
+        self.assertEqual(reconcile([current], from_arxiv([current], source)), ([], []))
+        source.page = source.page.replace("Soo Ye Kim", "Different Author")
+        proposed, review = reconcile([paper], from_arxiv([paper], source))
+        self.assertNotIn("project_url", {item["field"] for item in proposed})
+        self.assertIn("project_url", {item["field"] for item in review})
+
+    def test_three_held_out_titles_and_repeat(self):
+        import xml.etree.ElementTree as ET
+        from urllib.parse import parse_qs, urlsplit
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "data/publications.json").read_text())
+        real = [p for p in catalog if p.get("short") in {"TACO-Zero", "PerturbGS", "DOMINO"}]
+        namespace = "{http://www.w3.org/2005/Atom}"
+        feed = ET.Element(namespace + "feed")
+        for paper in real:
+            entry = ET.SubElement(feed, namespace + "entry")
+            ET.SubElement(entry, namespace + "id").text = paper["arxiv_url"]
+            ET.SubElement(entry, namespace + "title").text = paper["title"].upper().replace("-", "–")
+            for name in authors(paper):
+                ET.SubElement(ET.SubElement(entry, namespace + "author"), namespace + "name").text = name
+
+        class SavedFixture:
+            errors = set()
+
+            def get(self, url, provider):
+                query = parse_qs(urlsplit(url).query)["search_query"][0]
+                assert "ti:" in query and "id:" not in query
+                return ET.tostring(feed)
+
+            def json(self, url, provider):
+                return None
+
+        source = SavedFixture()
+        self.assertEqual(len(real), 3)
+        self.assertTrue(all(row["matched"] for row in verify_tracking(real, source)))
+        held_out = [{**p, "arxiv_url": ""} for p in real]
+        candidates = list(from_arxiv(held_out, source))
+        self.assertEqual(len(reconcile(held_out, candidates)[0]), 3)
+        self.assertEqual(reconcile(real, candidates), ([], []))
+
+    def test_unregistered_requires_affiliations_and_never_applies(self):
+        class Source:
+            errors = set()
+            affiliation = "Chung-Ang University"
+
+            def get(self, url, provider):
+                return f"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:a="http://arxiv.org/schemas/atom">
+                <entry><id>https://arxiv.org/abs/2611.40957</id><title>OTTER</title>
+                <author><name>Seungho Choi</name><a:affiliation>{self.affiliation}</a:affiliation></author>
+                <author><name>Jihyong Oh</name><a:affiliation>Chung-Ang University</a:affiliation></author>
+                </entry></feed>"""
+
+        source = Source()
+        roster = [{"name": "Seungho Choi"}]
+        self.assertEqual(len(list(new_arxiv_review([], roster, source))), 1)
+        self.assertFalse(list(new_arxiv_review([{"title": "OTTER"}], roster, source)))
+        source.affiliation = ""
+        self.assertFalse(list(new_arxiv_review([], roster, source)))
 
     def test_apply_preserves_identity_and_acceptance(self):
         with tempfile.TemporaryDirectory() as temp:

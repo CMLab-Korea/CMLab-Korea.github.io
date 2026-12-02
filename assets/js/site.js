@@ -773,6 +773,7 @@
       badge.append(node('span', 'venue-kind', paper.type === 'Preprint' ? String(paper.year) : paper.type));
       if (paper.distinction && paper.distinction_percent) {
         const distinction = node('span', 'paper-distinction', paper.distinction + ' · ' + paper.distinction_percent);
+        distinction.dataset.distinction = paper.distinction.toLowerCase();
         const iconId = {Oral: 'oral', Highlight: 'award'}[paper.distinction];
         if (iconId) {
           const icon = symbol('assets/img/news-icons.svg', iconId);

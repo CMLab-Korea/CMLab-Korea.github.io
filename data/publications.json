@@ -1,5 +1,28 @@
 [
   {
+    "id": 45,
+    "short": "OTTER",
+    "title": "OTTER: One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation",
+    "year": 2026,
+    "venue": "Preprint / Under Review",
+    "type": "Preprint",
+    "area": "Pixel-Level Intelligence",
+    "status": "Preprint / Under Review",
+    "venue_short": "Preprint",
+    "authors": "Seungho Choi, Sanglim Han, Victoria Vesna, Jihyong Oh†",
+    "areas": [
+      "Pixel-Level Intelligence"
+    ],
+    "listed_on": "2026-12-02",
+    "arxiv_url": "https://arxiv.org/abs/2611.40957",
+    "project_url": "https://cmlab-korea.github.io/OTTER/",
+    "teaser": "https://cmlab-korea.github.io/OTTER/hero-otter.webp",
+    "teaser_alt": "OTTER restoration result for the degraded building facade",
+    "use_current_collaborator_affiliations": true,
+    "catalog_number": "U17",
+    "media_folder": "01 Preprints and Under Review/001 [U17] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation"
+  },
+  {
     "id": 30,
     "short": "Self-Geometry",
     "title": "Self-Geometry: GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
@@ -10,7 +33,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/001 [U15] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models/overview.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models/overview.mp4",
     "authors": "Seokhyun Youn, Dahyeon Kye, Ziyu Wan, Sung-Ho Bae+, Jihyong Oh+",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -43,8 +66,8 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/001 [U15] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
-    "catalog_number": "U15"
+    "media_folder": "01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
+    "catalog_number": "U16"
   },
   {
     "id": 41,
@@ -57,15 +80,15 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/002 [U14] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification/preview.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/003 [U15] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification/preview.mp4",
     "authors": "Sangwoon Kwak*, Weeyoung Kwon*, Jun Young Jeong, Won-Sik Cheong, Hyon-Gon Choo, Jihyong Oh+",
     "areas": [
       "3D/4D World Modeling"
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/002 [U14] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
-    "catalog_number": "U14",
+    "media_folder": "01 Preprints and Under Review/003 [U15] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
+    "catalog_number": "U15",
     "project_url": "https://cmlab-korea.github.io/STLoD-GS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS"
@@ -82,19 +105,20 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/003 [U13] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations/[demo] PerturbGS.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations/[demo] PerturbGS.mp4",
     "authors": "Seokhyun Youn*, Weeyoung Kwon*, Junho Kim, Jihyong Oh+",
     "areas": [
       "3D/4D World Modeling"
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/003 [U13] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
-    "catalog_number": "U13",
+    "media_folder": "01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
+    "catalog_number": "U14",
     "project_url": "https://cmlab-korea.github.io/PerturbGS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/PerturbGS"
-    }
+    },
+    "arxiv_url": "https://arxiv.org/abs/2611.39362"
   },
   {
     "id": 43,
@@ -106,7 +130,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/004 [U12] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing/[Demo] DOMINO.gif",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/005 [U13] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing/[Demo] DOMINO.gif",
     "teaser_video": "",
     "authors": "Jeahun Sung*, Seungho Choi*, Taekyung Kim+, Jihyong Oh+",
     "areas": [
@@ -114,12 +138,13 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/004 [U12] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
-    "catalog_number": "U12",
+    "media_folder": "01 Preprints and Under Review/005 [U13] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
+    "catalog_number": "U13",
     "project_url": "https://cmlab-korea.github.io/DOMINO/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO"
-    }
+    },
+    "arxiv_url": "https://arxiv.org/abs/2611.39488"
   },
   {
     "id": 29,
@@ -132,7 +157,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/005 [U11] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric/1.-FLfef7k.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/006 [U12] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric/1.-FLfef7k.mp4",
     "authors": "Dahyeon Kye*, Jeahun Sung*, Minkyu Jeon, and Jihyong Oh†",
     "affiliations": [
       "Princeton University"
@@ -178,8 +203,8 @@
     "organizations": [
       "princeton"
     ],
-    "media_folder": "01 Preprints and Under Review/005 [U11] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric",
-    "catalog_number": "U11"
+    "media_folder": "01 Preprints and Under Review/006 [U12] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric",
+    "catalog_number": "U12"
   },
   {
     "id": 31,
@@ -192,7 +217,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/006 [U10] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent/demo2.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent/demo2.mp4",
     "authors": "Seungho Choi, and Jihyong Oh†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -225,8 +250,8 @@
     "arxiv_url": "https://arxiv.org/abs/2605.30915",
     "project_url": "https://cmlab-korea.github.io/DiTTo/",
     "code_url": "https://github.com/CMLab-Korea/DiTTo-arxiv",
-    "media_folder": "01 Preprints and Under Review/006 [U10] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
-    "catalog_number": "U10"
+    "media_folder": "01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
+    "catalog_number": "U11"
   },
   {
     "id": 32,
@@ -238,7 +263,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/007 [U9] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing/image.png",
     "teaser_video": "",
     "authors": "Sukhun Ko, Jeahun Sung, Soo Ye Kim† and Jihyong Oh†",
     "affiliations": [
@@ -275,8 +300,8 @@
     "organizations": [
       "adobe"
     ],
-    "media_folder": "01 Preprints and Under Review/007 [U9] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
-    "catalog_number": "U9"
+    "media_folder": "01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
+    "catalog_number": "U10"
   },
   {
     "id": 33,
@@ -325,8 +350,8 @@
     "organizations": [
       "adobe"
     ],
-    "media_folder": "01 Preprints and Under Review/008 [U8] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content",
-    "catalog_number": "U8"
+    "media_folder": "01 Preprints and Under Review/009 [U9] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content",
+    "catalog_number": "U9"
   },
   {
     "id": 34,
@@ -338,7 +363,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/009 [U7] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
     "teaser_video": "",
     "authors": "Changhyun Roh, Yonghyun Jeong, Jonghyun Lee, Chanho Eom† and Jihyong Oh†",
     "affiliations": [],
@@ -371,8 +396,8 @@
       "naver-cloud",
       "lunit"
     ],
-    "media_folder": "01 Preprints and Under Review/009 [U7] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
-    "catalog_number": "U7"
+    "media_folder": "01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
+    "catalog_number": "U8"
   },
   {
     "id": 35,
@@ -384,7 +409,7 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/010 [U6] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting/teaser.webp",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/011 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting/teaser.webp",
     "teaser_video": "",
     "authors": "Seokhyun Youn*, Soohyun Lee*, Geonho Kim*, Weeyoung Kwon, Sung-Ho Bae† and Jihyong Oh†",
     "affiliations": [],
@@ -427,8 +452,8 @@
     "organizations": [
       "khu"
     ],
-    "media_folder": "01 Preprints and Under Review/010 [U6] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
-    "catalog_number": "U6"
+    "media_folder": "01 Preprints and Under Review/011 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
+    "catalog_number": "U7"
   },
   {
     "id": 38,
@@ -440,7 +465,7 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/011 [U5] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/012 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision/image.png",
     "teaser_video": "",
     "authors": "Weeyoung Kwon, Jeahun Sung, Minkyu Jeon, Chanho Eom, and Jihyong Oh†",
     "affiliations": [],
@@ -479,8 +504,35 @@
     "organizations": [
       "princeton"
     ],
-    "media_folder": "01 Preprints and Under Review/011 [U5] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision",
-    "catalog_number": "U5"
+    "media_folder": "01 Preprints and Under Review/012 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision",
+    "catalog_number": "U6"
+  },
+  {
+    "id": 44,
+    "short": "Select Before Inference",
+    "title": "Select Before Inference: Diversity- and Model-Aware Selections for Feed-Forward 3D Reconstructions",
+    "year": 2026,
+    "venue": "Preprint / Under Review",
+    "type": "Preprint",
+    "area": "3D/4D World Modeling",
+    "status": "Preprint / Under Review",
+    "venue_short": "Manuscript",
+    "authors": "Soohyun Lee, Min-Seok Ji, Sung-Ho Bae, Jihyong Oh",
+    "areas": [
+      "3D/4D World Modeling"
+    ],
+    "listed_on": "2026-12-02",
+    "organizations": [
+      "khu"
+    ],
+    "author_organizations": {
+      "Soohyun Lee": "khu",
+      "Min-Seok Ji": "khu",
+      "Sung-Ho Bae": "khu",
+      "Jihyong Oh": "cau"
+    },
+    "catalog_number": "U5",
+    "media_folder": "01 Preprints and Under Review/013 [U5] Select Before Inference - Diversity- and Model-Aware Selections for Feed-Forward 3D Reconstructions"
   },
   {
     "id": 39,
@@ -501,7 +553,7 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/012 [U4] OnQue - Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding",
+    "media_folder": "01 Preprints and Under Review/014 [U4] OnQue - Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding",
     "catalog_number": "U4"
   },
   {
@@ -513,9 +565,9 @@
     "type": "Preprint",
     "area": "Video & Motion Intelligence",
     "status": "Preprint / Under Review",
-    "venue_short": "Manuscript",
+    "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/013 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing/[demo] TACA-Zero (24.5MB).mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/015 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing/[demo] TACA-Zero (24.5MB).mp4",
     "authors": "Samuel Teodoro, Soo Ye Kim, Jihyong Oh+, Munchurl Kim+",
     "areas": [
       "Video & Motion Intelligence",
@@ -523,8 +575,14 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/013 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing",
-    "catalog_number": "U3"
+    "media_folder": "01 Preprints and Under Review/015 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing",
+    "catalog_number": "U3",
+    "arxiv_url": "https://arxiv.org/abs/2611.35430",
+    "project_url": "https://kaist-viclab.github.io/taco-zero-site/",
+    "release_evidence": {
+      "arxiv_url": "https://github.com/sateodoro/taco-zero-site/blob/main/index.html",
+      "project_url": "https://github.com/sateodoro/taco-zero-site/blob/main/index.html"
+    }
   },
   {
     "id": 36,
@@ -536,8 +594,8 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/014 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/teaser.webp",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/014 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/preview.mp4",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/teaser.webp",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/preview.mp4",
     "authors": "Jaeyoon Lee*, Hojoon Jung*, Seongtae Hwang, Jihyong Oh†, and Jongwon Choi†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -564,7 +622,7 @@
     ],
     "arxiv_url": "https://www.arxiv.org/abs/2512.07107",
     "project_url": "https://cau-vilab.github.io/COREA/",
-    "media_folder": "01 Preprints and Under Review/014 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment",
+    "media_folder": "01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment",
     "catalog_number": "U2"
   },
   {
@@ -577,7 +635,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Manuscript",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/015 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/017 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation/image.png",
     "teaser_video": "",
     "authors": "Agus Gunawan*, Samuel Teodoro*, Soo Ye Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
@@ -600,7 +658,7 @@
       "kaist",
       "adobe"
     ],
-    "media_folder": "01 Preprints and Under Review/015 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation",
+    "media_folder": "01 Preprints and Under Review/017 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation",
     "catalog_number": "U1"
   },
   {
@@ -2035,6 +2093,11 @@
       {
         "label": "Flowframes(GUI)",
         "url": "https://nmkd.itch.io/flowframes"
+      },
+      {
+        "label": "MAKO FG (X4K1000FPS reuse)",
+        "url": "https://huggingface.co/eugeniosegala/MAKO-FG",
+        "source_url": "https://github.com/eugeniosegala/MAKO/blob/main/engine/docs/mako-fg/MODEL_CARD.md"
       },
       {
         "label": "Poster",

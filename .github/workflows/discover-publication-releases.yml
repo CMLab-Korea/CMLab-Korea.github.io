@@ -8,6 +8,10 @@ on:
         type: boolean
         description: Report without creating a pull request
         default: true
+      verify_tracking:
+        type: boolean
+        description: Re-run the three known cases by title with arXiv IDs hidden
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -23,7 +27,8 @@ jobs:
       pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
-      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.dry_run || inputs.verify_tracking) }}
+      VERIFY_TRACKING: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_tracking }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +39,7 @@ jobs:
       - name: Scan public sources
         run: |
           flags=()
+          if [[ "$VERIFY_TRACKING" == "true" ]]; then flags+=(--verify-tracking); fi
           if [[ "$DRY_RUN" != "true" ]]; then
             gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=all&base=main&per_page=100" \
               --jq '.[] | select(.user.login=="github-actions[bot]" and (.head.ref | startswith("automation/publication-releases-"))) | .body' \
@@ -49,7 +55,11 @@ jobs:
             printf '## Publication release discovery\n\n'
             jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence)"' "$report"
             jq -r '.provider_errors[] | "- Incomplete source · \(.)"' "$report"
-          } >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.new_publication_review[]? | "- New paper · \(.decision) · \(.url)"' "$report"
+            jq -r '.tracking_verification[]? | "- Held-out title lookup · ID \(.id) · matched \(.matched)"' "$report"
+            jq -r '.official_verification[]? | "- Official arXiv metadata · ID \(.id) · matched \(.matched) · date \(.published // "unverified")"' "$report"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -cr '"::notice::Release verification " + ({proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
       - uses: actions/upload-artifact@v4
         with:
           name: publication-release-discovery
