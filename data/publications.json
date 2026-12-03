@@ -114,8 +114,12 @@
     "catalog_number": "U15",
     "project_url": "https://cmlab-korea.github.io/STLoD-GS/",
     "release_evidence": {
-      "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS"
-    }
+      "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS",
+      "arxiv_revision": "https://arxiv.org/abs/2612.03230v1",
+      "arxiv_url": "https://arxiv.org/abs/2612.03230v1"
+    },
+    "arxiv_revision": "https://arxiv.org/abs/2612.03230v1",
+    "arxiv_url": "https://arxiv.org/abs/2612.03230v1"
   },
   {
     "id": 42,
@@ -173,7 +177,8 @@
     "project_url": "https://cmlab-korea.github.io/DOMINO/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO",
-      "Hugging Face Paper": "https://arxiv.org/abs/2611.39488v1"
+      "Hugging Face Paper": "https://arxiv.org/abs/2611.39488v1",
+      "arxiv_revision": "https://arxiv.org/abs/2611.39488v2"
     },
     "arxiv_url": "https://arxiv.org/abs/2611.39488",
     "additional_links": [
@@ -181,7 +186,8 @@
         "label": "Hugging Face Paper",
         "url": "https://huggingface.co/papers/2611.39488"
       }
-    ]
+    ],
+    "arxiv_revision": "https://arxiv.org/abs/2611.39488v2"
   },
   {
     "id": 29,
