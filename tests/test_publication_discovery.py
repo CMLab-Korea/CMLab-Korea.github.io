@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from discover_publication_releases import (
-    apply, authors, candidate, exact, from_arxiv, identity, new_arxiv_review,
+    GITHUB, Sources, apply, authors, candidate, exact, from_arxiv, identity, new_arxiv_review,
     proposal_key, reconcile, release_fingerprint, repo_records, safe_url, unseen_proposals, verify_tracking,
 )
 
@@ -35,6 +35,32 @@ class DiscoveryTest(unittest.TestCase):
         proposed, review = reconcile([{**self.paper, "project_url": other["url"]}], [project])
         self.assertFalse(proposed)
         self.assertEqual(review[0]["decision"], "Review Required")
+
+    def test_project_move_needs_identity_and_authoritative_evidence(self):
+        old = self.page
+        new = self.page.replace("Example", "arXiv-Example")
+        paper = {**self.paper, "project_url": old, "arxiv_url": self.arxiv}
+        item = candidate(paper, "project_url", new, new, "verified page")
+        sources = Sources()
+        sources.cache[old] = None
+        sources.cache[new] = f"{paper['title']} Example Author, Second Author {self.arxiv}"
+        api = GITHUB + "repos/CMLab-Korea/"
+        sources.cache[api + "Example"] = None
+        sources.cache[api + "arXiv-Example"] = '{"id": 120, "full_name": "CMLab-Korea/arXiv-Example", "visibility": "public"}'
+        sources.link_status[api + "Example"] = (301, GITHUB + "repositories/120")
+        for status in (200, 302, 403, 429, 500):
+            with self.subTest(status=status):
+                sources.link_status[old] = (status, new)
+                self.assertEqual(reconcile([paper], [item], sources)[0], [])
+        for status in (301, 308, 404, 410):
+            with self.subTest(status=status):
+                sources.link_status[old] = (status, new if status in (301, 308) else None)
+                self.assertEqual(reconcile([paper], [item], sources)[0][0]["replaces"], old)
+        sources.link_status[api + "Example"] = (404, None)
+        self.assertEqual(reconcile([paper], [item], sources)[0], [])
+        sources.link_status[old] = (301, new)
+        sources.cache[new] = f"{paper['title']} Second Author, Example Author {self.arxiv}"
+        self.assertEqual(reconcile([paper], [item], sources)[0], [])
 
     def test_wrong_code_candidate_stays_in_review(self):
         code = candidate(self.paper, "code_url", self.repo, self.repo, "placeholder", True)

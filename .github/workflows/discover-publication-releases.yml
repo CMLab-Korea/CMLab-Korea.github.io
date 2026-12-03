@@ -115,18 +115,30 @@ jobs:
             printf 'Main advanced during discovery. The next scan will use the new catalog.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git switch -c "$branch"
-          git add -- data/publications.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Propose verified public publication links'
           jq -r '.proposals[] | "- Publication ID \(.id) · \(.field) · \(.url) · evidence \(.evidence)"' "$report" > "$RUNNER_TEMP/release-pr.md"
           jq -r '.proposals[] | "<!-- release-candidate:\(.key) -->"' "$report" >> "$RUNNER_TEMP/release-pr.md"
-          if [[ -z "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+          remote_branch=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -z "$remote_branch" ]]; then
+            git switch -c "$branch"
+            git add -- data/publications.json
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Propose verified public publication links'
             git push origin "HEAD:refs/heads/$branch"
           else
-            git fetch origin "refs/heads/$branch"
-            git diff --quiet HEAD FETCH_HEAD -- data/publications.json || exit 1
+            git fetch --no-tags origin "refs/heads/$branch"
+            expected=$(git hash-object data/publications.json)
+            base=$(git merge-base HEAD FETCH_HEAD)
+            if ! merged=$(git merge-tree --write-tree HEAD FETCH_HEAD) ||
+               [[ "$(git diff --name-only "$base" FETCH_HEAD)" != data/publications.json ]] ||
+               [[ "$(git rev-parse "$merged:data/publications.json")" != "$expected" ]]; then
+              echo '::error::The existing proposal branch differs from the verified scan or conflicts with main. Review it before opening a PR.'
+              exit 1
+            fi
+            printf 'Reusing the existing verified proposal branch.\n' >> "$GITHUB_STEP_SUMMARY"
           fi
-          gh pr create --base main --head "$branch" --title 'Review discovered public publication releases' --body-file "$RUNNER_TEMP/release-pr.md"
+          if ! gh pr create --base main --head "$branch" --title 'Review discovered public publication releases' --body-file "$RUNNER_TEMP/release-pr.md"; then
+            printf 'PR creation failed. The proposal branch remains available. For a GitHub Actions creation restriction, see docs/publication-release-discovery.md.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   branch-diagnostic:
     if: github.ref != 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.verify_tracking
