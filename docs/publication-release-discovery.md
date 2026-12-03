@@ -41,9 +41,17 @@ The daily report keeps ambiguous code links in the review queue. A confirmed sur
 - The [first scheduled run](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/46929707520) confirmed schedule delivery. It searched all 17 tracked papers, matched 11 and pushed the proposed changes. GitHub denied PR creation. [PR #59](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/59) recovered the existing branch through human review.
 - On December 3, 2026 (KST), the PI confirmed enabling and saving **Allow GitHub Actions to create and approve pull requests** at repository level. The existing human approval, CI and branch protection still apply.
 - The [write-enabled verification run](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041132472) ran on main at `f074ea4` and reported DEGRADED / REVIEW_REQUIRED, with three verified field updates and six candidates for review. GitHub Actions created one new branch and [PR #60](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/60) for the STLoD-GS arXiv release and DOMINO revision. The earlier PR #59 branch and PR were unchanged, and none of their applied field values were proposed again.
-- GitHub registered [JCR Validation](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343889) and [Pages Packaging](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343958) for PR #60. Both returned `action_required` with no jobs started. A maintainer must authorize the workflow runs through GitHub before CI results can be verified and the PR reviewed for merge.
+- For PR #60, GitHub initially required workflow approval. The PI approved the runs, and [JCR Validation](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343889) and [Pages Packaging](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343958) passed. The authorized merge preserved all 45 Catalog records, author and corresponding-author data, and media. The linked [production deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47043700167) publishes the merged Catalog. This is the first verified discovery-to-production cycle. The first schedule and the successful bot PR are separate runs.
+- Earlier live checks matched official arXiv metadata and discovered external Project Page candidates, including the PI-confirmed OnQue page. The scanner found Self-Geometry and PerturbGS replacement candidates. The PI confirmed the Self-Geometry replacement. PerturbGS still uses its existing link. See [PR #59](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/59) for those decisions.
 - PerturbGS retained its existing project URL. The verification session saw HTTP 200 at the current route and 404 at the alternative route.
 - Continue treating arXiv HTTP 403 as a provider limitation with an unconfirmed cause. When access resumes, verify official publication dates and revisions in the normal workflow.
+
+
+### Routine PI checks
+
+1. Read the scheduled run summary when alerted. Resolve **Review Required** items only when the official source or authorized owner confirms them.
+2. On a bot PR, review the evidence and changed files. Select **Approve workflows to run** when GitHub requests it. Check that JCR Validation and Pages Packaging pass.
+3. Give final approval through the protected PR workflow. After merge, confirm the Pages deployment and spot-check the public Catalog.
 
 ## Recovering a proposal branch
 
