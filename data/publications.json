@@ -137,9 +137,9 @@
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
     "catalog_number": "U14",
-    "project_url": "https://cmlab-korea.github.io/arXiv-PerturbGS/",
+    "project_url": "https://cmlab-korea.github.io/PerturbGS/",
     "release_evidence": {
-      "project_url": "https://github.com/CMLab-Korea/arXiv-PerturbGS",
+      "project_url": "https://github.com/CMLab-Korea/PerturbGS",
       "Hugging Face Paper": "https://arxiv.org/abs/2611.39362v1"
     },
     "arxiv_url": "https://arxiv.org/abs/2611.39362",
