@@ -36,10 +36,13 @@ Publication Discovery is a maintained Website module. CMLab OS and Handbook shou
 
 The daily report keeps ambiguous code links in the review queue. A confirmed survey list, static project site or release placeholder stays in the diagnostic artifact under `code_audit` and is omitted from the actionable queue. Candidate identity uses the existing paper/field/URL key. The scanner re-reads the README and repository tree on later runs, so a subsequent implementation release can change the classification. Review ambiguous evidence manually.
 
-### Pending operational verification
+### Operational verification
 
-- Confirm a real `schedule` event at or after 06:23 KST. Record Health, Catalog Outcome, source coverage and any new leads. Manual execution does not establish schedule delivery.
-- When an actual verified update appears, confirm the bot's PR creation permission and check that one PR carries the proposed change. Confirm that PR CI starts or obtain the maintainer approval GitHub requires. Re-run with the same evidence and verify the existing candidate is not proposed twice.
+- The [first scheduled run](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/46929707520) confirmed schedule delivery. It searched all 17 tracked papers, matched 11 and pushed the proposed changes. GitHub denied PR creation. [PR #59](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/59) recovered the existing branch through human review.
+- On December 3, 2026 (KST), the PI confirmed enabling and saving **Allow GitHub Actions to create and approve pull requests** at repository level. The existing human approval, CI and branch protection still apply.
+- The [write-enabled verification run](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041132472) ran on main at `f074ea4` and reported DEGRADED / REVIEW_REQUIRED, with three verified field updates and six candidates for review. GitHub Actions created one new branch and [PR #60](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/60) for the STLoD-GS arXiv release and DOMINO revision. The earlier PR #59 branch and PR were unchanged, and none of their applied field values were proposed again.
+- GitHub registered [JCR Validation](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343889) and [Pages Packaging](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47041343958) for PR #60. Both returned `action_required` with no jobs started. A maintainer must authorize the workflow runs through GitHub before CI results can be verified and the PR reviewed for merge.
+- PerturbGS retained its existing project URL. The verification session saw HTTP 200 at the current route and 404 at the alternative route.
 - Continue treating arXiv HTTP 403 as a provider limitation with an unconfirmed cause. When access resumes, verify official publication dates and revisions in the normal workflow.
 
 ## Recovering a proposal branch
