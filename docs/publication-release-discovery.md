@@ -41,3 +41,13 @@ The daily report keeps ambiguous code links in the review queue. A confirmed sur
 - Confirm a real `schedule` event at or after 06:23 KST. Record Health, Catalog Outcome, source coverage and any new leads. Manual execution does not establish schedule delivery.
 - When an actual verified update appears, confirm the bot's PR creation permission and check that one PR carries the proposed change. Confirm that PR CI starts or obtain the maintainer approval GitHub requires. Re-run with the same evidence and verify the existing candidate is not proposed twice.
 - Continue treating arXiv HTTP 403 as a provider limitation with an unconfirmed cause. When access resumes, verify official publication dates and revisions in the normal workflow.
+
+## Recovering a proposal branch
+
+A successful push followed by `GitHub Actions is not permitted to create or approve pull requests` means GitHub blocked PR creation. A repository admin can check **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**. If the organization locks that setting, ask an organization owner to review the inherited policy. Keep the workflow's existing token permissions, human review, and protected branch checks. The workflow creates review PRs and has no approval or merge step.
+
+For the same verified proposal fingerprint, a fresh write-enabled run reuses the existing branch if its changes cleanly merge into current main and match the newly computed Catalog. A branch containing different changes or conflicts requires human review. Check for an existing PR before opening one manually from a verified branch. Confirm that the required CI actually runs on the resulting PR. GitHub can suppress events from workflow tokens or require approval to run checks on their PRs, depending on the token and repository policy.
+
+## Maintaining official links
+
+A live replacement must identify the exact paper title, authors in order, and known arXiv ID. An existing Pages URL can be replaced in a review PR when it permanently redirects to the verified page, or when it returns 404/410 and GitHub also confirms that the original public repository was renamed to the replacement. Code moves additionally require an existing verified implementation candidate and the same GitHub repository identity. An absence without independent ownership evidence remains Review Required, even if it recurs. Temporary HTTP failures and two live competing URLs also remain in review. The shared GitHub scan checks existing CMLab-managed links for published papers without starting another scheduled job.

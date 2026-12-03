@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find public release candidates without changing acceptance or existing links."""
+"""Find public release candidates without changing acceptance."""
 import argparse
 import base64
 from collections import Counter, defaultdict
@@ -12,11 +12,11 @@ import re
 import time
 import unicodedata
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import xml.etree.ElementTree as ET
 
-from sync_publications import ROOT, load, save, update_catalog
+from sync_publications import ROOT, load, public_url, save
 
 ORG = "CMLab-Korea"
 PAGES = "https://cmlab-korea.github.io/"
@@ -91,6 +91,7 @@ class NoRedirect(HTTPRedirectHandler):
 class Sources:
     def __init__(self):
         self.cache = {}
+        self.link_status = {}
         self.errors = set()
         self.metrics = defaultdict(Counter)
         self.http_diagnostics = {}
@@ -116,12 +117,14 @@ class Sources:
                 open_url = self.no_redirect.open if url.startswith(GITHUB) or provider == "GitHub Pages" else urlopen
                 with open_url(Request(url, headers=headers), timeout=15) as response:
                     content = response.read(2_000_001)
+                self.link_status[url] = (200, None)
                 if len(content) > 2_000_000:
                     raise ValueError("response too large")
                 self.cache[url] = content.decode("utf-8")
                 self.metrics[provider]["responses"] += 1
                 return self.cache[url]
             except HTTPError as error:
+                self.link_status[url] = (error.code, error.headers.get("Location"))
                 self.metrics[provider][f"http_{error.code}"] += 1
                 if provider == "arXiv":
                     self.http_diagnostics[provider] = {
@@ -129,7 +132,7 @@ class Sources:
                         "content_type": error.headers.get_content_type(),
                         "retry_after_present": bool(error.headers.get("Retry-After")),
                     }
-                if error.code == 404 or (provider == "Hugging Face" and error.code == 401):
+                if error.code in {301, 302, 303, 307, 308, 404, 410} or (provider == "Hugging Face" and error.code == 401):
                     break
                 if attempt or error.code not in {429, 500, 502, 503, 504}:
                     self.errors.add(f"{provider}: HTTP {error.code}")
@@ -659,7 +662,71 @@ def deduplicate_review(items):
 
 
 
-def reconcile(papers, candidates):
+def ordered_project_identity(paper, document):
+    if not document or not identity(paper, document):
+        return False
+    source = " " + normalize(plain(document)) + " "
+    order = [source.find(f" {name} ") for name in authors(paper)]
+    aid = arxiv_id(paper.get("arxiv_url"))
+    return (order == sorted(set(order)) and bool(aid) and
+            any((match := arxiv_id(link.rstrip(").,;"))) and
+                match.split("v")[0] == aid.split("v")[0] for link in URL.findall(document)))
+
+
+def organization_repo(url):
+    parts = urlsplit(url)
+    if parts.netloc == "github.com" and re.fullmatch(r"/CMLab-Korea/[\w.-]+/?", parts.path):
+        return parts.path.strip("/").split("/")[-1]
+    if parts.netloc == "cmlab-korea.github.io" and re.fullmatch(r"/[\w.-]+/?", parts.path):
+        return parts.path.strip("/")
+    return None
+
+
+def confirmed_repository_rename(old, new, sources):
+    old_name, new_name = organization_repo(old), organization_repo(new)
+    if not old_name or not new_name or old_name.casefold() == new_name.casefold():
+        return False
+    api = GITHUB + f"repos/{ORG}/"
+    target = sources.json(api + new_name, "GitHub")
+    former = sources.json(api + old_name, "GitHub")
+    if (not isinstance(target, dict) or target.get("visibility") != "public"
+            or target.get("full_name") != f"{ORG}/{new_name}" or not isinstance(target.get("id"), int)):
+        return False
+    if isinstance(former, dict):
+        return former.get("id") == target["id"]
+    status, location = sources.link_status.get(api + old_name, (None, None))
+    allowed = {api + new_name, GITHUB + f"repositories/{target['id']}"}
+    return status in {301, 308} and bool(location) and urljoin(api + old_name, location) in allowed
+
+
+def verify_link_move(paper, item, sources):
+    field = item["field"]
+    old, new = paper.get(field), item["url"]
+    if not old or not safe_url(old) or old.rstrip("/") == new.rstrip("/") or field not in {"project_url", "code_url"}:
+        return False
+    if field == "code_url":
+        # The existing implementation audit already verified this candidate's README and code.
+        new_name = organization_repo(new)
+        if not new_name or not confirmed_repository_rename(old, new, sources):
+            return False
+        record = sources.json(GITHUB + f"repos/{ORG}/{new_name}/readme", "GitHub") or {}
+        try:
+            readme = base64.b64decode(record.get("content", "")).decode("utf-8")
+        except (TypeError, ValueError):
+            return False
+        return ordered_project_identity(paper, readme)
+    if not all(urlsplit(url).netloc.endswith(".github.io") for url in (old, new)):
+        return False
+    if not ordered_project_identity(paper, sources.get(new, "GitHub Pages")):
+        return False
+    sources.get(old, "GitHub Pages")
+    status, location = sources.link_status.get(old, (None, None))
+    if status in {301, 308} and location and urljoin(old, location).rstrip("/") == new.rstrip("/"):
+        return True
+    return status in {404, 410} and confirmed_repository_rename(old, new, sources)
+
+
+def reconcile(papers, candidates, sources=None):
     by_id = {paper["id"]: paper for paper in papers}
     groups = defaultdict(dict)
     for item in candidates:
@@ -681,7 +748,10 @@ def reconcile(papers, candidates):
             if not new_rev or (old and (old_base != new_base or int(old_rev or "1") >= int(new_rev))):
                 continue
         elif paper.get(field):
-            item = {**item, "decision": "Review Required", "reason": "Existing catalog URL retained"}
+            if sources and item["decision"] == "Verified" and verify_link_move(paper, item, sources):
+                item = {**item, "reason": "Verified official URL move", "replaces": paper[field]}
+            else:
+                item = {**item, "decision": "Review Required", "reason": "Existing catalog URL retained"}
         key = url.rstrip("/")
         group = groups[item["id"], field]
         if key not in group or item["decision"] == "Verified":
@@ -722,10 +792,11 @@ def apply(root, proposals):
         else:
             paper[field] = url
         paper.setdefault("release_evidence", {})[field] = item["evidence"]
-    preprints, published = update_catalog(papers, load(root / "data/news.json"))
-    changed = preprints + published
-    if changed != load(path):
-        save(path, changed)
+        if paper["type"] == "Preprint" and field in {"arxiv_url", "project_url"}:
+            if public_url(url) and url not in paper.get("unavailable_urls", ()):
+                paper["venue_short"] = "Preprint"
+    if papers != load(path):
+        save(path, papers)
 
 
 def proposal_key(item):
@@ -778,11 +849,19 @@ def main():
                   "health": discovery_health(sources), "sources": sources.metrics, "http": sources.http_diagnostics}
         save(args.report, report)
         return
-    candidates = [*from_arxiv(active, sources), *from_github(active, sources, institutions),
+    active_ids = {paper['id'] for paper in active}
+    by_id = {paper['id']: paper for paper in papers}
+    # Reuse the organization scan for published papers with an existing managed link.
+    managed = active + [paper for paper in papers if paper["type"] != "Preprint"
+                        and any(organization_repo(paper.get(field) or "") for field in ("project_url", "code_url"))]
+    organization_candidates = [item for item in from_github(managed, sources, institutions)
+                               if item and (item["id"] in active_ids or item["field"] in {"project_url", "code_url"}
+                                            and by_id[item["id"]].get(item["field"]))]
+    candidates = [*from_arxiv(active, sources), *organization_candidates,
                   *from_known_pages(active, sources), *from_crossref(active, sources)]
     if not sources.metrics["arXiv"]["parsed_feeds"] or any(e.startswith("arXiv:") for e in sources.errors):
         candidates.extend(from_secondary(active, sources, "DataCite"))
-    proposals, review = reconcile(papers, candidates)
+    proposals, review = reconcile(papers, candidates, sources)
     if args.seen:
         proposals = unseen_proposals(proposals, set(args.seen.read_text().splitlines()))
     for item in proposals:
