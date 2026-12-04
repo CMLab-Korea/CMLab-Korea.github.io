@@ -116,10 +116,17 @@
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS",
       "arxiv_revision": "https://arxiv.org/abs/2612.03230v1",
-      "arxiv_url": "https://arxiv.org/abs/2612.03230v1"
+      "arxiv_url": "https://arxiv.org/abs/2612.03230v1",
+      "Hugging Face Paper": "https://arxiv.org/abs/2612.03230v1"
     },
     "arxiv_revision": "https://arxiv.org/abs/2612.03230v1",
-    "arxiv_url": "https://arxiv.org/abs/2612.03230v1"
+    "arxiv_url": "https://arxiv.org/abs/2612.03230v1",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2612.03230"
+      }
+    ]
   },
   {
     "id": 42,
