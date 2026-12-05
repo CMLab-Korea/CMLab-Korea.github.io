@@ -20,9 +20,11 @@
           <div><dt>Upcoming</dt><dd data-project-count="upcoming">—</dd></div>
         </dl>
       </div>
+      <button type="button" class="timeline-toggle" aria-expanded="true" aria-controls="timeline-panel">Collapse timeline</button>
+      <div id="timeline-panel">
       <div class="timeline-controls">
         <div class="timeline-navigation" aria-label="Timeline navigation">
-          <label>Period <select class="timeline-scale"><option value="1">1 Year</option><option value="3" selected>3 Years</option><option value="5">5 Years</option><option value="0">All Time</option></select></label>
+          <label>Period <select class="timeline-scale"><option value="1">1 Year</option><option value="3">3 Years</option><option value="5" selected>5 Years</option><option value="0">All Time</option></select></label>
           <button type="button" data-step="-1" aria-label="Previous period">←</button>
           <button type="button" data-step="1" aria-label="Next period">→</button>
           <button type="button" data-today>Today</button>
@@ -37,8 +39,10 @@
       <div class="timeline-scroll" tabindex="0" role="region" aria-label="Project timeline, scroll to explore">
         <div class="timeline-grid"></div>
       </div>
-      <p class="timeline-legend"><span><i></i> Ongoing · elapsed / total</span><span><i></i> Completed</span><span><i></i> Upcoming</span><span>Dates in Asia/Seoul</span></p>
+      <p class="timeline-legend"><span><i></i> Ongoing · elapsed / total</span><span><i></i> Completed</span><span><i></i> Upcoming</span><span>‹ / › Continued outside view</span><span>Dates in Asia/Seoul</span></p>
+      <p class="timeline-legend timeline-roles"><span><b class="project-role">L</b> PI / Research Lead</span><span><b class="project-role project-role-p">P</b> Participating Researcher</span><span><b class="project-role">U</b> Unit Lead</span></p>
       <div class="timeline-tooltip" id="timeline-tooltip" role="tooltip" hidden></div>
+      </div>
     </section>
     <section id="ongoing-projects" aria-labelledby="ongoing-heading" hidden>
       <h2 id="ongoing-heading">Ongoing <span class="project-count"></span></h2>

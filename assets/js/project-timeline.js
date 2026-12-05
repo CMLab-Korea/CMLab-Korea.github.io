@@ -22,12 +22,21 @@ const projectTimeline = (() => {
     return {start, end, phase, elapsed, percent};
   }
 
+  function durationNote(project, dates, today) {
+    const days = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+    if (dates.phase === 'upcoming') return `Starts in ${days(dates.start - today)} · Start: ${project.start}`;
+    if (dates.phase === 'completed') return `Project period ended · End: ${project.end}`;
+    return `${days(dates.end - today)} remaining · Scheduled end: ${project.end}`;
+  }
+
   function renderDashboard(root, projects, organizations, cards, roles) {
     const find = selector => root.querySelector(selector);
     const scroller = find('.timeline-scroll');
     const grid = find('.timeline-grid');
     const tooltip = find('[role="tooltip"]');
     const summary = find('.timeline-window');
+    const panel = find('#timeline-panel');
+    const toggle = find('.timeline-toggle');
     const filters = [...root.querySelectorAll('.timeline-filters select')];
     const [phaseFilter, roleFilter, supportFilter] = filters;
     const scale = find('.timeline-scale');
@@ -58,12 +67,20 @@ const projectTimeline = (() => {
       current = id;
     };
     const clearTooltip = () => { tooltip.hidden = true; };
+    function setExpanded(expanded) {
+      panel.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? 'Collapse timeline' : 'Expand timeline';
+      clearTooltip();
+    }
+    toggle.addEventListener('click', () => setExpanded(panel.hidden));
+
     function showTooltip(project, target) {
       const dates = records.get(project.id);
       tooltip.replaceChildren(
         element('strong', '', project.title),
         element('span', '', [roles[project.role], ...project.organizations.map(key => organizations[key]?.name).filter(Boolean)].join(' · ')),
-        element('span', '', `${label(dates.start)} – ${label(dates.end - 1)} · ${phaseLabels[dates.phase]} · ${dates.percent}% elapsed`)
+        element('span', '', `${project.start} – ${project.end} · ${phaseLabels[dates.phase]} · ${dates.percent}% elapsed`)
       );
       tooltip.hidden = false;
       const box = target.getBoundingClientRect();
@@ -136,10 +153,20 @@ const projectTimeline = (() => {
         bar.style.width = (position(right) - position(left)) + '%';
         fill.style.width = (100 * between((dates.start + dates.elapsed - left) / (right - left), 0, 1)) + '%';
         bar.append(fill);
+        const continued = [];
+        for (const [side, clipped, symbol] of [
+          ['start', dates.start < first, '‹'], ['end', dates.end > last, '›']
+        ]) {
+          if (!clipped) continue;
+          const marker = element('span', `timeline-continuation timeline-continuation-${side}`, symbol);
+          marker.setAttribute('aria-hidden', 'true');
+          bar.append(marker);
+          continued.push(side === 'start' ? 'Starts before this period.' : 'Continues beyond this period.');
+        }
         bar.dataset.phase = dates.phase;
         for (const link of [key, bar]) {
           link.href = '#' + id;
-          link.setAttribute('aria-label', `${project.id} · ${project.title} · ${phaseLabels[dates.phase]} · ${label(dates.start)} to ${label(dates.end - 1)} · ${dates.percent}% elapsed. View project card`);
+          link.setAttribute('aria-label', `${project.id} · ${project.title} · ${phaseLabels[dates.phase]} · ${project.start} to ${project.end} · ${dates.percent}% elapsed. ${continued.join(' ')} View project card`);
           link.setAttribute('aria-describedby', tooltip.id);
           link.addEventListener('focus', () => { highlight(project.id); showTooltip(project, link); });
           link.addEventListener('blur', () => { clearTooltip(); highlight(null); });
@@ -210,9 +237,10 @@ const projectTimeline = (() => {
       meter.setAttribute('aria-label', 'Project duration elapsed');
       meter.append(fill, ticks);
       header.append(element('span', '', 'Project Duration'), amount, view);
-      footer.append(header, meter);
+      const note = element('p', 'project-duration-note');
+      footer.append(header, meter, note);
       card.append(footer);
-      meters.set(project.id, {footer, meter, fill, ticks, amount});
+      meters.set(project.id, {footer, meter, fill, ticks, amount, note});
       card.addEventListener('pointerenter', () => highlight(project.id));
       card.addEventListener('pointerleave', () => { if (!card.contains(document.activeElement)) highlight(null); });
       card.addEventListener('focusin', () => highlight(project.id));
@@ -223,6 +251,7 @@ const projectTimeline = (() => {
         for (const [filter, value] of [[phaseFilter, dates.phase], [roleFilter, project.role], [supportFilter, project.support_type]]) {
           if (filter.value && filter.value !== value) filter.value = '';
         }
+        if (panel.hidden) setExpanded(true);
         draw();
         const row = rows.get(project.id);
         if (row) {
@@ -240,9 +269,10 @@ const projectTimeline = (() => {
       for (const project of projects) {
         const dates = duration(project, today);
         records.set(project.id, dates);
-        const {footer, meter, fill, ticks, amount} = meters.get(project.id);
+        const {footer, meter, fill, ticks, amount, note} = meters.get(project.id);
         footer.dataset.phase = dates.phase;
         amount.textContent = `${dates.percent}% elapsed`;
+        note.textContent = durationNote(project, dates, today);
         meter.setAttribute('aria-valuenow', dates.percent);
         meter.setAttribute('aria-valuetext', `${dates.elapsed} of ${dates.end - dates.start} calendar days elapsed`);
         fill.style.width = dates.percent + '%';
@@ -265,6 +295,6 @@ const projectTimeline = (() => {
     };
   }
 
-  return {DAY, koreaToday, duration, renderDashboard};
+  return {DAY, koreaToday, duration, durationNote, renderDashboard};
 })();
 if (typeof module !== 'undefined') module.exports = projectTimeline;

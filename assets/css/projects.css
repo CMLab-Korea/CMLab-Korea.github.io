@@ -213,3 +213,40 @@
   .project-meter-ticks { display: none; }
   .project-view-timeline { min-height: 2.6rem; }
 }
+
+.timeline-toggle {
+  margin-top: .75rem;
+  min-height: 2.5rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--layer2);
+  color: var(--highlight);
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.timeline-toggle:hover { border-color: currentColor; }
+.timeline-continuation {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: var(--layer);
+  font: 750 1rem/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.timeline-continuation-start { left: 0; }
+.timeline-continuation-end { right: 0; }
+.timeline-roles { margin-top: .35rem; }
+.timeline-roles b { font-size: .75rem; }
+.project-card .project-duration-note {
+  margin-top: .4rem;
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}

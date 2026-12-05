@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {koreaToday, duration} = require('../assets/js/project-timeline.js');
+const {koreaToday, duration, durationNote} = require('../assets/js/project-timeline.js');
 const {projects} = require('../data/projects.json');
 
 const day = iso => koreaToday(Date.parse(iso + 'T12:00:00Z'));
@@ -41,4 +41,17 @@ test('month precision, year rollover, explicit end and project extension', () =>
   assert.equal(duration(project, day('2027-01-03')).percent, 100);
   assert.equal(duration({...project, end: '2027-02'}, day('2027-01-03')).phase, 'ongoing');
   assert.equal(duration({start: '2026-01', end: '2031-12'}, day('2031-12-31')).percent, 99);
+});
+
+test('duration notes preserve source precision and count calendar days', () => {
+  const project = {start: '2026-12-14', end: '2027-12'};
+  for (const [date, text] of [
+    ['2026-12-05', 'Starts in 9 days · Start: 2026-12-14'],
+    ['2026-12-13', 'Starts in 1 day · Start: 2026-12-14'],
+    ['2027-12-31', '1 day remaining · Scheduled end: 2027-12'],
+    ['2028-01-01', 'Project period ended · End: 2027-12']
+  ]) {
+    const today = day(date);
+    assert.equal(durationNote(project, duration(project, today), today), text);
+  }
 });
