@@ -29,3 +29,11 @@ Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` wit
 [Project Registry](https://cmlab-korea.github.io/data/projects.json) remains the public input for Projects and CMLab OS. The page uses its existing project IDs, role, support type and dates. Dashboard counts and duration percentages are computed in the browser.
 
 Both the timeline and card meters use whole calendar days in Asia/Seoul. A month-only start begins on its first day, a month-only end includes its last day, and an explicit end includes the stated date. Internally the exclusive boundary is the next day. Time elapsed counts completed calendar days from the start through the day before today. Ongoing percentages round to a whole number capped at 99%. An upcoming project shows 0%, and a completed project shows 100%. The dashboard, card groups and meters refresh together at Seoul midnight and when the tab becomes visible again. Bar widths on the chart share an absolute day scale. Card meters normalize each project's own duration to full width.
+
+### Projects production verification
+
+The Projects timeline and duration indicators entered maintenance after [PR #64](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/64) passed [JCR Validation and Pages Packaging](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/64/checks) and [GitHub Pages deployed the merge](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47493702350).
+
+The production browser check on December 5, 2026 (KST) covered the default five-year window, period switching, continuation arrows, collapsing and reopening, card navigation in both directions, light and dark themes, mobile layout, and a simulated Seoul midnight transition. The Catalog snapshot had 17 projects (8 ongoing, 8 completed and 1 upcoming). L10 showed 9 days until its December 14 start. The public project rows, IDs and organization mappings matched the pre-merge registry. Smoke checks covered the Home counters and Projects link, Publications and its JCR popover, People and Lab Life. The Home page currently has no separate project-count metric.
+
+For future additions and date changes, edit the Project Registry through the standard review process and check the affected card and timeline row after deployment. Snapshot counts and countdowns are recomputed from the registry and the Seoul date.
