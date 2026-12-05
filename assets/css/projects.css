@@ -112,13 +112,12 @@
 .timeline-scroll {
   position: relative;
   isolation: isolate;
-  max-height: min(56vh, 30rem);
-  min-height: 7rem;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+.timeline-scroll-long { max-height: min(56vh, 30rem); }
 .timeline-grid { min-width: var(--timeline-min, 660px); }
 .timeline-row {
   display: grid;
@@ -209,7 +208,7 @@
   .project-timeline { --timeline-label-size: 3.25rem; }
   .timeline-overview { column-gap: .85rem; }
   .timeline-controls select { max-width: 9.8rem; }
-  .timeline-scroll { max-height: 52vh; }
+  .timeline-scroll-long { max-height: 52vh; }
   .project-meter-ticks { display: none; }
   .project-view-timeline { min-height: 2.6rem; }
 }

@@ -30,7 +30,7 @@
           <button type="button" data-today>Today</button>
         </div>
         <div class="timeline-filters">
-          <label>Status <select><option value="">All statuses</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="upcoming">Upcoming</option></select></label>
+          <label>Status <select><option value="active" selected>Active</option><option value="">All statuses</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="upcoming">Upcoming</option></select></label>
           <label>Role <select><option value="">All roles</option><option value="L">L · Research Lead</option><option value="P">P · Participating Researcher</option><option value="U">U · Unit Lead</option></select></label>
           <label>Support <select><option value="">All support</option></select></label>
         </div>
@@ -41,6 +41,7 @@
       </div>
       <p class="timeline-legend"><span><i></i> Ongoing · elapsed / total</span><span><i></i> Completed</span><span><i></i> Upcoming</span><span>‹ / › Continued outside view</span><span>Dates in Asia/Seoul</span></p>
       <p class="timeline-legend timeline-roles"><span><b class="project-role">L</b> PI / Research Lead</span><span><b class="project-role project-role-p">P</b> Participating Researcher</span><span><b class="project-role">U</b> Unit Lead</span></p>
+      <button type="button" class="timeline-toggle timeline-status-toggle">Show all projects</button>
       <div class="timeline-tooltip" id="timeline-tooltip" role="tooltip" hidden></div>
       </div>
     </section>
