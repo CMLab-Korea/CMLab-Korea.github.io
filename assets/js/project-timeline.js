@@ -37,6 +37,7 @@ const projectTimeline = (() => {
     const summary = find('.timeline-window');
     const panel = find('#timeline-panel');
     const toggle = find('.timeline-toggle');
+    const statusToggle = find('.timeline-status-toggle');
     const filters = [...root.querySelectorAll('.timeline-filters select')];
     const [phaseFilter, roleFilter, supportFilter] = filters;
     const scale = find('.timeline-scale');
@@ -89,6 +90,10 @@ const projectTimeline = (() => {
       tooltip.style.top = `${box.bottom + tip.height + 10 <= innerHeight ? box.bottom + 6 : Math.max(8, box.top - tip.height - 6)}px`;
     }
 
+    const matchesPhase = phase => phaseFilter.value === 'active'
+      ? phase !== 'completed'
+      : !phaseFilter.value || phase === phaseFilter.value;
+
     function draw() {
       const years = Number(scale.value);
       const [year, month] = parts(anchor);
@@ -133,7 +138,7 @@ const projectTimeline = (() => {
       const visible = projects.filter(project => {
         const dates = records.get(project.id);
         return dates.start < last && dates.end > first
-          && (!phaseFilter.value || dates.phase === phaseFilter.value)
+          && matchesPhase(dates.phase)
           && (!roleFilter.value || project.role === roleFilter.value)
           && (!supportFilter.value || project.support_type === supportFilter.value);
       }).sort((a, b) => records.get(b.id).start - records.get(a.id).start || a.id.localeCompare(b.id, 'en', {numeric: true}));
@@ -195,6 +200,9 @@ const projectTimeline = (() => {
       }
       if (!visible.length) fragment.append(element('p', 'timeline-empty', 'No projects match this period and filters.'));
       grid.replaceChildren(fragment);
+      scroller.classList.toggle('timeline-scroll-long', visible.length > 10);
+      statusToggle.textContent = !phaseFilter.value ? 'Show active projects'
+        : roleFilter.value || supportFilter.value ? 'Show all statuses' : 'Show all projects';
       summary.textContent = `${label(first).slice(0, 7)} – ${label(last - 1).slice(0, 7)} · ${visible.length} of ${projects.length} projects`;
     }
 
@@ -209,6 +217,10 @@ const projectTimeline = (() => {
     }
     scale.addEventListener('change', goToToday);
     filters.forEach(select => select.addEventListener('change', draw));
+    statusToggle.addEventListener('click', () => {
+      phaseFilter.value = phaseFilter.value ? '' : 'active';
+      draw();
+    });
     root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
       const [y, m] = parts(anchor);
       anchor = dayNumber(y, m + 12 * Number(scale.value) * Number(button.dataset.step));
@@ -248,7 +260,8 @@ const projectTimeline = (() => {
       view.addEventListener('click', () => {
         const dates = records.get(project.id);
         if (dates.start >= last || dates.end <= first) anchor = dates.start;
-        for (const [filter, value] of [[phaseFilter, dates.phase], [roleFilter, project.role], [supportFilter, project.support_type]]) {
+        if (!matchesPhase(dates.phase)) phaseFilter.value = dates.phase;
+        for (const [filter, value] of [[roleFilter, project.role], [supportFilter, project.support_type]]) {
           if (filter.value && filter.value !== value) filter.value = '';
         }
         if (panel.hidden) setExpanded(true);
