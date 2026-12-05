@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b15"><meta name="description" content="Creative Vision and Multimedia Lab (CMLab) at Chung-Ang University. Research in visual restoration, video & motion, 3D/4D world modeling, and generative visual AI."><script src="assets/js/theme.js"></script><title>Projects | CMLab</title><link rel="preconnect" href="https://cmlab-korea.github.io"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/projects.css"><link rel="icon" href="assets/img/cmlab-icon.png"><script defer src="assets/js/site.js"></script><link rel="stylesheet" href="assets/css/theme.css"></head><body data-page="projects"><a class="skip" href="#main">Skip to content</a><div class="progress" id="scroll-progress"></div><header class="site-nav"><a class="brand" href="index.html" aria-label="CMLab home"><img class="brand-lockup" src="assets/img/cmlab-logo.webp" alt="CMLab — Creative Vision and Multimedia Lab" width="600" height="206"></a><button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span><span></span></button><nav id="primary-nav" class="nav-links" aria-label="Primary navigation"><a data-nav="home" href="index.html">Home</a><a data-nav="publications" href="publications.html">Publications</a><a data-nav="projects" href="projects.html">Projects</a><a data-nav="people" href="people.html">People</a><a data-nav="join" class="nav-cta" href="join.html">Join CMLab <span aria-hidden="true">↗</span></a></nav><button type="button" class="theme-toggle" aria-label="Light mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-moon"><path d="M20.8 15.1A9 9 0 1 1 8.9 3.2a7 7 0 0 0 11.9 11.9Z"/></svg></button></header><main id="main">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b15"><meta name="description" content="Creative Vision and Multimedia Lab (CMLab) at Chung-Ang University. Research in visual restoration, video & motion, 3D/4D world modeling, and generative visual AI."><script src="assets/js/theme.js"></script><title>Projects | CMLab</title><link rel="preconnect" href="https://cmlab-korea.github.io"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/projects.css"><link rel="icon" href="assets/img/cmlab-icon.png"><script defer src="assets/js/project-timeline.js"></script><script defer src="assets/js/site.js"></script><link rel="stylesheet" href="assets/css/theme.css"></head><body data-page="projects"><a class="skip" href="#main">Skip to content</a><div class="progress" id="scroll-progress"></div><header class="site-nav"><a class="brand" href="index.html" aria-label="CMLab home"><img class="brand-lockup" src="assets/img/cmlab-logo.webp" alt="CMLab — Creative Vision and Multimedia Lab" width="600" height="206"></a><button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span><span></span></button><nav id="primary-nav" class="nav-links" aria-label="Primary navigation"><a data-nav="home" href="index.html">Home</a><a data-nav="publications" href="publications.html">Publications</a><a data-nav="projects" href="projects.html">Projects</a><a data-nav="people" href="people.html">People</a><a data-nav="join" class="nav-cta" href="join.html">Join CMLab <span aria-hidden="true">↗</span></a></nav><button type="button" class="theme-toggle" aria-label="Light mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-moon"><path d="M20.8 15.1A9 9 0 1 1 8.9 3.2a7 7 0 0 0 11.9 11.9Z"/></svg></button></header><main id="main">
   <header class="section-wrap projects-intro">
     <h1>Research Projects</h1>
     <p>Funded research and computing support across CMLab’s academic, public-sector, and industry projects.</p>
@@ -10,6 +10,36 @@
   </header>
   <div class="section-wrap projects-content">
     <p id="projects-status" role="status">Loading projects…</p>
+    <section id="project-timeline" class="project-timeline" aria-labelledby="timeline-heading" hidden>
+      <div class="timeline-heading">
+        <h2 id="timeline-heading">Research Portfolio</h2>
+        <dl class="timeline-overview">
+          <div><dt>Total Projects</dt><dd data-project-count="total">—</dd></div>
+          <div><dt>Ongoing</dt><dd data-project-count="ongoing">—</dd></div>
+          <div><dt>Completed</dt><dd data-project-count="completed">—</dd></div>
+          <div><dt>Upcoming</dt><dd data-project-count="upcoming">—</dd></div>
+        </dl>
+      </div>
+      <div class="timeline-controls">
+        <div class="timeline-navigation" aria-label="Timeline navigation">
+          <label>Period <select class="timeline-scale"><option value="1">1 Year</option><option value="3" selected>3 Years</option><option value="5">5 Years</option><option value="0">All Time</option></select></label>
+          <button type="button" data-step="-1" aria-label="Previous period">←</button>
+          <button type="button" data-step="1" aria-label="Next period">→</button>
+          <button type="button" data-today>Today</button>
+        </div>
+        <div class="timeline-filters">
+          <label>Status <select><option value="">All statuses</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="upcoming">Upcoming</option></select></label>
+          <label>Role <select><option value="">All roles</option><option value="L">L · Research Lead</option><option value="P">P · Participating Researcher</option><option value="U">U · Unit Lead</option></select></label>
+          <label>Support <select><option value="">All support</option></select></label>
+        </div>
+      </div>
+      <p class="timeline-window" aria-live="polite"></p>
+      <div class="timeline-scroll" tabindex="0" role="region" aria-label="Project timeline, scroll to explore">
+        <div class="timeline-grid"></div>
+      </div>
+      <p class="timeline-legend"><span><i></i> Ongoing · elapsed / total</span><span><i></i> Completed</span><span><i></i> Upcoming</span><span>Dates in Asia/Seoul</span></p>
+      <div class="timeline-tooltip" id="timeline-tooltip" role="tooltip" hidden></div>
+    </section>
     <section id="ongoing-projects" aria-labelledby="ongoing-heading" hidden>
       <h2 id="ongoing-heading">Ongoing <span class="project-count"></span></h2>
       <div class="project-grid"></div>

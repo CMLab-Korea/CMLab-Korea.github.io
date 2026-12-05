@@ -64,28 +64,20 @@
   function safeURL(value) {try{const u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
 
   function watchProjectDates(projects, render) {
-    const koreaDate = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
-    });
     let previousDate;
     let timer;
 
     function update() {
       clearTimeout(timer);
       const now = Date.now();
-      const date = koreaDate.format(now);
+      const date = projectTimeline.koreaToday(now);
       if (date !== previousDate) {
         previousDate = date;
         const groups = {ongoing: [], completed: [], upcoming: []};
-        for (const project of projects) {
-          const phase = project.start > date ? 'upcoming'
-            : project.end < date.slice(0, project.end.length) ? 'completed' : 'ongoing';
-          groups[phase].push(project);
-        }
-        render(groups);
+        for (const project of projects) groups[projectTimeline.duration(project, date).phase].push(project);
+        render(groups, date);
       }
-      const [year, month, day] = date.split('-').map(Number);
-      const nextMidnight = Date.UTC(year, month - 1, day + 1) - 9 * 60 * 60 * 1000;
+      const nextMidnight = (date + 1) * projectTimeline.DAY - 9 * 60 * 60 * 1000;
       timer = setTimeout(update, nextMidnight - now);
     }
 
@@ -1014,8 +1006,8 @@
     const roles = {L: 'PI / Research Lead', U: 'Unit Lead', P: 'Participating Researcher'};
     const status = $('#projects-status');
     const formatDate = value => {
-      const [year, month] = value.split('-');
-      return [month, year].join('.');
+      const [year, month, day] = value.split('-');
+      return day ? [year, month, day].join('.') : [month, year].join('.');
     };
 
     function projectCard(project, organizations) {
@@ -1072,7 +1064,8 @@
 
     getData('projects.json').then(({projects, organizations}) => {
       const cards = new Map(projects.map(project => [project.id, projectCard(project, organizations)]));
-      watchProjectDates(projects, groups => {
+      const updateTimeline = projectTimeline.renderDashboard($('#project-timeline'), projects, organizations, cards, roles);
+      watchProjectDates(projects, (groups, date) => {
         for (const [phase, entries] of Object.entries(groups)) {
           const section = $('#' + phase + '-projects');
           $('.project-count', section).textContent = entries.length;
@@ -1082,6 +1075,7 @@
           $('.project-count', jump).textContent = entries.length;
           jump.hidden = section.hidden;
         }
+        updateTimeline(date, groups);
       });
       status.hidden = true;
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

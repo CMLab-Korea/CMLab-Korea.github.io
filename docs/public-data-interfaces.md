@@ -23,3 +23,9 @@ Use `arxiv_url`, `project_url`, `code_url`, `dataset_url`, `venue_url` and any `
 For collaboration IDs explicitly recorded on the publication, take the union of `organizations` and the values of `author_organizations`. Resolve only IDs present in the [institution dictionary](https://cmlab-korea.github.io/data/institutions.json). Display-only labels in `affiliations` and UI-derived current affiliations should not be used as historical paper affiliations.
 
 Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` with the previous public snapshot for that ID. `media_folder` is relative to `assets/media/publications/`. A folder or number can also change when the catalog is reordered. Treat a new `accepted_on` paired with the approved type transition as the acceptance signal. Keep any private mapping and Drive synchronization in CMLab OS.
+
+## Project duration display
+
+[Project Registry](https://cmlab-korea.github.io/data/projects.json) remains the public input for Projects and CMLab OS. The page uses its existing project IDs, role, support type and dates. Dashboard counts and duration percentages are computed in the browser.
+
+Both the timeline and card meters use whole calendar days in Asia/Seoul. A month-only start begins on its first day, a month-only end includes its last day, and an explicit end includes the stated date. Internally the exclusive boundary is the next day. Time elapsed counts completed calendar days from the start through the day before today. Ongoing percentages round to a whole number capped at 99%. An upcoming project shows 0%, and a completed project shows 100%. The dashboard, card groups and meters refresh together at Seoul midnight and when the tab becomes visible again. Bar widths on the chart share an absolute day scale. Card meters normalize each project's own duration to full width.
