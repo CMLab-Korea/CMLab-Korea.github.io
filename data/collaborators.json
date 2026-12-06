@@ -94,7 +94,9 @@
     "unit": "",
     "category": "Industry",
     "url": "https://sites.google.com/view/kylemin",
-    "role_source": "https://sites.google.com/view/kylemin"
+    "role_source": "https://sites.google.com/view/kylemin",
+    "affiliation_country": "US",
+    "affiliation_country_source": "https://sites.google.com/view/kylemin"
   },
   {
     "person": "Soo Ye Kim",
@@ -110,7 +112,9 @@
       28
     ],
     "role_source": "https://sites.google.com/view/sooyekim",
-    "ongoing": true
+    "ongoing": true,
+    "affiliation_country": "US",
+    "affiliation_country_source": "https://sites.google.com/view/sooyekim"
   },
   {
     "person": "Juan Luis Gonzalez Bello",
@@ -123,7 +127,9 @@
     "aliases": [
       "Juan Luis Gonzalez"
     ],
-    "role_source": "https://sites.google.com/view/juan-luis-gb/home"
+    "role_source": "https://sites.google.com/view/juan-luis-gb/home",
+    "affiliation_country": "US",
+    "affiliation_country_source": "https://sites.google.com/view/juan-luis-gb/home"
   },
   {
     "person": "Sangwoon Kwak",
@@ -153,7 +159,9 @@
     "unit": "",
     "category": "Industry",
     "url": "https://agusgun.github.io/",
-    "role_source": "https://agusgun.github.io/"
+    "role_source": "https://agusgun.github.io/",
+    "affiliation_country": "SG",
+    "affiliation_country_source": "https://agusgun.github.io/"
   },
   {
     "person": "Junho Kim",
@@ -285,7 +293,9 @@
     "category": "Industry",
     "url": "https://gorokee.github.io/jsyoon/",
     "role_source": "https://gorokee.github.io/jsyoon/",
-    "ongoing": true
+    "ongoing": true,
+    "affiliation_country": "US",
+    "affiliation_country_source": "https://gorokee.github.io/jsyoon/"
   },
   {
     "person": "Ziyu Wan",
@@ -295,7 +305,9 @@
     "unit": "AI Superintelligence",
     "category": "Industry",
     "url": "http://raywzy.com/",
-    "ongoing": true
+    "ongoing": true,
+    "affiliation_country": "US",
+    "affiliation_country_source": "https://www.microsoft.com/en-us/research/people/ziyuwan/"
   },
   {
     "person": "Yonghyun Jeong",
@@ -340,5 +352,16 @@
     "url": "https://victoriavesna.com/",
     "role_source": "https://artsci.ucla.edu/",
     "ongoing": true
+  },
+  {
+    "person": "Enzo Tartaglione",
+    "role": "Full Professor",
+    "organization": "telecom-paris",
+    "institution": "Télécom Paris, Institut Polytechnique de Paris",
+    "unit": "Multimedia Team / LTCI",
+    "category": "Academia",
+    "url": "https://enzotarta.github.io/",
+    "role_source": "https://www.telecom-paris.fr/enzo-tartaglione",
+    "research_team_url": "https://mm.telecom-paris.fr/team/"
   }
 ]

@@ -62,7 +62,9 @@
       "#fe6503",
       "#815b43"
     ],
-    "network_order": 2
+    "network_order": 2,
+    "country": "US",
+    "country_source": "https://github.com/minkyujeon"
   },
   "adobe": {
     "name": "Adobe Research",
@@ -141,7 +143,9 @@
       "#404040",
       "#a5a5a5"
     ],
-    "network_order": 1
+    "network_order": 1,
+    "country": "US",
+    "country_source": "https://github.com/cornelltech"
   },
   "snu": {
     "name": "Seoul National University",
@@ -224,6 +228,21 @@
       "#5fd9cc",
       "#7ce6d7"
     ],
-    "network_order": 3
+    "network_order": 3,
+    "country": "US",
+    "country_source": "https://github.com/ucla"
+  },
+  "telecom-paris": {
+    "name": "Télécom Paris, Institut Polytechnique de Paris",
+    "logo": "assets/img/institutions/telecom-paris.webp",
+    "brand_colors": [
+      "#231f20",
+      "#bd0033",
+      "#706a70"
+    ],
+    "country": "FR",
+    "parent_institution": "Institut Polytechnique de Paris",
+    "logo_source": "https://github.com/enzotarta/enzotarta.github.io/blob/gh-pages/img/telecom-paris.png",
+    "country_source": "https://arxiv.org/abs/2504.17364"
   }
 }
