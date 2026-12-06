@@ -80,3 +80,17 @@ test('supports hundreds of entries and verifies the real I-INR mapping', () => {
   assert.equal(enzo.person.ongoing,undefined);
   assert.deepEqual(real.ambiguousNames,[]);
 });
+
+test('exports catalog coverage and deduplicated evidence IDs from the same snapshot', () => {
+  const catalog = [...papers, {id:2, authors:'I. Author', type:'Conference', status:'Published'}];
+  const {entries} = network.build(collaborators,institutions,[],catalog,siteHelpers);
+  const data=network.snapshot(entries,new Date('2026-12-06T01:02:03Z'),catalog);
+  assert.deepEqual(data.coverage.papers,{numerator:1,denominator:2,percent:50});
+  assert.deepEqual(data.coverage.early,{numerator:1,denominator:1,percent:100});
+  assert.deepEqual(data.total.publicationIds,[1]);
+  assert.deepEqual(data.total.institutionIds,['cau','company','paris']);
+  assert.match(data.sources.publications,/publications\.json$/);
+  assert.match(network.summary(data,'en'), /1 \/ 2 \(50\.0%\)/);
+  assert.match(network.summary(data,'ko'), /1 \/ 2 \(50\.0%\)/);
+  assert.match(network.figure(data), /Catalog coverage  1 \/ 2 \(50\.0%\)/);
+});

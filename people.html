@@ -14,12 +14,14 @@
     </div>
   </details>
   <p class="network-notice"></p>
+  <p class="network-coverage"></p>
   <details class="network-export">
     <summary>Export full network snapshot</summary>
     <div class="network-actions">
       <button type="button" data-network-copy="en">Copy Network Summary (English)</button>
       <button type="button" data-network-copy="ko">Copy Network Summary (Korean)</button>
-      <button type="button" data-network-download>Download Statistics (JSON)</button>
+      <button type="button" data-network-download="json">Download Statistics (JSON)</button>
+      <button type="button" data-network-download="svg">Download Proposal Figure (SVG)</button>
     </div>
     <p class="network-feedback" role="status"></p>
     <textarea class="network-copy-fallback" aria-label="Network summary" readonly hidden></textarea>

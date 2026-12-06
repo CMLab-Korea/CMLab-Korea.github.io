@@ -1235,7 +1235,7 @@
           }
           grid.append(node('h3', 'collaborator-group-heading', category), cards);
         }
-        researchNetwork.mount($('#network-dashboard'), entries.filter(entry => entry.card), grid, node);
+        researchNetwork.mount($('#network-dashboard'), entries.filter(entry => entry.card), papers, grid, node);
       }).catch(() => { $('#collaborators-grid').textContent = 'Collaborator profiles are temporarily unavailable.'; });
   }
 
