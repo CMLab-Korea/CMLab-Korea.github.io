@@ -1561,10 +1561,14 @@
     "source_affiliations": "AdobeResearch,TélécomParis,KyungheeUniv.",
     "organizations": [
       "adobe",
-      "khu"
+      "khu",
+      "telecom-paris"
     ],
     "catalog_number": "C11",
-    "media_folder": "02 Peer-reviewed Publications/013 [C11] I-INR - Iterative Implicit Neural Representations"
+    "media_folder": "02 Peer-reviewed Publications/013 [C11] I-INR - Iterative Implicit Neural Representations",
+    "author_organizations": {
+      "Enzo Tartaglione": "telecom-paris"
+    }
   },
   {
     "id": 14,

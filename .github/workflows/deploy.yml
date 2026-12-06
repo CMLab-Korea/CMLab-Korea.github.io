@@ -31,8 +31,8 @@ jobs:
           python3 -m pip install Pillow==12.2.0
           python3 -B scripts/gallery_photo_guard.py check --base "$GALLERY_BASE"
           python3 -B scripts/gallery_photo_guard.py check --all
-      - name: Check project calendar dates
-        run: node --test tests/project-timeline.test.cjs
+      - name: Check project dates and network statistics
+        run: node --test tests/project-timeline.test.cjs tests/research-network.test.cjs
       - name: Stage website files
         run: |
           mkdir _site

@@ -340,5 +340,16 @@
     "url": "https://victoriavesna.com/",
     "role_source": "https://artsci.ucla.edu/",
     "ongoing": true
+  },
+  {
+    "person": "Enzo Tartaglione",
+    "role": "Full Professor",
+    "organization": "telecom-paris",
+    "institution": "Télécom Paris, Institut Polytechnique de Paris",
+    "unit": "Multimedia Team / LTCI",
+    "category": "Academia",
+    "url": "https://enzotarta.github.io/",
+    "role_source": "https://www.telecom-paris.fr/enzo-tartaglione",
+    "research_team_url": "https://mm.telecom-paris.fr/team/"
   }
 ]

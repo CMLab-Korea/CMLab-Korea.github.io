@@ -1086,7 +1086,7 @@
   }
 
   function identityNames(person) {
-    return [person.name || person.person, ...(person.aliases || [])].map(identityKey);
+    return [person.name || person.person, person.author_name, ...(person.aliases || [])].filter(Boolean).map(identityKey);
   }
 
   function nameLink(name, url, className = 'profile-link') {
@@ -1123,7 +1123,8 @@
   }
 
   if (page === 'people') {
-    getData('people.json').then(people => {
+    const peopleData = getData('people.json');
+    peopleData.then(people => {
       const degreeRank = person => person.degree.startsWith('Ph.D.') ? 0 : 1;
       const sorted = [...people].sort((a, b) => degreeRank(a) - degreeRank(b)
         || a.semester.localeCompare(b.semester)
@@ -1173,27 +1174,29 @@
       }
     });
 
-    Promise.all([getData('collaborators.json'), getData('institutions.json'), getPublications()])
-      .then(([collaborators, institutions, papers]) => {
+    Promise.all([getData('collaborators.json'), getData('institutions.json'), getPublications(), peopleData])
+      .then(([collaborators, institutions, papers, people]) => {
+        const {entries} = researchNetwork.build(collaborators, institutions, people, papers, {identityKey, identityNames, authorNames});
         const grid = $('#collaborators-grid');
         const organizationOrder = {
           Industry: ['microsoft', 'adobe', 'oracle', 'razer', 'flawless', 'naver-ai', 'naver-cloud', 'lunit', 'superb-ai', 'innerverz', 'inshorts'],
-          Academia: ['princeton', 'ucla', 'cornell-tech', 'kaist', 'snu', 'postech', 'khu', 'cau', 'konkuk']
+          Academia: ['princeton', 'ucla', 'cornell-tech', 'telecom-paris', 'kaist', 'snu', 'postech', 'khu', 'cau', 'konkuk']
         };
         for (const category of ['Industry', 'Academia', 'Research Institute']) {
-          const group = collaborators.filter(p => p.category === category);
+          const group = entries.filter(entry => entry.person.category === category);
           const order = organizationOrder[category];
           if (order) {
             const rank = person => order.includes(person.organization)
               ? order.indexOf(person.organization) : order.length;
-            group.sort((a, b) => rank(a) - rank(b));
+            group.sort((a, b) => rank(a.person) - rank(b.person));
           }
           if (!group.length) continue;
           const cards = node('div', 'collab-cards');
-          for (const person of group) {
+          for (const entry of group) {
+            const {person} = entry;
             const organization = institutions[person.organization] || {name: person.institution};
-            const names = identityNames(person);
             const card = node('article', 'collab-card directory-card');
+            entry.card = card;
             const header = node('div', 'collab-card-header');
             const name = node('div', 'collab-identity');
             const heading = node('h4');
@@ -1220,17 +1223,19 @@
               ongoing.prepend(symbol('assets/img/news-icons.svg', 'collaboration'));
               works.append(ongoing);
             }
-            for (const paper of papers.filter(p => !person.exclude_paper_ids?.includes(p.id)
-              && authorNames(p.authors).some(n => names.includes(identityKey(n))))) {
+            for (const paper of entry.papers.values()) {
               const url = [paper.project_url, paper.venue_url, paper.arxiv_url]
                 .find(value => value && !paper.unavailable_urls?.includes(value));
-              works.append(nameLink(paper.short + ' [' + paper.venue_short + ']', url, 'profile-link'));
+              const link = nameLink(paper.short + ' [' + paper.venue_short + ']', url, 'profile-link');
+              link.dataset.networkStage = researchNetwork.stage(paper);
+              works.append(link);
             }
             if (works.childElementCount) card.append(works);
             cards.append(card);
           }
           grid.append(node('h3', 'collaborator-group-heading', category), cards);
         }
+        researchNetwork.mount($('#network-dashboard'), entries.filter(entry => entry.card), grid, node);
       }).catch(() => { $('#collaborators-grid').textContent = 'Collaborator profiles are temporarily unavailable.'; });
   }
 
