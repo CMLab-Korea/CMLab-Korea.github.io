@@ -90,6 +90,57 @@ def metadata_for(name, title, description):
     return url, "\n".join(tags)
 
 
+def semantic_markup(url, title, description, name, papers):
+    home = ORIGIN + "/"
+    laboratory, university, person, website = (home + "#" + key for key in ("cmlab", "cau", "jihyong-oh", "website"))
+    graph = [
+        {"@type": "Organization", "@id": laboratory, "name": "Creative Vision and Multimedia Lab",
+         "alternateName": "CMLab", "url": home, "parentOrganization": {"@id": university},
+         "sameAs": ["https://github.com/CMLab-Korea"]},
+        {"@type": "EducationalOrganization", "@id": university, "name": "Chung-Ang University",
+         "alternateName": "중앙대학교"},
+        {"@type": "Person", "@id": person, "name": "Jihyong Oh", "alternateName": "오지형",
+         "jobTitle": "Assistant Professor", "url": home + "people.html#principal-investigator",
+         "affiliation": [{"@id": university}, {"@id": laboratory}],
+         "sameAs": ["https://scholar.google.com/citations?user=D5yPXMsAAAAJ",
+                    "https://www.linkedin.com/in/jihyong-oh-ba0414148/"]},
+        {"@type": "WebSite", "@id": website, "name": "CMLab", "url": home, "publisher": {"@id": laboratory}},
+        {"@type": "CollectionPage" if name == "publications.html" else "WebPage", "@id": url + "#page",
+         "url": url, "name": title, "description": description, "isPartOf": {"@id": website},
+         "inLanguage": "ko" if name.startswith("ko/") else "en",
+         "about": {"@id": person if name == "people.html" else laboratory}},
+    ]
+    if name == "publications.html":
+        for paper in papers:
+            work = {"@type": "ScholarlyArticle", "@id": f'{url}#paper-{paper["id"]}',
+                    "headline": paper["title"], "mainEntityOfPage": {"@id": url + "#page"}}
+            authors = re.split(r",\s*(?:and\s+)?|\s+and\s+", paper.get("authors", ""), flags=re.I)
+            work["author"] = [{"@type": "Person", "name": author.strip().rstrip("*†‡+").rstrip()}
+                              for author in authors if author.strip()]
+            if paper.get("status") == "Published":
+                work["datePublished"] = str(paper["year"])
+            work["sameAs"] = list(dict.fromkeys(paper[key] for key in ("arxiv_url", "venue_url")
+                if href(paper.get(key)) and paper[key] not in paper.get("unavailable_urls", [])))
+            graph.append(work)
+    payload = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    return '<script type="application/ld+json">' + payload.replace("<", "\\u003c") + '</script>'
+
+
+def stage_lab_profile(site, papers):
+    home = ORIGIN + "/"
+    paths = ["# CMLab", "> Computer vision and multimedia AI at Chung-Ang University. PI: Prof. Jihyong Oh (오지형).", "", "## Official pages"]
+    for label, route in (("Research directions", "#what-we-explore"), ("Publication Catalog", "publications.html"),
+                         ("Projects", "projects.html"), ("PI and research network", "people.html"),
+                         ("Application instructions", "join.html"), ("Research partnerships", "collaborate.html"),
+                         ("한국어 연구실 소개", "ko/")):
+        paths.append(f"- [{label}]({home + route})")
+    paths.extend(["", "## Selected public papers"])
+    for paper in papers:
+        if paper["id"] in {6, 7, 20, 43}:
+            paths.append(f'- [{paper["title"]}]({home}publications.html#paper-{paper["id"]})')
+    (site / "llms.txt").write_text("\n".join(paths) + "\n")
+
+
 def contents(html, title, description, tags):
     html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{escape(title)}</title>", html, count=1, flags=re.S)
     html = re.sub(r'<meta\b(?=[^>]*\bname="description")[^>]*>', "", html, count=1, flags=re.I)
@@ -113,7 +164,7 @@ def stage(site, root=ROOT):
     for name, (title, description) in PAGES.items():
         page = site / name
         url, tags = metadata_for(name, title, description)
-        html = contents(page.read_text(), title, description, tags)
+        html = contents(page.read_text(), title, description, tags + "\n" + semantic_markup(url, title, description, name, papers))
         if name == "ko/index.html":
             selected = {paper["id"]: paper for paper in papers}
             html = html.replace('<div id="ko-selected-work"></div>',
@@ -128,6 +179,7 @@ def stage(site, root=ROOT):
         if date:
             ET.SubElement(entry, "lastmod").text = date
     ET.ElementTree(sitemap).write(site / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    stage_lab_profile(site, papers)
     robots = site / "robots.txt"
     robots.write_text(robots.read_text().rstrip() + "\n\nSitemap: " + ORIGIN + "/sitemap.xml\n")
 

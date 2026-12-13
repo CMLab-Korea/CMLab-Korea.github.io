@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -32,3 +34,10 @@ class DiscoverabilityTest(unittest.TestCase):
             for project in read_json(site, "projects.json")["projects"]:
                 self.assertIn(f'id="project-{project["id"].lower()}"', (site / "projects.html").read_text())
             self.assertIn("Sitemap:", (site / "robots.txt").read_text())
+            self.assertIn("/ko/", (site / "llms.txt").read_text())
+            self.assertIn("Research Keywords", (site / "projects.html").read_text())
+            markup = re.search(r'<script type="application/ld\+json">(.*?)</script>',
+                               (site / "publications.html").read_text(), flags=re.S)
+            graph = json.loads(markup[1])["@graph"]
+            self.assertEqual(sum(record["@type"] == "ScholarlyArticle" for record in graph),
+                             len(read_json(site, "publications.json")))
