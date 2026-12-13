@@ -1,0 +1,34 @@
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from stage_discoverability import PAGES, read_json, stage
+
+
+class DiscoverabilityTest(unittest.TestCase):
+    def test_public_catalog_routes_and_identifiers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            for name in (*PAGES, "robots.txt"):
+                target = site / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / name, target)
+            shutil.copytree(ROOT / "data", site / "data")
+            stage(site)
+            urls = ET.parse(site / "sitemap.xml").findall("{*}url/{*}loc")
+            self.assertEqual(len(urls), len(PAGES))
+            self.assertFalse(any("research.html" in url.text for url in urls))
+            for name, (_, description) in PAGES.items():
+                html = (site / name).read_text()
+                self.assertEqual(html.count('rel="canonical"'), 1, name)
+                self.assertIn(description, html)
+            for paper in read_json(site, "publications.json"):
+                self.assertIn(f'id="paper-{paper["id"]}"', (site / "publications.html").read_text())
+            for project in read_json(site, "projects.json")["projects"]:
+                self.assertIn(f'id="project-{project["id"].lower()}"', (site / "projects.html").read_text())
+            self.assertIn("Sitemap:", (site / "robots.txt").read_text())

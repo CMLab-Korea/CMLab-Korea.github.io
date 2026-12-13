@@ -943,6 +943,7 @@
         if (!area.contains(event.target)) area.open = false;
       });
       render();
+      $('#catalog-static')?.remove();
       if (/^#paper-\d+$/.test(location.hash)) {
         document.getElementById(location.hash.slice(1))?.scrollIntoView();
       }
@@ -1078,6 +1079,7 @@
         updateTimeline(date, groups);
       });
       status.hidden = true;
+      $('#catalog-static')?.remove();
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }).catch(() => { status.textContent = 'Project information is temporarily unavailable.'; });
   }
