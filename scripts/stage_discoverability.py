@@ -117,8 +117,6 @@ def semantic_markup(url, title, description, name, papers):
             authors = re.split(r",\s*(?:and\s+)?|\s+and\s+", paper.get("authors", ""), flags=re.I)
             work["author"] = [{"@type": "Person", "name": author.strip().rstrip("*†‡+").rstrip()}
                               for author in authors if author.strip()]
-            if paper.get("status") == "Published":
-                work["datePublished"] = str(paper["year"])
             work["sameAs"] = list(dict.fromkeys(paper[key] for key in ("arxiv_url", "venue_url")
                 if href(paper.get(key)) and paper[key] not in paper.get("unavailable_urls", [])))
             graph.append(work)
