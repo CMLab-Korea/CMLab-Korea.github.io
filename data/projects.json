@@ -106,20 +106,20 @@
       "url": "https://www.ksc.re.kr/jwsc/hsjw/hsjwsc/view/1426?page=&gs_gigan=&gs_startScDate=&gs_endScDate=&pageSize=&rootPage=true",
       "research_keywords": [
         {
+          "en": "Interactive video generation",
+          "ko": "상호작용형 영상 생성"
+        },
+        {
           "en": "Streaming video synthesis",
           "ko": "스트리밍 영상 합성"
         },
         {
-          "en": "Real-time generation",
-          "ko": "실시간 생성"
+          "en": "Real-time video generation",
+          "ko": "실시간 영상 생성"
         },
         {
-          "en": "User interaction",
-          "ko": "사용자 상호작용"
-        },
-        {
-          "en": "Video generation",
-          "ko": "영상 생성"
+          "en": "Generative video AI",
+          "ko": "생성형 영상 AI"
         }
       ]
     },
@@ -142,20 +142,24 @@
       "compute": "H100 × 16",
       "research_keywords": [
         {
-          "en": "Vision-language models",
-          "ko": "시각언어모델"
+          "en": "VLM agents",
+          "ko": "시각언어모델 에이전트"
         },
         {
-          "en": "Degradation diagnosis",
-          "ko": "열화 진단"
+          "en": "Feed-forward 4D reconstruction",
+          "ko": "피드포워드 4D 재구성"
         },
         {
-          "en": "4D reconstruction",
-          "ko": "4D 재구성"
+          "en": "Agentic AI",
+          "ko": "에이전트 기반 AI"
         },
         {
-          "en": "Dynamic scenes",
-          "ko": "동적 장면"
+          "en": "Dynamic scene reconstruction",
+          "ko": "동적 장면 재구성"
+        },
+        {
+          "en": "Visual degradation diagnosis",
+          "ko": "시각 열화 진단"
         }
       ]
     },
@@ -180,16 +184,16 @@
           "ko": "4D 가우시안 스플래팅"
         },
         {
-          "en": "Spatial priors",
-          "ko": "공간 사전정보"
+          "en": "Dynamic 3D reconstruction",
+          "ko": "동적 3D 재구성"
         },
         {
-          "en": "Dynamic representation",
-          "ko": "동적 장면 표현"
+          "en": "Neural rendering",
+          "ko": "신경 렌더링"
         },
         {
-          "en": "Scene generation",
-          "ko": "장면 생성"
+          "en": "Dynamic spatial priors",
+          "ko": "동적 공간 사전정보"
         }
       ]
     },
@@ -213,16 +217,20 @@
           "ko": "피드포워드 3D 생성"
         },
         {
+          "en": "3D scene generation",
+          "ko": "3D 장면 생성"
+        },
+        {
+          "en": "Generative 3D AI",
+          "ko": "생성형 3D AI"
+        },
+        {
           "en": "Parallel training",
           "ko": "병렬 학습"
         },
         {
-          "en": "Interactive environments",
-          "ko": "상호작용 환경"
-        },
-        {
-          "en": "3D scenes",
-          "ko": "3차원 장면"
+          "en": "Interactive 3D environments",
+          "ko": "상호작용형 3D 환경"
         }
       ]
     },
@@ -243,20 +251,20 @@
       "compute": "H100 × 4",
       "research_keywords": [
         {
-          "en": "Generative simulation",
-          "ko": "생성형 시뮬레이션"
-        },
-        {
-          "en": "Physics simulation",
-          "ko": "물리 시뮬레이션"
+          "en": "Generative physics simulation",
+          "ko": "생성형 물리 시뮬레이션"
         },
         {
           "en": "3D foundation models",
           "ko": "3D 파운데이션 모델"
         },
         {
-          "en": "Multimodal AI",
-          "ko": "멀티모달 AI"
+          "en": "Multimodal large language models (MLLMs)",
+          "ko": "멀티모달 대규모 언어모델"
+        },
+        {
+          "en": "Feed-forward 3D modeling",
+          "ko": "피드포워드 3D 모델링"
         }
       ]
     },
@@ -281,16 +289,16 @@
           "ko": "실감미디어"
         },
         {
+          "en": "Interactive media",
+          "ko": "상호작용형 미디어"
+        },
+        {
           "en": "Multimodal AI",
           "ko": "멀티모달 AI"
         },
         {
-          "en": "Interactive content",
-          "ko": "상호작용형 콘텐츠"
-        },
-        {
-          "en": "AI media production",
-          "ko": "AI 미디어 제작"
+          "en": "User-interactive multimodal content",
+          "ko": "사용자 상호작용형 멀티모달 콘텐츠"
         }
       ]
     },
@@ -310,8 +318,8 @@
       "topic": "Style Transfer",
       "research_keywords": [
         {
-          "en": "Style transfer",
-          "ko": "스타일 변환"
+          "en": "Image style transfer",
+          "ko": "이미지 스타일 변환"
         },
         {
           "en": "Mobile applications",
@@ -344,16 +352,20 @@
           "ko": "4D 가우시안 스플래팅"
         },
         {
-          "en": "Dynamic scenes",
-          "ko": "동적 장면"
+          "en": "Dynamic 3D reconstruction",
+          "ko": "동적 3D 재구성"
+        },
+        {
+          "en": "4D vision",
+          "ko": "4D 비전"
+        },
+        {
+          "en": "Neural rendering",
+          "ko": "신경 렌더링"
         },
         {
           "en": "Anchor relay",
           "ko": "앵커 릴레이"
-        },
-        {
-          "en": "Real-world video",
-          "ko": "실세계 비디오"
         }
       ]
     },
@@ -374,20 +386,20 @@
       "topic": "Gaussian Splatting for Dynamic Scenes Compression",
       "research_keywords": [
         {
-          "en": "Gaussian Splatting",
-          "ko": "가우시안 스플래팅"
+          "en": "3D Gaussian Splatting compression",
+          "ko": "3D 가우시안 스플래팅 압축"
         },
         {
-          "en": "Scene compression",
-          "ko": "장면 압축"
+          "en": "3D data compression",
+          "ko": "3D 데이터 압축"
         },
         {
-          "en": "Dynamic scenes",
-          "ko": "동적 장면"
+          "en": "Efficient Gaussian Splatting",
+          "ko": "효율적 가우시안 스플래팅"
         },
         {
-          "en": "Efficient 3D representation",
-          "ko": "효율적 3D 표현"
+          "en": "Dynamic scene representation",
+          "ko": "동적 장면 표현"
         }
       ]
     },
@@ -415,8 +427,8 @@
           "ko": "저수준 비전"
         },
         {
-          "en": "AI research advisory",
-          "ko": "AI 연구 자문"
+          "en": "Computer vision R&D advisory",
+          "ko": "컴퓨터 비전 연구개발 자문"
         }
       ]
     },
@@ -442,16 +454,20 @@
           "ko": "감성 AI"
         },
         {
-          "en": "Image generation",
-          "ko": "이미지 생성"
+          "en": "Generative AI",
+          "ko": "생성형 AI"
         },
         {
-          "en": "Storytelling",
-          "ko": "스토리텔링"
+          "en": "AI image generation",
+          "ko": "AI 이미지 생성"
         },
         {
-          "en": "Cultural content",
-          "ko": "문화콘텐츠"
+          "en": "Visual storytelling",
+          "ko": "시각 스토리텔링"
+        },
+        {
+          "en": "Cultural content AI",
+          "ko": "문화콘텐츠 AI"
         }
       ]
     },
@@ -481,8 +497,8 @@
           "ko": "인재 양성"
         },
         {
-          "en": "Industry-focused education",
-          "ko": "산업 현장 중심 교육"
+          "en": "Industry-oriented creative education",
+          "ko": "산업 현장 중심 창조산업 교육"
         }
       ]
     },
@@ -515,8 +531,8 @@
           "ko": "메타인지"
         },
         {
-          "en": "AI frameworks",
-          "ko": "AI 프레임워크"
+          "en": "Metacognitive AI frameworks",
+          "ko": "메타인지 AI 프레임워크"
         }
       ]
     },
@@ -544,8 +560,8 @@
           "ko": "대학원 교육"
         },
         {
-          "en": "Interdisciplinary training",
-          "ko": "융합 인재 양성"
+          "en": "Interdisciplinary metaverse training",
+          "ko": "메타버스 융합 인재 양성"
         }
       ]
     },
@@ -570,16 +586,20 @@
           "ko": "생성형 AI"
         },
         {
-          "en": "Cloud-based content production",
-          "ko": "클라우드 기반 콘텐츠 제작"
+          "en": "Video restoration",
+          "ko": "영상 복원"
+        },
+        {
+          "en": "Video enhancement",
+          "ko": "영상 화질 개선"
         },
         {
           "en": "Video demoiréing",
           "ko": "비디오 모아레 제거"
         },
         {
-          "en": "Research training",
-          "ko": "연구 인재 양성"
+          "en": "Cloud-based content production",
+          "ko": "클라우드 기반 콘텐츠 제작"
         }
       ]
     },
@@ -599,16 +619,16 @@
       "lectures": "머신러닝 (Machine Learning), AI 핵심동향 (AI Key Trends), 콘텐츠 품질 최신 딥러닝 (Low-Level Vision)",
       "research_keywords": [
         {
-          "en": "AI education",
-          "ko": "AI 교육"
-        },
-        {
           "en": "Military AI education",
           "ko": "군 특화 AI 교육"
         },
         {
-          "en": "Curriculum development",
-          "ko": "교육과정 개발"
+          "en": "AI curriculum development",
+          "ko": "AI 교육과정 개발"
+        },
+        {
+          "en": "Low-level vision education",
+          "ko": "저수준 비전 교육"
         }
       ]
     },
@@ -634,12 +654,12 @@
           "ko": "연구 인재 양성"
         },
         {
-          "en": "Emoticon generation",
-          "ko": "이모티콘 생성"
+          "en": "AI emoticon generation",
+          "ko": "AI 이모티콘 생성"
         },
         {
-          "en": "Cartoon interpolation",
-          "ko": "만화 보간"
+          "en": "Cartoon frame interpolation",
+          "ko": "만화 프레임 보간"
         }
       ]
     }
