@@ -55,3 +55,14 @@ Record UTC timestamp, platform and mode, locale, exact query, brand flag, URL, p
 Review [technical PR #71](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/71), then [content PR #72](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/72), then [identity and operations PR #73](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/73). The second and third PRs target their predecessor branches for isolated diffs. After approval, merge or retarget each successor against the updated main and verify fresh CI before publication. Technical packaging is the dependency for the staged Korean profile and identity output. Use a targeted revert to remove the content PR independently when preserving technical catalog output is appropriate. Check the final tree after each revert.
 
 Before release, confirm the public wording and keyword evidence, approve the Korean link location, verify host and crawler defaults, and check Pages packaging plus JS-on and JS-off rendering. After release, inspect the canonical routes and sitemap from an external connection. Record approved verification and sitemap submissions separately from repository changes.
+
+## v3.1 release candidate
+
+- The Project Registry contains refined candidates for all 17 existing IDs. English keyword chips and an expandable Korean list are the proposed visible design. Static staging includes both languages. Detailed project fields and timeline rules retain their existing scope.
+- The Korean profile, recruitment drafts and public machine-readable guide share a single selection of Catalog IDs. The eight selected records cover image restoration, motion, dynamic and efficient 3D/4D representation, multimodal research and preprint work. FastVGGT has no exact record in this Catalog snapshot.
+- Join keeps the existing application policy. The People Research Network provides a companion link to Collaborate. Existing Home and footer links retain their destinations.
+- Review the [60-prompt independent benchmark](discoverability-benchmark.md), the platform drafts and the keyword comparison. Direct platform results remain unverified where blocked. Review the keyword candidates, Korean profile wording and external recruitment eligibility against current policy before signing off. External posting requires separate approval.
+
+### Effective merge checks
+
+Take the approved head of #71 first. For #72, retarget to main and inspect the actual diff from the updated main. Require fresh Pages and JCR checks. Repeat for #73 after #72. An ancestry-preserving merge simplifies the stacked review. If a predecessor was squash-merged and duplicate commits obscure the diff, prepare a clean successor branch from main and apply only the approved successor delta. Keep current review heads available and avoid rewriting them. For rollback, create revert PRs for the affected layers in reverse dependency order and retain later unrelated Catalog changes.

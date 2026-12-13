@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, read_json, stage
+from stage_discoverability import PAGES, read_json, representative_papers, stage
 
 
 class DiscoverabilityTest(unittest.TestCase):
@@ -41,3 +41,15 @@ class DiscoverabilityTest(unittest.TestCase):
             graph = json.loads(markup[1])["@graph"]
             self.assertEqual(sum(record["@type"] == "ScholarlyArticle" for record in graph),
                              len(read_json(site, "publications.json")))
+            papers = {p["id"]: p for p in read_json(site, "publications.json")}
+            for work in (row for row in graph if row["@type"] == "ScholarlyArticle"):
+                paper = papers[int(work["@id"].split("#paper-")[1])]
+                expected = [name.strip().rstrip("*†‡+").rstrip() for name in
+                            re.split(r",\s*(?:and\s+)?|\s+and\s+", paper["authors"]) if name.strip()]
+                self.assertEqual([author["name"] for author in work["author"]], expected)
+                self.assertEqual(work["creativeWorkStatus"], paper["status"])
+                if paper["type"] == "Preprint":
+                    self.assertNotIn("isPartOf", work)
+                    self.assertNotIn("identifier", work)
+            self.assertEqual(len(representative_papers(papers.values())), 8)
+            self.assertEqual(len(re.findall(r'<li id="paper-', (site / "ko/index.html").read_text())), 8)

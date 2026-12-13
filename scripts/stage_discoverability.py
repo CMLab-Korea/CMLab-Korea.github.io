@@ -41,6 +41,18 @@ def href(url):
     return escape(url, quote=True) if url and urlsplit(url).scheme in {"http", "https"} and urlsplit(url).netloc else ""
 
 
+def representative_papers(papers):
+    """Editorial selections by discipline. Metadata always comes from the Catalog."""
+    indexed = {paper["id"]: paper for paper in papers}
+    return [indexed[key] for key in (21, 7, 20, 6, 8, 1, 10, 43) if key in indexed]
+
+
+def paper_credit(paper):
+    venue = paper.get("venue_short") or paper.get("venue", "")
+    tags = [venue, str(paper["year"]), paper.get("status"), paper.get("distinction")]
+    return " · ".join(dict.fromkeys(value for value in tags if value))
+
+
 def publication_list(papers):
     rows = []
     for paper in papers:
@@ -52,7 +64,7 @@ def publication_list(papers):
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
-            f'{escape(paper.get("venue_short") or paper.get("venue", ""))} · {escape(str(paper["year"]))}'
+            f'{escape(paper_credit(paper))}'
             + (" · " + " · ".join(links) if links else "") + "</li>"
         )
     return "<ol>" + "\n".join(rows) + "</ol>"
@@ -117,8 +129,18 @@ def semantic_markup(url, title, description, name, papers):
             authors = re.split(r",\s*(?:and\s+)?|\s+and\s+", paper.get("authors", ""), flags=re.I)
             work["author"] = [{"@type": "Person", "name": author.strip().rstrip("*†‡+").rstrip()}
                               for author in authors if author.strip()]
-            work["sameAs"] = list(dict.fromkeys(paper[key] for key in ("arxiv_url", "venue_url")
+            work["creativeWorkStatus"] = paper["status"]
+            if paper["type"] != "Preprint" and paper.get("venue"):
+                work["isPartOf"] = {"@type": "CreativeWork", "name": paper["venue"]}
+            references = list(dict.fromkeys(paper[key] for key in ("arxiv_url", "venue_url")
                 if href(paper.get(key)) and paper[key] not in paper.get("unavailable_urls", [])))
+            doi = re.search(r"https://doi\.org/(10\.\d{4,9}/[^\s)]+)",
+                            " ".join([paper.get("venue_url") or "", paper.get("source_venue") or ""]))
+            if paper.get("status") == "Published" and doi:
+                work["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI",
+                                      "value": doi[1].rstrip(".,")}
+            if references:
+                work["sameAs"] = references
             graph.append(work)
     payload = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
     return '<script type="application/ld+json">' + payload.replace("<", "\\u003c") + '</script>'
@@ -133,9 +155,8 @@ def stage_lab_profile(site, papers):
                          ("한국어 연구실 소개", "ko/")):
         paths.append(f"- [{label}]({home + route})")
     paths.extend(["", "## Selected public papers"])
-    for paper in papers:
-        if paper["id"] in {6, 7, 20, 43}:
-            paths.append(f'- [{paper["title"]}]({home}publications.html#paper-{paper["id"]})')
+    for paper in representative_papers(papers):
+        paths.append(f'- [{paper["title"]}]({home}publications.html#paper-{paper["id"]})')
     (site / "llms.txt").write_text("\n".join(paths) + "\n")
 
 
@@ -164,9 +185,8 @@ def stage(site, root=ROOT):
         url, tags = metadata_for(name, title, description)
         html = contents(page.read_text(), title, description, tags + "\n" + semantic_markup(url, title, description, name, papers))
         if name == "ko/index.html":
-            selected = {paper["id"]: paper for paper in papers}
             html = html.replace('<div id="ko-selected-work"></div>',
-                '<div id="ko-selected-work">' + publication_list([selected[i] for i in (7, 20, 6, 43) if i in selected]) + '</div>')
+                '<div id="ko-selected-work">' + publication_list(representative_papers(papers)) + '</div>')
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)
