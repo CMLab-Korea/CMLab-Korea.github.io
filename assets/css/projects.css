@@ -249,3 +249,5 @@
   font-size: .75rem;
   font-variant-numeric: tabular-nums;
 }
+
+.project-research-keywords { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }

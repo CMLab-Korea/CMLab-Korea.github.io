@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://cmlab-korea.github.io"
 PAGES = {
+    "ko/index.html": ("중앙대학교 CMLab · 한국어 연구실 소개", "오지형 교수의 중앙대학교 컴퓨터 비전 연구실. 영상 복원, 비디오, 3D/4D 시각지능, 생성형 AI 연구와 대학원·학부 연구 문의 안내."),
     "index.html": ("Computer Vision & AI at Chung-Ang University | CMLab", "Creative Vision and Multimedia Lab (CMLab), led by Prof. Jihyong Oh (오지형 교수) at Chung-Ang University. Research in computer vision, artificial intelligence, image and video restoration, 3D/4D modeling and generative visual AI."),
     "publications.html": ("Computer Vision Publications | CMLab", "Browse CMLab research papers in image and video restoration, motion, 3D/4D Gaussian Splatting and generative visual AI, with author, venue and public resource links."),
     "projects.html": ("Research Projects & Funding | CMLab", "Explore CMLab’s public research projects, sponsors, computing support and project periods at Chung-Ang University."),
@@ -22,6 +23,7 @@ PAGES = {
     "teaching.html": ("Computer Vision & AI Teaching | CMLab", "Explore publicly listed courses and teaching activities by Prof. Jihyong Oh at Chung-Ang University."),
 }
 DEPENDENCIES = {
+    "ko/index.html": ["data/publications.json"],
     "index.html": ["data/publications.json", "data/news.json", "data/institutions.json", "data/collaborators.json"],
     "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json"],
     "projects.html": ["data/projects.json"],
@@ -62,6 +64,9 @@ def project_list(registry):
         institutions = " · ".join(registry["organizations"][key]["name"]
                                   for key in project["organizations"] if key in registry["organizations"])
         topic = f'<br>{escape(project["topic"])}' if project.get("topic") else ""
+        keywords = " · ".join(f'{escape(term["en"])} / {escape(term["ko"])}' for term in project.get("research_keywords", []))
+        if keywords:
+            topic += "<br>Research Keywords: " + keywords
         rows.append(
             f'<li id="project-{escape(project["id"].lower())}"><strong>{escape(project["id"])} · '
             f'{escape(project["title"])}</strong>{topic}<br>{escape(project["start"])}–{escape(project["end"])}'
@@ -109,6 +114,10 @@ def stage(site, root=ROOT):
         page = site / name
         url, tags = metadata_for(name, title, description)
         html = contents(page.read_text(), title, description, tags)
+        if name == "ko/index.html":
+            selected = {paper["id"]: paper for paper in papers}
+            html = html.replace('<div id="ko-selected-work"></div>',
+                '<div id="ko-selected-work">' + publication_list([selected[i] for i in (7, 20, 6, 43) if i in selected]) + '</div>')
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)

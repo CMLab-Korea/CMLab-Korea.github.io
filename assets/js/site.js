@@ -1042,6 +1042,12 @@
         support.append(link);
       }
       card.append(support);
+      if (project.research_keywords?.length) {
+        const keywords = node('p', 'project-research-keywords');
+        keywords.append(node('strong', '', 'Research Keywords'), ' ',
+          project.research_keywords.map(term => `${term.en} / ${term.ko}`).join(' · '));
+        card.append(keywords);
+      }
 
       const logos = node('ul', 'project-organizations');
       logos.setAttribute('aria-label', 'Project organizations');

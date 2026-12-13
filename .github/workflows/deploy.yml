@@ -39,7 +39,7 @@ jobs:
       - name: Stage website files
         run: |
           mkdir _site
-          cp -r -- *.html assets data robots.txt .nojekyll _site/
+          cp -r -- *.html assets data ko robots.txt .nojekyll _site/
       - name: Stage search metadata and public catalog markup
         run: |
           python3 -B -m unittest discover -s tests -p test_discoverability.py

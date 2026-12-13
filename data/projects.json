@@ -103,7 +103,25 @@
       ],
       "compute": "Hangang GPU partition · 54 slots",
       "reference": "KSC-06-2026-CRE-10324",
-      "url": "https://www.ksc.re.kr/jwsc/hsjw/hsjwsc/view/1426?page=&gs_gigan=&gs_startScDate=&gs_endScDate=&pageSize=&rootPage=true"
+      "url": "https://www.ksc.re.kr/jwsc/hsjw/hsjwsc/view/1426?page=&gs_gigan=&gs_startScDate=&gs_endScDate=&pageSize=&rootPage=true",
+      "research_keywords": [
+        {
+          "en": "Streaming video synthesis",
+          "ko": "스트리밍 영상 합성"
+        },
+        {
+          "en": "Real-time generation",
+          "ko": "실시간 생성"
+        },
+        {
+          "en": "User interaction",
+          "ko": "사용자 상호작용"
+        },
+        {
+          "en": "Video generation",
+          "ko": "영상 생성"
+        }
+      ]
     },
     {
       "id": "L9",
@@ -121,7 +139,25 @@
         "AI 연구용 컴퓨팅 지원 프로젝트"
       ],
       "topic": "Development of VLM Agent-based Complex Degradation Diagnosis-based Feed-forward 4D Dynamic Scene Reconstruction Technology",
-      "compute": "H100 × 16"
+      "compute": "H100 × 16",
+      "research_keywords": [
+        {
+          "en": "Vision-language models",
+          "ko": "시각언어모델"
+        },
+        {
+          "en": "Degradation diagnosis",
+          "ko": "열화 진단"
+        },
+        {
+          "en": "4D reconstruction",
+          "ko": "4D 재구성"
+        },
+        {
+          "en": "Dynamic scenes",
+          "ko": "동적 장면"
+        }
+      ]
     },
     {
       "id": "L8",
@@ -137,7 +173,25 @@
       "programs": [
         "연구용역사업"
       ],
-      "topic": "Development of 4DGS Generation Software Leveraging Dynamic Spatial Priors"
+      "topic": "Development of 4DGS Generation Software Leveraging Dynamic Spatial Priors",
+      "research_keywords": [
+        {
+          "en": "4D Gaussian Splatting",
+          "ko": "4D 가우시안 스플래팅"
+        },
+        {
+          "en": "Spatial priors",
+          "ko": "공간 사전정보"
+        },
+        {
+          "en": "Dynamic representation",
+          "ko": "동적 장면 표현"
+        },
+        {
+          "en": "Scene generation",
+          "ko": "장면 생성"
+        }
+      ]
     },
     {
       "id": "L7",
@@ -152,7 +206,25 @@
       "title": "「첨단 GPU 활용 지원 사업」사용자 모집 공고 (25-1차)",
       "url": "https://www.nipa.kr/home/2-2/16423",
       "topic": "대규모 병렬 학습을 통한 Feed-Forward 3D 장면 생성 및 상호작용 환경 자동 구축 기술 개발",
-      "compute": "B200 × 8"
+      "compute": "B200 × 8",
+      "research_keywords": [
+        {
+          "en": "Feed-forward 3D generation",
+          "ko": "피드포워드 3D 생성"
+        },
+        {
+          "en": "Parallel training",
+          "ko": "병렬 학습"
+        },
+        {
+          "en": "Interactive environments",
+          "ko": "상호작용 환경"
+        },
+        {
+          "en": "3D scenes",
+          "ko": "3차원 장면"
+        }
+      ]
     },
     {
       "id": "L6",
@@ -168,7 +240,25 @@
       "title": "2026년 AI데이터센터 서비스 이용자 정기모집",
       "url": "https://www.aica-gj.kr/sub.php?PID=0401&page=&category=&searchText=&searchType=&action=Read&idx=2776",
       "topic": "A Generative Physics Simulation Framework Using a Feed-forward 3D Foundation Model and MLLM",
-      "compute": "H100 × 4"
+      "compute": "H100 × 4",
+      "research_keywords": [
+        {
+          "en": "Generative simulation",
+          "ko": "생성형 시뮬레이션"
+        },
+        {
+          "en": "Physics simulation",
+          "ko": "물리 시뮬레이션"
+        },
+        {
+          "en": "3D foundation models",
+          "ko": "3D 파운데이션 모델"
+        },
+        {
+          "en": "Multimodal AI",
+          "ko": "멀티모달 AI"
+        }
+      ]
     },
     {
       "id": "L5",
@@ -184,7 +274,25 @@
       "programs": [
         "우수연구 - 중견연구 (창의연구형)"
       ],
-      "topic": "User-Interactive Next-Generation AI for Multi-Modal Immersive Content Technology"
+      "topic": "User-Interactive Next-Generation AI for Multi-Modal Immersive Content Technology",
+      "research_keywords": [
+        {
+          "en": "Immersive media",
+          "ko": "실감미디어"
+        },
+        {
+          "en": "Multimodal AI",
+          "ko": "멀티모달 AI"
+        },
+        {
+          "en": "Interactive content",
+          "ko": "상호작용형 콘텐츠"
+        },
+        {
+          "en": "AI media production",
+          "ko": "AI 미디어 제작"
+        }
+      ]
     },
     {
       "id": "L4",
@@ -199,7 +307,21 @@
       "programs": [
         "용역사업"
       ],
-      "topic": "Style Transfer"
+      "topic": "Style Transfer",
+      "research_keywords": [
+        {
+          "en": "Style transfer",
+          "ko": "스타일 변환"
+        },
+        {
+          "en": "Mobile applications",
+          "ko": "모바일 애플리케이션"
+        },
+        {
+          "en": "Backend platforms",
+          "ko": "백엔드 플랫폼"
+        }
+      ]
     },
     {
       "id": "L3",
@@ -215,7 +337,25 @@
       "programs": [
         "연구용역사업"
       ],
-      "topic": "Spatio-temporally Unbounded 4D Gaussian Splatting via Anchor Relay"
+      "topic": "Spatio-temporally Unbounded 4D Gaussian Splatting via Anchor Relay",
+      "research_keywords": [
+        {
+          "en": "4D Gaussian Splatting",
+          "ko": "4D 가우시안 스플래팅"
+        },
+        {
+          "en": "Dynamic scenes",
+          "ko": "동적 장면"
+        },
+        {
+          "en": "Anchor relay",
+          "ko": "앵커 릴레이"
+        },
+        {
+          "en": "Real-world video",
+          "ko": "실세계 비디오"
+        }
+      ]
     },
     {
       "id": "L2",
@@ -231,7 +371,25 @@
       "programs": [
         "연구용역사업"
       ],
-      "topic": "Gaussian Splatting for Dynamic Scenes Compression"
+      "topic": "Gaussian Splatting for Dynamic Scenes Compression",
+      "research_keywords": [
+        {
+          "en": "Gaussian Splatting",
+          "ko": "가우시안 스플래팅"
+        },
+        {
+          "en": "Scene compression",
+          "ko": "장면 압축"
+        },
+        {
+          "en": "Dynamic scenes",
+          "ko": "동적 장면"
+        },
+        {
+          "en": "Efficient 3D representation",
+          "ko": "효율적 3D 표현"
+        }
+      ]
     },
     {
       "id": "L1",
@@ -246,7 +404,21 @@
       "programs": [
         "연구용역사업"
       ],
-      "topic": "Low-Level Vision"
+      "topic": "Low-Level Vision",
+      "research_keywords": [
+        {
+          "en": "Computer vision",
+          "ko": "컴퓨터 비전"
+        },
+        {
+          "en": "Low-level vision",
+          "ko": "저수준 비전"
+        },
+        {
+          "en": "AI research advisory",
+          "ko": "AI 연구 자문"
+        }
+      ]
     },
     {
       "id": "P7",
@@ -263,7 +435,25 @@
       "programs": [
         "글로벌인문사회융합연구지원사업 (연구소지원형-국외형)"
       ],
-      "topic": "Affective AI-Based Storytelling and Image Generation for Global Cultural Content"
+      "topic": "Affective AI-Based Storytelling and Image Generation for Global Cultural Content",
+      "research_keywords": [
+        {
+          "en": "Affective AI",
+          "ko": "감성 AI"
+        },
+        {
+          "en": "Image generation",
+          "ko": "이미지 생성"
+        },
+        {
+          "en": "Storytelling",
+          "ko": "스토리텔링"
+        },
+        {
+          "en": "Cultural content",
+          "ko": "문화콘텐츠"
+        }
+      ]
     },
     {
       "id": "P6",
@@ -280,6 +470,20 @@
       "topic": "창조산업 인재 양성",
       "programs": [
         "서울시 지역혁신중심 대학지원체계 (RISE)"
+      ],
+      "research_keywords": [
+        {
+          "en": "Creative industries",
+          "ko": "창조산업"
+        },
+        {
+          "en": "Workforce development",
+          "ko": "인재 양성"
+        },
+        {
+          "en": "Industry-focused education",
+          "ko": "산업 현장 중심 교육"
+        }
       ]
     },
     {
@@ -296,7 +500,25 @@
       "programs": [
         "인간지향적차세대도전형AI기술개발 (창의도전형R&D)"
       ],
-      "topic": "Agentic Low-Level Vision"
+      "topic": "Agentic Low-Level Vision",
+      "research_keywords": [
+        {
+          "en": "Agentic visual AI",
+          "ko": "에이전트 기반 시각 AI"
+        },
+        {
+          "en": "Low-level vision",
+          "ko": "저수준 비전"
+        },
+        {
+          "en": "Metacognition",
+          "ko": "메타인지"
+        },
+        {
+          "en": "AI frameworks",
+          "ko": "AI 프레임워크"
+        }
+      ]
     },
     {
       "id": "P4",
@@ -311,6 +533,20 @@
       "title": "메타버스 융합대학원 (중앙대학교)",
       "programs": [
         "메타버스 융합대학원"
+      ],
+      "research_keywords": [
+        {
+          "en": "Metaverse",
+          "ko": "메타버스"
+        },
+        {
+          "en": "Graduate education",
+          "ko": "대학원 교육"
+        },
+        {
+          "en": "Interdisciplinary training",
+          "ko": "융합 인재 양성"
+        }
       ]
     },
     {
@@ -327,7 +563,25 @@
       "programs": [
         "문화기술연구개발지원사업"
       ],
-      "topic": "Video Demoiréing"
+      "topic": "Video Demoiréing",
+      "research_keywords": [
+        {
+          "en": "Generative AI",
+          "ko": "생성형 AI"
+        },
+        {
+          "en": "Cloud-based content production",
+          "ko": "클라우드 기반 콘텐츠 제작"
+        },
+        {
+          "en": "Video demoiréing",
+          "ko": "비디오 모아레 제거"
+        },
+        {
+          "en": "Research training",
+          "ko": "연구 인재 양성"
+        }
+      ]
     },
     {
       "id": "P2",
@@ -342,7 +596,21 @@
       "programs": [
         "국방ICT융합사업"
       ],
-      "lectures": "머신러닝 (Machine Learning), AI 핵심동향 (AI Key Trends), 콘텐츠 품질 최신 딥러닝 (Low-Level Vision)"
+      "lectures": "머신러닝 (Machine Learning), AI 핵심동향 (AI Key Trends), 콘텐츠 품질 최신 딥러닝 (Low-Level Vision)",
+      "research_keywords": [
+        {
+          "en": "AI education",
+          "ko": "AI 교육"
+        },
+        {
+          "en": "Military AI education",
+          "ko": "군 특화 AI 교육"
+        },
+        {
+          "en": "Curriculum development",
+          "ko": "교육과정 개발"
+        }
+      ]
     },
     {
       "id": "P1",
@@ -359,7 +627,21 @@
         "중앙대학교 첨단영상대학원 - 인공지능 콘텐츠 미래산업 교육연구단",
         "BK21_미래인재양성사업"
       ],
-      "topic": "Emoticon Generation, Cartoon Interpolation"
+      "topic": "Emoticon Generation, Cartoon Interpolation",
+      "research_keywords": [
+        {
+          "en": "Research training",
+          "ko": "연구 인재 양성"
+        },
+        {
+          "en": "Emoticon generation",
+          "ko": "이모티콘 생성"
+        },
+        {
+          "en": "Cartoon interpolation",
+          "ko": "만화 보간"
+        }
+      ]
     }
   ]
 }
