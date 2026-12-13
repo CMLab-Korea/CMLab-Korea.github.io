@@ -1043,9 +1043,15 @@
       }
       card.append(support);
       if (project.research_keywords?.length) {
-        const keywords = node('p', 'project-research-keywords');
-        keywords.append(node('strong', '', 'Research Keywords'), ' ',
-          project.research_keywords.map(term => `${term.en} / ${term.ko}`).join(' · '));
+        const keywords = node('div', 'project-research-keywords');
+        const terms = node('ul', 'project-keyword-chips');
+        terms.setAttribute('aria-label', 'Research Keywords');
+        terms.append(...project.research_keywords.map(term => node('li', '', term.en)));
+        const localized = node('details');
+        const korean = node('p', '', project.research_keywords.map(term => term.ko).join(' · '));
+        korean.lang = 'ko';
+        localized.append(node('summary', '', '한국어 키워드'), korean);
+        keywords.append(node('strong', '', 'Research Keywords'), terms, localized);
         card.append(keywords);
       }
 
