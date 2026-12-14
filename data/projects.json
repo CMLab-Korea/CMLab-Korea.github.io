@@ -120,6 +120,10 @@
         {
           "en": "Generative video AI",
           "ko": "생성형 영상 AI"
+        },
+        {
+          "en": "AI-based real-time video synthesis",
+          "ko": "AI 기반 실시간 영상 합성"
         }
       ]
     },
@@ -194,6 +198,10 @@
         {
           "en": "Dynamic spatial priors",
           "ko": "동적 공간 사전정보"
+        },
+        {
+          "en": "Spatiotemporal modeling",
+          "ko": "시공간 모델링"
         }
       ]
     },
@@ -231,6 +239,10 @@
         {
           "en": "Interactive 3D environments",
           "ko": "상호작용형 3D 환경"
+        },
+        {
+          "en": "Interactive virtual environments",
+          "ko": "상호작용형 가상환경"
         }
       ]
     },
@@ -265,6 +277,10 @@
         {
           "en": "Feed-forward 3D modeling",
           "ko": "피드포워드 3D 모델링"
+        },
+        {
+          "en": "AI-based physics simulation",
+          "ko": "AI 기반 물리 시뮬레이션"
         }
       ]
     },
@@ -299,6 +315,10 @@
         {
           "en": "User-interactive multimodal content",
           "ko": "사용자 상호작용형 멀티모달 콘텐츠"
+        },
+        {
+          "en": "Immersive content technology",
+          "ko": "몰입형 콘텐츠 기술"
         }
       ]
     },
@@ -366,6 +386,10 @@
         {
           "en": "Anchor relay",
           "ko": "앵커 릴레이"
+        },
+        {
+          "en": "Spatiotemporal representation",
+          "ko": "시공간 표현"
         }
       ]
     },
@@ -390,16 +414,16 @@
           "ko": "3D 가우시안 스플래팅 압축"
         },
         {
-          "en": "3D data compression",
-          "ko": "3D 데이터 압축"
-        },
-        {
           "en": "Efficient Gaussian Splatting",
           "ko": "효율적 가우시안 스플래팅"
         },
         {
           "en": "Dynamic scene representation",
           "ko": "동적 장면 표현"
+        },
+        {
+          "en": "3D spatial data compression",
+          "ko": "3차원 공간 데이터 압축"
         }
       ]
     },
@@ -468,6 +492,10 @@
         {
           "en": "Cultural content AI",
           "ko": "문화콘텐츠 AI"
+        },
+        {
+          "en": "AI-generated cultural content",
+          "ko": "AI 기반 문화콘텐츠 생성"
         }
       ]
     },
@@ -600,6 +628,10 @@
         {
           "en": "Cloud-based content production",
           "ko": "클라우드 기반 콘텐츠 제작"
+        },
+        {
+          "en": "AI media production",
+          "ko": "AI 기반 미디어 제작"
         }
       ]
     },
