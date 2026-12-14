@@ -41,3 +41,11 @@
 집계는 연결 이후부터 시작합니다. **Today**는 서울 기준 자정에 바뀝니다. 같은 브라우저는 임의 ID로 구분하며, 사이트의 집계 코드는 개인 IP 주소를 읽거나 저장하지 않습니다.
 
 외부 서비스로 바꾸고 싶다면 [VisitorBadge.io](https://visitorbadge.io/)나 [MapMyVisitors](https://mapmyvisitors.com/)에서 **CMLab 홈페이지용 집계 주소**를 따로 만들 수 있습니다. VisitorBadge는 작은 숫자 배지에, MapMyVisitors는 국가별 방문 지도에 적합합니다. 현재 하단의 누적·오늘·국가·페이지 집계를 모두 활용하려면 위 Cloudflare 연결이 맞습니다.
+
+## 기존 Worker에 국문 경로 추가하기
+
+GitHub Pages 배포와 Worker 배포는 별개입니다. 기존 Cloudflare Worker의 **Deployments**에서 현재 운영 버전을 확인한 뒤 **Edit code**에서 검토한 [worker.js](worker.js)를 적용합니다. 기존 **Settings → Bindings → DB**가 같은 D1을 가리키는지 확인하고 배포합니다. 새 Worker나 D1을 만들거나 스키마를 다시 실행할 필요는 없습니다.
+
+배포 후 같은 브라우저에서 영문 Home과 국문 페이지를 차례로 열어 네트워크 탭의 POST 성공 및 Total/Today 표시를 확인합니다. 국문 페이지를 다시 열었을 때 같은 브라우저가 중복 집계되지 않아야 합니다. **Visitor statistics**의 Countries와 Pages를 열어 기존 기록과 `/ko/`를 확인합니다. 수치만 조회할 수 있는 경우 홈페이지는 이번 방문 기록을 확인하지 못했다는 상태를 별도로 표시합니다.
+
+Worker만 되돌리려면 Cloudflare의 **Deployments**에서 직전 운영 버전을 다시 활성화하고 기존 DB 연결을 유지합니다. 홈페이지 변경만 되돌릴 때는 v3.1.3의 병합 커밋만 별도 Revert PR로 검토합니다.

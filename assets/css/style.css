@@ -26,7 +26,7 @@
 .home-icon{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .stat-symbol.home-icon{width:25px;height:25px}
 .scene-chip .home-icon{display:block;width:23px;height:23px;margin:0 auto 5px}
-body[data-page="home"] {
+body:is([data-page="home"], [data-page="ko"]) {
   --pixel-accent: #9ebcff;
   --motion-accent: #9ccfff;
   --world-accent: #a9bcff;
@@ -36,10 +36,10 @@ body[data-page="home"] {
 .area-emblem.motion{color:var(--motion-accent)}
 .area-emblem.world{color:var(--world-accent)}
 .area-emblem.agent{color:var(--agent-accent)}
-body[data-page="home"] .area-card{min-height:330px}
-body[data-page="home"] .area-top{margin-bottom:112px}
+body:is([data-page="home"], [data-page="ko"]) .area-card{min-height:330px}
+body:is([data-page="home"], [data-page="ko"]) .area-top{margin-bottom:112px}
 @media (prefers-reduced-motion:no-preference){
-  body[data-page="home"] .area-card:is(:hover,:focus-visible) .area-emblem{animation:area-lift .45s ease both}
+  body:is([data-page="home"], [data-page="ko"]) .area-card:is(:hover,:focus-visible) .area-emblem{animation:area-lift .45s ease both}
   @keyframes area-lift{50%{transform:translateY(-6px) scale(1.05)}}
 }
 #featured-work{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -521,3 +521,18 @@ body[data-page="home"] .area-top{margin-bottom:112px}
 @media (max-width: 480px) {
   [data-page="ko"] #featured-work { grid-template-columns: 1fr; }
 }
+
+/* Korean profile navigation and application paths. */
+.footer-links .footer-korean { grid-column: 1 / -1; margin-top: .45rem; }
+.footer-korean[aria-current="page"] { text-decoration: underline; text-underline-offset: .2em; }
+.ko-hero .ko-pi { font-size: clamp(1.35rem, 2.7vw, 2rem); font-weight: 750; margin-block: .7rem .25rem; }
+.ko-pi a { color: var(--highlight); text-underline-offset: .2em; }
+.ko-pi a:is(:hover, :focus-visible) { text-decoration: underline; }
+.ko-application-facts { color: var(--muted); padding-inline-start: 1.3rem; line-height: 1.65; }
+.ko-application-facts li + li { margin-top: .3rem; }
+[data-page="ko"] .cta-card h4 { margin: .85rem 0 0; }
+.ko-partnership-links { display: grid; gap: .75rem; margin-top: 1rem; }
+.ko-partnership-links a { display: grid; gap: .35rem; padding: clamp(.85rem, 2vw, 1.2rem); }
+.ko-partnership-links a:is(:hover, :focus-visible) { border-color: var(--highlight); }
+.ko-partnership-links strong { font-size: 1.15rem; }
+.ko-partnership-links a > span:last-child { color: var(--muted); line-height: 1.55; }

@@ -1,6 +1,12 @@
 const SITE = 'https://cmlab-korea.github.io';
-const PATHS = new Set(['/index.html', '/publications.html', '/people.html', '/projects.html', '/join.html',
+const PATHS = new Set(['/index.html', '/ko/', '/publications.html', '/people.html', '/projects.html', '/join.html',
   '/life.html', '/research.html', '/teaching.html', '/collaborate.html']);
+
+function canonicalPath(path) {
+  if (path === '/') return '/index.html';
+  if (path === '/ko' || path === '/ko/index.html') return '/ko/';
+  return path;
+}
 
 function koreanDay() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -32,14 +38,15 @@ export default {
         return reply({}, 415);
       }
       const body = await request.json().catch(() => null);
-      if (!body || typeof body.id !== 'string' || !/^[\da-f-]{36}$/i.test(body.id) || !PATHS.has(body.path)) {
+      const path = canonicalPath(body?.path);
+      if (!body || typeof body.id !== 'string' || !/^[\da-f-]{36}$/i.test(body.id) || !PATHS.has(path)) {
         return reply({}, 400);
       }
       const country = /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : 'Unknown';
       await env.DB.batch([
         env.DB.prepare('INSERT OR IGNORE INTO visitors (browser_id, first_seen) VALUES (?, ?)').bind(body.id, day),
         env.DB.prepare('INSERT OR IGNORE INTO visits (day, browser_id, country, path) VALUES (?, ?, ?, ?)')
-          .bind(day, body.id, country, body.path)
+          .bind(day, body.id, country, path)
       ]);
     } else if (request.method !== 'GET') {
       return reply({}, 405);

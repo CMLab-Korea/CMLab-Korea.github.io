@@ -1678,16 +1678,27 @@
       } catch {
         id = null;
       }
-      const path = location.pathname === '/' ? '/index.html' : location.pathname;
+      const currentPath = location.pathname;
+      const path = currentPath === '/' ? '/index.html'
+        : ['/ko', '/ko/index.html'].includes(currentPath) ? '/ko/' : currentPath;
       const recordVisit = Boolean(id && location.origin === 'https://cmlab-korea.github.io');
       const request = recordVisit ? {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({id, path})
       } : {};
-      const result = await fetch(url, request);
+      let result = await fetch(url, request).catch(error => {
+        if (!recordVisit) throw error;
+        return null;
+      });
+      const readOnlyFallback = recordVisit && !result?.ok;
+      if (readOnlyFallback) result = await fetch(url);
       if (!result.ok) throw new Error('Visitor statistics unavailable');
       displayCounts(await result.json());
+      if (readOnlyFallback) {
+        status.hidden = false;
+        status.textContent = 'Totals are available. This visit could not be confirmed.';
+      }
 
       let detailsLoaded = false;
       dialog.addEventListener('toggle', async () => {

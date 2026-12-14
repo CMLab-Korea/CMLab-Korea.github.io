@@ -51,7 +51,7 @@
 [data-theme="light"] :is(.mini-stats strong, .venue-abbr) { color: var(--text); }
 [data-theme="light"] :is(.stats-grid, .mini-stats) { --conference-color: #075989; --journal-color: #4e43ac; }
 [data-theme="light"] :is(.area-card, .stats-shell, .cta-card) { background: var(--panel-light); border-color: var(--line); box-shadow: none; }
-[data-theme="light"] body[data-page="home"] {
+[data-theme="light"] body:is([data-page="home"], [data-page="ko"]) {
   --pixel-accent: #375bb3;
   --motion-accent: #2b688f;
   --world-accent: #4f60ad;
