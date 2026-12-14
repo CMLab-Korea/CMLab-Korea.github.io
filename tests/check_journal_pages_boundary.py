@@ -2,6 +2,8 @@
 from pathlib import Path
 import shlex
 import sys
+import subprocess
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -15,6 +17,19 @@ command = shlex.split(copy_lines[0])
 assert command[:3] == ["cp", "-r", "--"] and command[-1] == "_site/", "Review the Pages staging command"
 sources = command[3:-1]
 assert set(sources) == {"*.html", "assets", "data", "robots.txt", ".nojekyll"}, "Review the Pages input allowlist"
+install_lines = [shlex.split(line.strip()) for line in workflow.splitlines()
+                 if line.strip().startswith("install ") and "_site/" in line]
+assert install_lines == [["install", "-D", "--", "ko/index.html", "_site/ko/index.html"]], (
+    "Only the approved Korean landing page belongs in Pages staging")
+with TemporaryDirectory() as tmp:
+    fixture = Path(tmp)
+    (fixture / "ko").mkdir()
+    (fixture / "ko/index.html").write_bytes((ROOT / "ko/index.html").read_bytes())
+    (fixture / "ko/private-notes.txt").touch()
+    subprocess.run(install_lines[0], cwd=fixture, check=True)
+    staged = fixture / "_site/ko"
+    assert {path.name for path in staged.iterdir()} == {"index.html"}
+    assert (staged / "index.html").read_bytes() == (ROOT / "ko/index.html").read_bytes()
 assert '--for-deploy --site-dir _site' in workflow, "Pages must run the staged public projection check"
 registry = ROOT / "data/journals.json"
 validate_public_projection(json.loads(registry.read_text()))
