@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ def selected_work_pools(papers):
             [paper for paper in papers if paper["type"] != "Preprint"][:10])
 
 
-def publication_list(papers, localized=False):
+def publication_list(papers):
     rows = []
     for paper in papers:
         links = []
@@ -74,15 +74,57 @@ def publication_list(papers, localized=False):
             url = paper.get(field)
             if href(url) and url not in paper.get("unavailable_urls", []):
                 links.append(f'<a href="{href(url)}">{label}</a>')
-        attrs = f' data-paper-id="{int(paper["id"])}"' if localized else ""
-        summary = f'<br><span lang="ko">{escape(paper["summary_ko"])}</span>' if localized and paper.get("summary_ko") else ""
         rows.append(
-            f'<li id="paper-{int(paper["id"])}"{attrs}><strong>{escape(paper["title"])}</strong>'
+            f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
             f'{escape(paper_credit(paper))}'
-            + (" · " + " · ".join(links) if links else "") + summary + "</li>"
+            + (" · " + " · ".join(links) if links else "") + "</li>"
         )
     return "<ol>" + "\n".join(rows) + "</ol>"
+
+
+def localized_feature_card(paper):
+    paper_id = int(paper["id"])
+    title = escape(paper["title"])
+    name = escape(paper.get("short") or paper["title"])
+    fields = ("project_url", "venue_url", "arxiv_url")
+    urls = {field: href(paper.get(field)) for field in fields
+            if paper.get(field) not in paper.get("unavailable_urls", [])}
+    project = urls.get("project_url")
+    publication = urls.get("venue_url") or urls.get("arxiv_url")
+    external = project or publication
+    primary = external or f"/publications.html#paper-{paper_id}"
+    external_attrs = ' target="_blank" rel="noopener noreferrer"'
+    image = paper.get("teaser") or ""
+    image_url = "/" + quote(image) if image.startswith("assets/") else href(image)
+    poster = (f'<img class="feature-poster" src="{image_url}" alt="{escape(paper.get("teaser_alt") or "")}" loading="lazy">'
+              if image_url else "")
+    venue = escape(paper.get("venue_short") or paper["venue"])
+    distinction = paper.get("distinction")
+    percentile = paper.get("distinction_percent")
+    award = escape(f"{distinction} · {percentile}" if percentile else distinction) if distinction else ""
+    badge = f' · <strong class="feature-distinction">{award}</strong>' if award else ""
+    state = f' · {int(paper["year"])} · {escape(paper["status"])}'
+    credit = venue + (badge + state if percentile else state + badge)
+    summary = paper.get("summary_ko")
+    description = f'<p class="feature-summary">{escape(summary)}</p>' if summary else ""
+    links = "".join(f'<a class="small-link" href="{url}">{label} ↗</a>'
+                    for url, label in ((publication, "공식 논문"), (project, "프로젝트")) if url)
+    link_area = f'<div class="feature-links">{links}</div>' if links else ""
+    return (
+        f'<article class="feature-card" data-paper-id="{paper_id}">'
+        f'<div class="feature-media"><span class="feature-poster feature-placeholder" aria-hidden="true">{name}</span>{poster}</div>'
+        f'<h3 class="feature-name" lang="en"><a class="feature-main-link" href="{primary}"'
+        f'{external_attrs if external else ""}>{name}</a></h3>'
+        f'<p class="feature-venue" lang="en">{credit}</p>'
+        f'<p class="feature-title" lang="en">{title}</p>{description}{link_area}</article>'
+    )
+
+
+def shared_footer(site):
+    home = (site / "index.html").read_text()
+    footer = home[home.index('<footer class="footer">'):home.index("</footer>") + len("</footer>")]
+    return re.sub(r'((?:href|src)=")(?!(?:/|#|[a-z]+:))', r'\1/', footer)
 
 
 def project_list(registry):
@@ -202,7 +244,8 @@ def stage(site, root=ROOT):
         if name == "ko/index.html":
             initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
             marker = '<div class="feature-grid" id="featured-work"></div>'
-            html = html.replace(marker, marker[:-6] + publication_list(initial, localized=True) + '</div>', 1)
+            html = html.replace(marker, marker[:-6] + '\n'.join(map(localized_feature_card, initial)) + '</div>', 1)
+            html = html.replace('<!-- common-footer -->', shared_footer(site), 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)
