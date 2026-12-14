@@ -1,6 +1,6 @@
 # Academic discoverability
 
-December 13, 2026 baseline: 42e857f868cf30d15b1313243247df460cd25b30 and [successful Pages deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/48335133132). Use the commit as the rollback reference. Production publication requires PI approval.
+December 13, 2026 baseline: 42e857f868cf30d15b1313243247df460cd25b30 and [successful Pages deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/48335133132). Use the commit as the rollback reference. Use the release record below for the deployed version. Subsequent public changes require the normal review process.
 
 ## Technical audit
 
@@ -100,3 +100,14 @@ The keyword review file cites the public Website Project Registry. Phrases such 
 ### After approved deployment
 
 Verify HTTP 200, canonical URLs and sitemap XML for the root, /ko/, /robots.txt, /sitemap.xml and /llms.txt. Only then sign in to each webmaster service, check the existing URL-prefix property for the official root, verify ownership using an approved root HTML file or preserved meta tag, submit the sitemap and inspect coverage and performance. For XML verification files, add the specific reviewed filename to Pages staging and test the deployed path before submitting. Verification status and search coverage stay pending until recorded in the relevant console.
+
+
+## Production release record
+
+- PR #72: merge `a3c3def2a6fc327733abda5a7268c68466e6b210`, [successful Pages deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/49261497112).
+- PR #73: merge `f0a222cf1b70e41349dca2c8bccf4e4d1d5cbb18`, [successful Pages deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/49262574882).
+- PR #71: merge `232266b86537d45ee76ce2cd232a64c63b31aec5`, [successful Pages deployment](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/49259849664).
+
+The nine public sitemap routes returned HTTP 200 with matching canonicals. Desktop and mobile checks covered the English and Korean carousels, publication search, compliance metrics, projects, identity and dark/light rendering. The Catalog contains 45 papers and the Project Registry contains 17 projects. Cloud could not connect to the existing visitor statistics endpoint, so the public counter values remain unverified in this environment.
+
+The Google ownership file is a separate change from the Discoverability stack. Retain it byte for byte at the public root when reverting Discoverability content. Root HTML staging includes the file, and the curated route list excludes it from metadata and the sitemap. Use the same explicit public staging approach for future approved verification files. The site owner completes account verification and sitemap submission in Search Console after confirming the live file.
