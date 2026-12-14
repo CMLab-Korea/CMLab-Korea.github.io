@@ -249,3 +249,10 @@
   font-size: .75rem;
   font-variant-numeric: tabular-nums;
 }
+
+.project-research-keywords { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+
+.project-keyword-chips { display: flex; flex-wrap: wrap; gap: .28rem; padding: 0; margin: .28rem 0; list-style: none; }
+.project-keyword-chips li { padding: .12rem .4rem; border: 1px solid var(--line); border-radius: 5px; background: var(--layer2); color: var(--text); }
+.project-research-keywords summary { width: fit-content; cursor: pointer; color: var(--highlight); }
+.project-research-keywords details p { margin: .25rem 0 0; }

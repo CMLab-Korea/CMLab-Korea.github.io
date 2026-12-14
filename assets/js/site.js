@@ -56,7 +56,7 @@
 
   /* Import only repository-owned JSON, never executable page HTML. */
   async function getData(file) {
-    const r = await fetch('data/'+file, {cache:'no-cache'});
+    const r = await fetch((page === 'ko' ? '/' : '') + 'data/'+file, {cache:'no-cache'});
     if (!r.ok) throw Error(`Unable to load ${file}`);
     return r.json();
   }
@@ -132,7 +132,7 @@
   }
 
   function mediaURL(path) {
-    return path.startsWith('assets/') ? path.split('/').map(encodeURIComponent).join('/') : path;
+    return path.startsWith('assets/') ? (page === 'ko' ? '/' : '') + path.split('/').map(encodeURIComponent).join('/') : path;
   }
 
   function paperMedia(paper, imageClass, videoClass, controls) {
@@ -158,6 +158,134 @@
     video.setAttribute('aria-label', paper.teaser_video_label || `${paper.short || paper.title} teaser`);
     return video;
   }
+
+  function mountSelectedWork(localized) {
+    const featured = $('#featured-work');
+    if (!featured) return;
+    getPublications().then(items => {
+      const pools = [
+        items.filter(paper => paper.type === 'Preprint').slice(0, 10),
+        items.filter(paper => paper.type !== 'Preprint').slice(0, 10)
+      ];
+      const controls = $('#selected-controls');
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let paused = motion.matches;
+      let previous = [];
+      let timer;
+      const mediaVisibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          entry.target.dataset.visible = String(entry.isIntersecting);
+          updateFeatureVideo(entry.target);
+        }
+      }, {threshold: .2}) : null;
+
+      function updateFeatureVideo(video) {
+        if (video.dataset.visible === 'true' && !document.hidden && !motion.matches && !paused) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+
+      function choosePair(pool) {
+        const fresh = pool.filter(paper => !previous.includes(paper.id));
+        const available = [...(fresh.length >= 2 ? fresh : pool)];
+        const selected = [];
+        while (available.length && selected.length < 2) {
+          const index = Math.floor(Math.random() * available.length);
+          selected.push(available.splice(index, 1)[0]);
+        }
+        return selected;
+      }
+
+      function featureCard(paper) {
+        const card = node('a', 'feature-card');
+        const external = [paper.project_url, paper.venue_url, paper.arxiv_url]
+          .find(url => url && !paper.unavailable_urls?.includes(url));
+        card.href = external || (localized ? '/' : '') + 'publications.html#paper-' + paper.id;
+        if (localized) card.dataset.paperId = paper.id;
+        if (external) {
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+        }
+        const media = paperMedia(paper, 'feature-poster', 'feature-poster', false);
+        if (media) {
+          card.append(media);
+        } else {
+          const placeholder = node('span', 'feature-poster feature-placeholder', paper.short);
+          placeholder.setAttribute('aria-hidden', 'true');
+          card.append(placeholder);
+        }
+        const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
+        if (paper.distinction && paper.distinction_percent) {
+          venue.append(' · ', node('strong', 'feature-distinction', paper.distinction + ' · ' + paper.distinction_percent));
+        }
+        const {title} = paperTitleParts(paper);
+        card.append(node('h3', 'feature-name', paper.short || title), venue);
+        if (paper.short) card.append(node('p', 'feature-title', localized ? paper.title : title));
+        if (localized) {
+          venue.append(' · ' + paper.year + ' · ' + paper.status);
+          if (paper.distinction && !paper.distinction_percent) venue.append(' · ', node('strong', 'feature-distinction', paper.distinction));
+          if (paper.summary_ko) card.append(node('p', 'feature-title', paper.summary_ko));
+          card.lang = 'en';
+          if (paper.summary_ko) card.lastElementChild.lang = 'ko';
+        }
+        return card;
+      }
+
+      function showWorks(papers = pools.flatMap(choosePair)) {
+        previous = papers.map(paper => paper.id);
+        mediaVisibility?.disconnect();
+        $$('video', featured).forEach(video => video.pause());
+        featured.replaceChildren(...papers.map(featureCard));
+        $$('video', featured).forEach(video => mediaVisibility?.observe(video));
+        featured.closest('section').hidden = papers.length === 0;
+      }
+
+      function schedule() {
+        clearTimeout(timer);
+        pause.textContent = paused ? 'Resume' : 'Pause';
+        $$('video', featured).forEach(updateFeatureVideo);
+        if (paused || document.hidden || featured.matches(':hover, :focus-within')) return;
+        timer = setTimeout(() => {
+          showWorks();
+          schedule();
+        }, 5000);
+      }
+
+      const pause = node('button', 'selected-control');
+      const next = node('button', 'selected-control', 'Next works');
+      pause.type = next.type = 'button';
+      pause.setAttribute('aria-controls', 'featured-work');
+      next.setAttribute('aria-controls', 'featured-work');
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        schedule();
+      });
+      next.addEventListener('click', () => {
+        showWorks();
+        schedule();
+      });
+      for (const event of ['mouseenter', 'mouseleave', 'focusin']) featured.addEventListener(event, schedule);
+      featured.addEventListener('focusout', () => setTimeout(schedule, 0));
+      document.addEventListener('visibilitychange', schedule);
+      motion.addEventListener('change', () => {
+        paused = motion.matches;
+        schedule();
+      });
+      controls.append(pause, next);
+      controls.hidden = pools.every(pool => pool.length <= 2);
+      const initialIds = localized ? $$('[data-paper-id]', featured).map(card => Number(card.dataset.paperId)) : [];
+      const initial = pools.flatMap(pool => initialIds.map(id => pool.find(paper => paper.id === id)).filter(Boolean));
+      showWorks(initial.length === 4 && pools.every(pool => pool.filter(paper => initialIds.includes(paper.id)).length === 2)
+        ? initial : undefined);
+      schedule();
+    }).catch(() => {
+      if (!localized) featured.textContent = 'Selected work is temporarily unavailable.';
+    });
+  }
+
+  if (page === 'ko') mountSelectedWork(true);
 
   if (page==='home') {
     const networkLogos = $('#home-network-logos');
@@ -225,117 +353,7 @@
       translation.classList.add('translation-visible');
     }
 
-    const featured = $('#featured-work');
-    const publications = getPublications();
-    publications.then(items => {
-      const pools = [
-        items.filter(paper => paper.type === 'Preprint').slice(0, 10),
-        items.filter(paper => paper.type !== 'Preprint').slice(0, 10)
-      ];
-      const controls = $('#selected-controls');
-      const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      let paused = motion.matches;
-      let previous = [];
-      let timer;
-      const mediaVisibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          entry.target.dataset.visible = String(entry.isIntersecting);
-          updateFeatureVideo(entry.target);
-        }
-      }, {threshold: .2}) : null;
-
-      function updateFeatureVideo(video) {
-        if (video.dataset.visible === 'true' && !document.hidden && !motion.matches && !paused) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      }
-
-      function choosePair(pool) {
-        const fresh = pool.filter(paper => !previous.includes(paper.id));
-        const available = [...(fresh.length >= 2 ? fresh : pool)];
-        const selected = [];
-        while (available.length && selected.length < 2) {
-          const index = Math.floor(Math.random() * available.length);
-          selected.push(available.splice(index, 1)[0]);
-        }
-        return selected;
-      }
-
-      function featureCard(paper) {
-        const card = node('a', 'feature-card');
-        const external = [paper.project_url, paper.venue_url, paper.arxiv_url]
-          .find(url => url && !paper.unavailable_urls?.includes(url));
-        card.href = external || 'publications.html#paper-' + paper.id;
-        if (external) {
-          card.target = '_blank';
-          card.rel = 'noopener noreferrer';
-        }
-        const media = paperMedia(paper, 'feature-poster', 'feature-poster', false);
-        if (media) {
-          card.append(media);
-        } else {
-          const placeholder = node('span', 'feature-poster feature-placeholder', paper.short);
-          placeholder.setAttribute('aria-hidden', 'true');
-          card.append(placeholder);
-        }
-        const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
-        if (paper.distinction && paper.distinction_percent) {
-          venue.append(' · ', node('strong', 'feature-distinction', paper.distinction + ' · ' + paper.distinction_percent));
-        }
-        const {title} = paperTitleParts(paper);
-        card.append(node('h3', 'feature-name', paper.short || title), venue);
-        if (paper.short) card.append(node('p', 'feature-title', title));
-        return card;
-      }
-
-      function showWorks() {
-        const papers = pools.flatMap(choosePair);
-        previous = papers.map(paper => paper.id);
-        mediaVisibility?.disconnect();
-        $$('video', featured).forEach(video => video.pause());
-        featured.replaceChildren(...papers.map(featureCard));
-        $$('video', featured).forEach(video => mediaVisibility?.observe(video));
-        featured.closest('section').hidden = papers.length === 0;
-      }
-
-      function schedule() {
-        clearTimeout(timer);
-        pause.textContent = paused ? 'Resume' : 'Pause';
-        $$('video', featured).forEach(updateFeatureVideo);
-        if (paused || document.hidden || featured.matches(':hover, :focus-within')) return;
-        timer = setTimeout(() => {
-          showWorks();
-          schedule();
-        }, 5000);
-      }
-
-      const pause = node('button', 'selected-control');
-      const next = node('button', 'selected-control', 'Next works');
-      pause.type = next.type = 'button';
-      pause.setAttribute('aria-controls', 'featured-work');
-      next.setAttribute('aria-controls', 'featured-work');
-      pause.addEventListener('click', () => {
-        paused = !paused;
-        schedule();
-      });
-      next.addEventListener('click', () => {
-        showWorks();
-        schedule();
-      });
-      for (const event of ['mouseenter', 'mouseleave', 'focusin']) featured.addEventListener(event, schedule);
-      featured.addEventListener('focusout', () => setTimeout(schedule, 0));
-      document.addEventListener('visibilitychange', schedule);
-      motion.addEventListener('change', () => {
-        paused = motion.matches;
-        schedule();
-      });
-      controls.append(pause, next);
-      controls.hidden = pools.every(pool => pool.length <= 2);
-      showWorks();
-      schedule();
-    }).catch(() => { featured.textContent = 'Selected work is temporarily unavailable.'; });
+    mountSelectedWork(false);
 
     const news = $('#news-list');
     const filters = $('#news-filters');
@@ -1042,6 +1060,18 @@
         support.append(link);
       }
       card.append(support);
+      if (project.research_keywords?.length) {
+        const keywords = node('div', 'project-research-keywords');
+        const terms = node('ul', 'project-keyword-chips');
+        terms.setAttribute('aria-label', 'Research Keywords');
+        terms.append(...project.research_keywords.map(term => node('li', '', term.en)));
+        const localized = node('details');
+        const korean = node('p', '', project.research_keywords.map(term => term.ko).join(' · '));
+        korean.lang = 'ko';
+        localized.append(node('summary', '', '한국어 키워드'), korean);
+        keywords.append(node('strong', '', 'Research Keywords'), terms, localized);
+        card.append(keywords);
+      }
 
       const logos = node('ul', 'project-organizations');
       logos.setAttribute('aria-label', 'Project organizations');

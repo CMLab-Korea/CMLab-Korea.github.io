@@ -40,6 +40,7 @@ jobs:
         run: |
           mkdir _site
           cp -r -- *.html assets data robots.txt .nojekyll _site/
+          install -D -- ko/index.html _site/ko/index.html
       - name: Stage search metadata and public catalog markup
         run: |
           python3 -B -m unittest discover -s tests -p test_discoverability.py
