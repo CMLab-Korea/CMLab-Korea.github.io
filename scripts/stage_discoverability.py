@@ -124,6 +124,7 @@ def localized_feature_card(paper):
 def shared_footer(site):
     home = (site / "index.html").read_text()
     footer = home[home.index('<footer class="footer">'):home.index("</footer>") + len("</footer>")]
+    footer = footer.replace('class="footer-korean"', 'class="footer-korean" aria-current="page"')
     return re.sub(r'((?:href|src)=")(?!(?:/|#|[a-z]+:))', r'\1/', footer)
 
 
