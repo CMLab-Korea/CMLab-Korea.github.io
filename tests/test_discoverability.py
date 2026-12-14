@@ -55,7 +55,15 @@ class DiscoverabilityTest(unittest.TestCase):
             initial = [paper for pool in selected_work_pools(papers.values()) for paper in pool[:2]]
             self.assertEqual([int(v) for v in re.findall(r'data-paper-id="(\d+)"', ko)],
                              [paper["id"] for paper in initial])
-            self.assertIn(initial[0]["summary_ko"], ko)
+            grid = ko.split('<div class="feature-grid" id="featured-work">', 1)[1].split("</section>", 1)[0]
+            self.assertEqual(grid.count('<article class="feature-card"'), len(initial))
+            self.assertNotIn("<ol>", grid)
+            for paper in initial:
+                self.assertIn(f'data-paper-id="{paper["id"]}"', grid)
+            self.assertIn(f'<p class="feature-summary">{initial[0]["summary_ko"]}</p>', grid)
+            self.assertIn('<footer class="footer">', ko)
+            self.assertIn('href="/people.html#research-network"', ko)
+            self.assertNotIn("common-footer", ko)
             self.assertIn("창의적 비전 및 멀티미디어 연구실", ko)
             self.assertTrue(set(p["id"] for p in representative_papers(papers.values())) <= papers.keys())
             future = {"id": 99999, "type": "Preprint"}

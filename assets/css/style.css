@@ -461,3 +461,63 @@ body[data-page="home"] .area-top{margin-bottom:112px}
   border-radius: 8px;
 }
 .network-logo-tile img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+
+/* Korean profile, using the shared page and research components. */
+.ko-hero h1 {
+  font-size: clamp(1.9rem, 6vw, 5.3rem);
+  line-height: 1.17;
+  letter-spacing: -.055em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ko-hero .ko-lab-name { color: var(--highlight); font-weight: 700; }
+#ko-research { scroll-margin-top: 100px; }
+[data-page="ko"] .area-card p, [data-page="ko"] .cta-card p {
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+[data-page="ko"] .split-cta { padding-bottom: 0; }
+[data-page="ko"] .cta-card { display: flex; flex-direction: column; }
+[data-page="ko"] .cta-card h3 { font-size: clamp(1.45rem, 2.6vw, 2.4rem); margin: 1em 0 .5em; }
+[data-page="ko"] .cta-card .hero-actions { margin-top: auto; padding-top: 1rem; }
+[data-page="ko"] #selected-controls {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  margin-bottom: .65rem;
+}
+[data-page="ko"] #selected-controls[hidden] { visibility: hidden; }
+[data-page="ko"] #featured-work .feature-card {
+  display: flex;
+  flex-direction: column;
+}
+[data-page="ko"] #featured-work:not(.feature-rotating) .feature-card { animation: none; }
+[data-page="ko"] #featured-work .feature-card:focus-within { border-color: var(--highlight); }
+[data-page="ko"] .feature-media { position: relative; aspect-ratio: 16 / 10; }
+[data-page="ko"] .feature-media .feature-poster { position: absolute; inset: 0; height: 100%; }
+[data-page="ko"] .feature-main-link:hover { color: var(--highlight); }
+[data-page="ko"] #featured-work .feature-title {
+  display: block;
+  min-block-size: 0;
+  overflow: visible;
+}
+[data-page="ko"] .feature-summary {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.55;
+  margin: .65em 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+[data-page="ko"] .feature-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .8rem;
+  margin-top: auto;
+  padding-top: .4rem;
+}
+[data-page="ko"] .feature-links a { display: inline-flex; align-items: center; min-height: 36px; }
+@media (max-width: 480px) {
+  [data-page="ko"] #featured-work { grid-template-columns: 1fr; }
+}

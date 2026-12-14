@@ -8,32 +8,52 @@
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-nav"><a class="brand" href="/index.html" aria-label="CMLab home"><img class="brand-lockup" src="/assets/img/cmlab-logo.webp" alt="CMLab — Creative Vision and Multimedia Lab" width="600" height="206"></a><button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span><span></span></button><nav id="primary-nav" class="nav-links" aria-label="Primary navigation"><a data-nav="home" href="/index.html">Home</a><a data-nav="publications" href="/publications.html">Publications</a><a data-nav="projects" href="/projects.html">Projects</a><a data-nav="people" href="/people.html">People</a><a data-nav="join" class="nav-cta" href="/join.html">Join CMLab <span aria-hidden="true">↗</span></a></nav><button type="button" class="theme-toggle" aria-label="Light mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="theme-moon"><path d="M20.8 15.1A9 9 0 1 1 8.9 3.2a7 7 0 0 0 11.9 11.9Z"/></svg></button></header>
 <main id="main">
-  <section class="section-wrap large-section">
-    <a href="/" lang="en">CMLab Home ↗</a>
-    <h1>창의적 비전 및 멀티미디어 연구실</h1>
-    <p lang="en">Creative Vision and Multimedia Lab. [CMLab]</p>
-    <p>중앙대학교 첨단영상대학원 오지형 교수의 CMLab은 컴퓨터 비전과 멀티미디어 인공지능을 연구합니다.</p>
-    <h2>연구 분야</h2>
-    <dl>
-      <dt><strong>이미지 복원 및 화질 개선</strong></dt><dd>저수준 비전, 초해상도, 디블러링 등 실제 이미지의 품질을 개선하는 방법을 연구합니다.</dd>
-      <dt><strong>비디오와 모션</strong></dt><dd>영상 프레임 보간(Video Frame Interpolation) 및 시간적 일관성을 다룹니다.</dd>
-      <dt><strong>3D/4D 시각지능</strong></dt><dd>가우시안 스플래팅(Gaussian Splatting)을 포함한 동적 장면 재구성 및 신경 렌더링을 연구합니다. 공간지능과 월드모델 관점에서 장면 표현을 살펴봅니다.</dd>
-      <dt><strong>생성형·에이전트 기반 시각지능</strong></dt><dd>멀티모달 시각 추론, 이미지·영상 생성 및 제어 가능한 편집을 연구합니다. 피지컬 AI는 장면 인식과 표현을 활용할 수 있는 응용 방향입니다.</dd>
-    </dl>
-    <p><a href="/#what-we-explore">영문 연구 분야</a> · <a href="/people.html#principal-investigator">오지형 교수</a></p>
+  <section class="page-hero section-wrap ko-hero" aria-labelledby="ko-title">
+    <span class="eyebrow">중앙대학교 첨단영상대학원</span>
+    <h1 id="ko-title">창의적 비전 및 <br><span class="gradient-text">멀티미디어 연구실</span></h1>
+    <p class="ko-lab-name" lang="en">Creative Vision and Multimedia Lab. [CMLab]</p>
+    <p><a class="small-link" href="/people.html#principal-investigator">오지형 교수</a>의 CMLab은 컴퓨터 비전과 멀티미디어 인공지능을 연구합니다.</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="#ko-research">연구 분야 ↓</a>
+      <a class="button button-soft" href="/join.html">연구실 지원 안내 ↗</a>
+      <a class="button button-soft" href="/" lang="en">CMLab Home ↗</a>
+    </div>
   </section>
-  <section class="section-wrap">
-    <h2>대표 공개 연구</h2>
+  <section class="section-wrap large-section" id="ko-research" aria-labelledby="ko-research-title">
+    <div class="section-kicker"><span lang="en">01 / WHAT WE EXPLORE</span><a href="/#what-we-explore">영문 연구 분야 ↗</a></div>
+    <div class="section-title-block"><h2 id="ko-research-title">연구 <span class="gradient-text">분야</span></h2></div>
+    <div class="area-grid">
+      <a class="area-card" id="pixel" href="/publications.html?area=pixel#publication-list"><svg class="area-emblem home-icon pixel" aria-hidden="true" focusable="false"><use href="/assets/img/research-symbols.svg#pixel"/></svg><div class="area-top"><span>01 / RESTORE &amp; ENHANCE</span><span>↗</span></div><h3 lang="en">Pixel-Level Intelligence</h3><p>저수준 비전, 초해상도, 디블러링 등 실제 이미지의 품질을 개선하는 방법을 연구합니다.</p><span class="area-keywords">Low-Level Vision · All-in-One Restoration · Super-Resolution · Deblurring · Demoiréing · AI-Generated Content Refinement</span></a>
+<a class="area-card" id="motion" href="/publications.html?area=motion#publication-list"><svg class="area-emblem home-icon motion" aria-hidden="true" focusable="false"><use href="/assets/img/research-symbols.svg#motion"/></svg><div class="area-top"><span>02 / MODEL MOTION</span><span>↗</span></div><h3 lang="en">Video & Motion Intelligence</h3><p>영상 프레임 보간(Video Frame Interpolation) 및 시간적 일관성을 다룹니다.</p><span class="area-keywords">Motion Modeling · Video Restoration · Frame Interpolation · Temporally Consistent Generation</span></a>
+<a class="area-card" id="world" href="/publications.html?area=world#publication-list"><svg class="area-emblem home-icon world" aria-hidden="true" focusable="false"><use href="/assets/img/research-symbols.svg#world"/></svg><div class="area-top"><span>03 / RECONSTRUCT</span><span>↗</span></div><h3 lang="en">3D/4D World Modeling</h3><p>가우시안 스플래팅(Gaussian Splatting)을 포함한 동적 장면 재구성 및 신경 렌더링을 연구합니다. 공간지능과 월드모델 관점에서 장면 표현을 살펴봅니다.</p><span class="area-keywords">Physical World Models · Dynamic 4D Scenes · Gaussian Splatting · NeRF · Novel-View Synthesis · Neural Rendering</span></a>
+<a class="area-card" id="agent" href="/publications.html?area=agent#publication-list"><svg class="area-emblem home-icon agent" aria-hidden="true" focusable="false"><use href="/assets/img/research-symbols.svg#agent"/></svg><div class="area-top"><span>04 / GENERATE & REASON</span><span>↗</span></div><h3 lang="en">Generative & Agentic Visual AI</h3><p>멀티모달 시각 추론, 이미지·영상 생성 및 제어 가능한 편집을 연구합니다. 피지컬 AI는 장면 인식과 표현을 활용할 수 있는 응용 방향입니다.</p><span class="area-keywords">Multimodal Editing · Compositing · Personalization · Controllable Generation · Agentic Visual Systems</span></a>
+    </div>
+  </section>
+  <section class="section-wrap large-section" aria-labelledby="ko-work-title">
+    <div class="section-kicker"><span lang="en">02 / SELECTED WORK</span><a href="/publications.html">전체 논문 목록 ↗</a></div>
+    <div class="section-title-block"><h2 id="ko-work-title">대표 <span class="gradient-text">연구성과</span></h2></div>
     <div class="selected-controls" id="selected-controls" hidden></div>
     <div class="feature-grid" id="featured-work"></div>
-    <p><a href="/publications.html">전체 논문 목록</a> · <a href="/#featured-work" lang="en">Home Selected Work</a></p>
-    <h2>대학원 및 학부 연구 문의</h2>
-    <p>대학원 연구와 학부 연구 참여에 관심이 있다면 지원 페이지의 이메일 제목과 준비 서류를 확인해 주세요. 대학원 지원을 계획하는 분은 지원 3–6개월 전에 PI에게 문의하는 것을 권장합니다. 석사·박사·석박사통합과정의 모집 여부와 자격은 대학원 공식 공고를 기준으로 확인해 주세요.</p>
-    <p>지원 이메일에는 현재 소속 대학을 적어 주세요. 타 대학 재학생의 연구 참여 가능 여부나 현재 모집 여부는 공식 문의처에서 확인할 수 있습니다. 유학생 지원 접수에 대한 현재 제한은 영문 지원 안내를 참고해 주세요.</p>
-    <p><a href="/join.html">연구실 지원 안내</a> · <a href="https://gsaim.cau.ac.kr/e_main.php">첨단영상대학원</a></p>
-    <h2>산학연 공동연구</h2>
-    <p>공개된 연구과제와 컴퓨팅 지원 내역, 공동논문과 연구 협력 네트워크에서 수행 이력을 확인할 수 있습니다. AI 기반 영상 복원과 화질 개선, 생성형 미디어, 동적 3D/4D 공간 재구성과 공간 데이터 압축 분야의 공동 연구 문제를 논의할 수 있습니다. 실감미디어, 디지털 트윈 및 피지컬 AI의 시각 인식은 이러한 연구를 활용할 수 있는 협력 방향입니다.</p>
-    <p><a href="/projects.html">공개 과제 및 컴퓨팅 지원</a> · <a href="/people.html#research-network">연구 협력 네트워크</a> · <a href="/collaborate.html">공동연구 안내</a> · <a href="mailto:jihyongoh@cau.ac.kr">공식 문의</a></p>
+  </section>
+  <section class="section-wrap large-section" aria-labelledby="ko-contact-title">
+    <div class="section-kicker"><span lang="en">03 / JOIN &amp; COLLABORATE</span></div>
+    <div class="section-title-block"><h2 id="ko-contact-title">지원 및 <span class="gradient-text">공동연구</span></h2></div>
+    <div class="split-cta">
+      <article class="cta-card cta-join">
+        <span class="eyebrow" lang="en">FOR PROSPECTIVE STUDENTS</span>
+        <h3>대학원 및 학부 연구 문의</h3>
+        <p>대학원 연구와 학부 연구 참여에 관심이 있다면 지원 페이지의 이메일 제목과 준비 서류를 확인해 주세요. 대학원 지원을 계획하는 분은 지원 3–6개월 전에 PI에게 문의하는 것을 권장합니다. 석사·박사·석박사통합과정의 모집 여부와 자격은 대학원 공식 공고를 기준으로 확인해 주세요.</p>
+        <p>지원 이메일에는 현재 소속 대학을 적어 주세요. 타 대학 재학생의 연구 참여 가능 여부나 현재 모집 여부는 공식 문의처에서 확인할 수 있습니다. 유학생 지원 접수에 대한 현재 제한은 영문 지원 안내를 참고해 주세요.</p>
+        <div class="hero-actions"><a class="button button-primary" href="/join.html">연구실 지원 안내 ↗</a><a class="small-link" href="https://gsaim.cau.ac.kr/e_main.php">첨단영상대학원 ↗</a></div>
+      </article>
+      <article class="cta-card cta-collab">
+        <span class="eyebrow" lang="en">FOR RESEARCH &amp; INDUSTRY PARTNERS</span>
+        <h3>산학연 공동연구</h3>
+        <p>공개된 연구과제와 컴퓨팅 지원 내역, 공동논문과 연구 협력 네트워크에서 수행 이력을 확인할 수 있습니다. AI 기반 영상 복원과 화질 개선, 생성형 미디어, 동적 3D/4D 공간 재구성과 공간 데이터 압축 분야의 공동 연구 문제를 논의할 수 있습니다. 실감미디어, 디지털 트윈 및 피지컬 AI의 시각 인식은 이러한 연구를 활용할 수 있는 협력 방향입니다.</p>
+        <div class="hero-actions"><a class="button button-soft" href="/collaborate.html">공동연구 안내 ↗</a><a class="small-link" href="/projects.html">공개 과제 및 컴퓨팅 지원 ↗</a><a class="small-link" href="/people.html#research-network">연구 협력 네트워크 ↗</a></div>
+      </article>
+    </div>
   </section>
 </main>
+<!-- common-footer -->
 </body></html>

@@ -199,52 +199,61 @@
       }
 
       function featureCard(paper) {
-        const card = node('a', 'feature-card');
+        const card = node(localized ? 'article' : 'a', 'feature-card');
         const external = [paper.project_url, paper.venue_url, paper.arxiv_url]
           .find(url => url && !paper.unavailable_urls?.includes(url));
-        card.href = external || (localized ? '/' : '') + 'publications.html#paper-' + paper.id;
+        const primary = localized ? node('a', 'feature-main-link') : card;
+        primary.href = external || (localized ? '/' : '') + 'publications.html#paper-' + paper.id;
         if (localized) card.dataset.paperId = paper.id;
         if (external) {
-          card.target = '_blank';
-          card.rel = 'noopener noreferrer';
+          primary.target = '_blank';
+          primary.rel = 'noopener noreferrer';
         }
         const media = paperMedia(paper, 'feature-poster', 'feature-poster', false);
-        if (media) {
-          card.append(media);
+        const placeholder = node('span', 'feature-poster feature-placeholder', paper.short || paper.title);
+        placeholder.setAttribute('aria-hidden', 'true');
+        if (localized) {
+          const frame = node('div', 'feature-media');
+          frame.append(placeholder);
+          if (media) frame.append(media);
+          card.append(frame);
         } else {
-          const placeholder = node('span', 'feature-poster feature-placeholder', paper.short);
-          placeholder.setAttribute('aria-hidden', 'true');
-          card.append(placeholder);
+          card.append(media || placeholder);
         }
         const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
         if (paper.distinction && paper.distinction_percent) {
           venue.append(' · ', node('strong', 'feature-distinction', paper.distinction + ' · ' + paper.distinction_percent));
         }
         const {title} = paperTitleParts(paper);
-        card.append(node('h3', 'feature-name', paper.short || title), venue);
-        if (paper.short) card.append(node('p', 'feature-title', localized ? paper.title : title));
+        const heading = node('h3', 'feature-name', paper.short || title);
         if (localized) {
+          heading.lang = venue.lang = 'en';
+          primary.textContent = heading.textContent;
+          heading.replaceChildren(primary);
+          card.append(heading, venue);
+          const originalTitle = node('p', 'feature-title', paper.title);
+          originalTitle.lang = 'en';
+          card.append(originalTitle);
           venue.append(' · ' + paper.year + ' · ' + paper.status);
           if (paper.distinction && !paper.distinction_percent) venue.append(' · ', node('strong', 'feature-distinction', paper.distinction));
-          if (paper.summary_ko) card.append(node('p', 'feature-title', paper.summary_ko));
-          card.lang = 'en';
-          if (paper.summary_ko) card.lastElementChild.lang = 'ko';
-          const entry = node('div', 'feature-localized');
-          const links = node('p', 'feature-title');
+          if (paper.summary_ko) card.append(node('p', 'feature-summary', paper.summary_ko));
+          const links = node('div', 'feature-links');
           const publication = [paper.venue_url, paper.arxiv_url]
             .find(url => url && !paper.unavailable_urls?.includes(url));
           if (publication) links.append(nameLink('공식 논문 ↗', publication, 'small-link'));
           if (paper.project_url && !paper.unavailable_urls?.includes(paper.project_url)) {
-            if (links.childNodes.length) links.append(' · ');
             links.append(nameLink('프로젝트 ↗', paper.project_url, 'small-link'));
           }
-          entry.append(card, links);
-          return entry;
+          if (links.childNodes.length) card.append(links);
+        } else {
+          card.append(heading, venue);
+          if (paper.short) card.append(node('p', 'feature-title', title));
         }
         return card;
       }
 
-      function showWorks(papers = pools.flatMap(choosePair)) {
+      function showWorks(papers = pools.flatMap(choosePair), animate = true) {
+        if (localized) featured.classList.toggle('feature-rotating', animate);
         previous = papers.map(paper => paper.id);
         mediaVisibility?.disconnect();
         $$('video', featured).forEach(video => video.pause());
@@ -289,7 +298,7 @@
       const initialIds = localized ? $$('[data-paper-id]', featured).map(card => Number(card.dataset.paperId)) : [];
       const initial = pools.flatMap(pool => initialIds.map(id => pool.find(paper => paper.id === id)).filter(Boolean));
       showWorks(initial.length === 4 && pools.every(pool => pool.filter(paper => initialIds.includes(paper.id)).length === 2)
-        ? initial : undefined);
+        ? initial : undefined, false);
       schedule();
     }).catch(() => {
       if (!localized) featured.textContent = 'Selected work is temporarily unavailable.';
