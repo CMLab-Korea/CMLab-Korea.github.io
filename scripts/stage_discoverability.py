@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://cmlab-korea.github.io"
 PAGES = {
-    "ko/index.html": ("중앙대학교 오지형 교수 CMLab | 컴퓨터 비전·인공지능 대학원 연구실", "중앙대학교 첨단영상대학원 오지형 교수의 컴퓨터 비전 연구실. 영상 복원·프레임 보간, 3D/4D 비전·가우시안 스플래팅, 생성형 AI 연구와 대학원 진학 및 학부연구생 문의 안내."),
+    "ko/index.html": ("중앙대학교 오지형 교수 CMLab | 창의적 비전 및 멀티미디어 연구실", "중앙대학교 첨단영상대학원 오지형 교수의 컴퓨터 비전 연구실. 영상 복원·프레임 보간, 3D/4D 비전·가우시안 스플래팅, 생성형 AI 연구와 대학원 진학 및 학부연구생 문의 안내."),
     "index.html": ("Computer Vision & AI at Chung-Ang University | CMLab", "Creative Vision and Multimedia Lab (CMLab), led by Prof. Jihyong Oh (오지형 교수) at Chung-Ang University. Research in computer vision, artificial intelligence, image and video restoration, 3D/4D modeling and generative visual AI."),
     "publications.html": ("Computer Vision Publications | CMLab", "Browse CMLab research papers in image and video restoration, motion, 3D/4D Gaussian Splatting and generative visual AI, with author, venue and public resource links."),
     "projects.html": ("Research Projects & Funding | CMLab", "Explore CMLab’s public research projects, sponsors, computing support and project periods at Chung-Ang University."),
@@ -42,9 +42,17 @@ def href(url):
 
 
 def representative_papers(papers):
-    """Editorial selections by discipline. Metadata always comes from the Catalog."""
-    indexed = {paper["id"]: paper for paper in papers}
-    return [indexed[key] for key in (21, 7, 20, 6, 8, 1, 10, 43) if key in indexed]
+    """Choose a reproducible cross-section of recent Catalog areas for text exports."""
+    selected = []
+    for pool in selected_work_pools(papers):
+        areas = set()
+        for paper in pool:
+            area = paper.get("area")
+            if area in areas:
+                continue
+            selected.append(paper)
+            areas.add(area)
+    return selected
 
 
 def paper_credit(paper):
@@ -53,7 +61,12 @@ def paper_credit(paper):
     return " · ".join(dict.fromkeys(value for value in tags if value))
 
 
-def publication_list(papers):
+def selected_work_pools(papers):
+    return ([paper for paper in papers if paper["type"] == "Preprint"][:10],
+            [paper for paper in papers if paper["type"] != "Preprint"][:10])
+
+
+def publication_list(papers, localized=False):
     rows = []
     for paper in papers:
         links = []
@@ -61,11 +74,13 @@ def publication_list(papers):
             url = paper.get(field)
             if href(url) and url not in paper.get("unavailable_urls", []):
                 links.append(f'<a href="{href(url)}">{label}</a>')
+        attrs = f' data-paper-id="{int(paper["id"])}"' if localized else ""
+        summary = f'<br><span lang="ko">{escape(paper["summary_ko"])}</span>' if localized and paper.get("summary_ko") else ""
         rows.append(
-            f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
+            f'<li id="paper-{int(paper["id"])}"{attrs}><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
             f'{escape(paper_credit(paper))}'
-            + (" · " + " · ".join(links) if links else "") + "</li>"
+            + (" · " + " · ".join(links) if links else "") + summary + "</li>"
         )
     return "<ol>" + "\n".join(rows) + "</ol>"
 
@@ -107,7 +122,7 @@ def semantic_markup(url, title, description, name, papers):
     laboratory, university, person, website = (home + "#" + key for key in ("cmlab", "cau", "jihyong-oh", "website"))
     graph = [
         {"@type": "Organization", "@id": laboratory, "name": "Creative Vision and Multimedia Lab",
-         "alternateName": "CMLab", "url": home, "parentOrganization": {"@id": university},
+         "alternateName": ["CMLab", "창의적 비전 및 멀티미디어 연구실"], "url": home, "parentOrganization": {"@id": university},
          "sameAs": ["https://github.com/CMLab-Korea"]},
         {"@type": "EducationalOrganization", "@id": university, "name": "Chung-Ang University",
          "alternateName": "중앙대학교"},
@@ -185,8 +200,9 @@ def stage(site, root=ROOT):
         url, tags = metadata_for(name, title, description)
         html = contents(page.read_text(), title, description, tags + "\n" + semantic_markup(url, title, description, name, papers))
         if name == "ko/index.html":
-            html = html.replace('<div id="ko-selected-work"></div>',
-                '<div id="ko-selected-work">' + publication_list(representative_papers(papers)) + '</div>')
+            initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
+            marker = '<div class="feature-grid" id="featured-work"></div>'
+            html = html.replace(marker, marker[:-6] + publication_list(initial, localized=True) + '</div>', 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)

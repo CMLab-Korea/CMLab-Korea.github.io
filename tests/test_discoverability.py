@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, read_json, representative_papers, stage
+from stage_discoverability import PAGES, read_json, representative_papers, selected_work_pools, stage
 
 
 class DiscoverabilityTest(unittest.TestCase):
@@ -51,5 +51,12 @@ class DiscoverabilityTest(unittest.TestCase):
                 if paper["type"] == "Preprint":
                     self.assertNotIn("isPartOf", work)
                     self.assertNotIn("identifier", work)
-            self.assertEqual(len(representative_papers(papers.values())), 8)
-            self.assertEqual(len(re.findall(r'<li id="paper-', (site / "ko/index.html").read_text())), 8)
+            ko = (site / "ko/index.html").read_text()
+            initial = [paper for pool in selected_work_pools(papers.values()) for paper in pool[:2]]
+            self.assertEqual([int(v) for v in re.findall(r'data-paper-id="(\d+)"', ko)],
+                             [paper["id"] for paper in initial])
+            self.assertIn(initial[0]["summary_ko"], ko)
+            self.assertIn("창의적 비전 및 멀티미디어 연구실", ko)
+            self.assertTrue(set(p["id"] for p in representative_papers(papers.values())) <= papers.keys())
+            future = {"id": 99999, "type": "Preprint"}
+            self.assertEqual(selected_work_pools([future, *papers.values()])[0][0], future)
