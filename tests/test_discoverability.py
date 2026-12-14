@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -7,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, read_json, stage
+from stage_discoverability import PAGES, read_json, representative_papers, selected_work_pools, stage
 
 
 class DiscoverabilityTest(unittest.TestCase):
@@ -32,3 +34,29 @@ class DiscoverabilityTest(unittest.TestCase):
             for project in read_json(site, "projects.json")["projects"]:
                 self.assertIn(f'id="project-{project["id"].lower()}"', (site / "projects.html").read_text())
             self.assertIn("Sitemap:", (site / "robots.txt").read_text())
+            self.assertIn("/ko/", (site / "llms.txt").read_text())
+            self.assertIn("Research Keywords", (site / "projects.html").read_text())
+            markup = re.search(r'<script type="application/ld\+json">(.*?)</script>',
+                               (site / "publications.html").read_text(), flags=re.S)
+            graph = json.loads(markup[1])["@graph"]
+            self.assertEqual(sum(record["@type"] == "ScholarlyArticle" for record in graph),
+                             len(read_json(site, "publications.json")))
+            papers = {p["id"]: p for p in read_json(site, "publications.json")}
+            for work in (row for row in graph if row["@type"] == "ScholarlyArticle"):
+                paper = papers[int(work["@id"].split("#paper-")[1])]
+                expected = [name.strip().rstrip("*†‡+").rstrip() for name in
+                            re.split(r",\s*(?:and\s+)?|\s+and\s+", paper["authors"]) if name.strip()]
+                self.assertEqual([author["name"] for author in work["author"]], expected)
+                self.assertEqual(work["creativeWorkStatus"], paper["status"])
+                if paper["type"] == "Preprint":
+                    self.assertNotIn("isPartOf", work)
+                    self.assertNotIn("identifier", work)
+            ko = (site / "ko/index.html").read_text()
+            initial = [paper for pool in selected_work_pools(papers.values()) for paper in pool[:2]]
+            self.assertEqual([int(v) for v in re.findall(r'data-paper-id="(\d+)"', ko)],
+                             [paper["id"] for paper in initial])
+            self.assertIn(initial[0]["summary_ko"], ko)
+            self.assertIn("창의적 비전 및 멀티미디어 연구실", ko)
+            self.assertTrue(set(p["id"] for p in representative_papers(papers.values())) <= papers.keys())
+            future = {"id": 99999, "type": "Preprint"}
+            self.assertEqual(selected_work_pools([future, *papers.values()])[0][0], future)
