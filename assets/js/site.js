@@ -229,6 +229,17 @@
           if (paper.summary_ko) card.append(node('p', 'feature-title', paper.summary_ko));
           card.lang = 'en';
           if (paper.summary_ko) card.lastElementChild.lang = 'ko';
+          const entry = node('div', 'feature-localized');
+          const links = node('p', 'feature-title');
+          const publication = [paper.venue_url, paper.arxiv_url]
+            .find(url => url && !paper.unavailable_urls?.includes(url));
+          if (publication) links.append(nameLink('공식 논문 ↗', publication, 'small-link'));
+          if (paper.project_url && !paper.unavailable_urls?.includes(paper.project_url)) {
+            if (links.childNodes.length) links.append(' · ');
+            links.append(nameLink('프로젝트 ↗', paper.project_url, 'small-link'));
+          }
+          entry.append(card, links);
+          return entry;
         }
         return card;
       }

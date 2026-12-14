@@ -59,10 +59,44 @@ Before release, confirm the public wording and keyword evidence, approve the Kor
 ## v3.1 release candidate
 
 - The Project Registry contains refined candidates for all 17 existing IDs. English keyword chips and an expandable Korean list are the proposed visible design. Static staging includes both languages. Detailed project fields and timeline rules retain their existing scope.
-- The Korean profile, recruitment drafts and public machine-readable guide share a single selection of Catalog IDs. The eight selected records cover image restoration, motion, dynamic and efficient 3D/4D representation, multimodal research and preprint work. FastVGGT has no exact record in this Catalog snapshot.
+- The Korean profile reuses the Home Selected Work rotation. Recruitment drafts and the machine-readable guide select a reproducible cross-section of recent Catalog topics.
 - Join keeps the existing application policy. The People Research Network provides a companion link to Collaborate. Existing Home and footer links retain their destinations.
 - Review the [60-prompt independent benchmark](discoverability-benchmark.md), the platform drafts and the keyword comparison. Direct platform results remain unverified where blocked. Review the keyword candidates, Korean profile wording and external recruitment eligibility against current policy before signing off. External posting requires separate approval.
 
 ### Effective merge checks
 
 Take the approved head of #71 first. For #72, retarget to main and inspect the actual diff from the updated main. Require fresh Pages and JCR checks. Repeat for #73 after #72. An ancestry-preserving merge simplifies the stacked review. If a predecessor was squash-merged and duplicate commits obscure the diff, prepare a clean successor branch from main and apply only the approved successor delta. Keep current review heads available and avoid rewriting them. For rollback, create revert PRs for the affected layers in reverse dependency order and retain later unrelated Catalog changes.
+
+
+## v3.1.1 policy closeout
+
+| PI decision | Implementation |
+|---|---|
+| Recruitment platforms are inbound | Existing 김박사넷 and 하이그래드넷 URLs remain in the audit. Join and the Korean profile are the authoritative visitor routes. The local draft generator is optional. |
+| Government R&D vocabulary | Candidates are tied to the existing public project titles and topics. The 17-record review distinguishes Registry evidence and proposed search vocabulary. |
+| Projects UI | English chips and an expandable Korean list. Dates, timeline and existing detailed fields are preserved. |
+| Korean identity | 창의적 비전 및 멀티미디어 연구실 / Creative Vision and Multimedia Lab. [CMLab], 중앙대학교 첨단영상대학원, 오지형 교수. |
+| Selected Work | The Korean page shares the Home renderer and each ten-record candidate pool. Staging selects the first two in each pool, then JavaScript hydrates those four records and rotates every five seconds when not paused. |
+| Paper information | English titles remain intact. Optional Korean sentences summarize the recorded public titles. New papers without a reviewed sentence show title and venue. |
+| Publication audit | The mistaken external-work suggestion was confined to review discussion and one historical guide note. The live Catalog and Archive remain the source of record. |
+| Lab-level partnership vocabulary | Collaborate and the Korean profile distinguish published research from application contexts such as digital twins and perception for Physical AI. |
+| Sitemap and registration | Confirm the deployed endpoints only after approved release. The PI controls external ownership verification and submission. |
+
+### Public R&D evidence and maintenance
+
+On December 14, 2026, direct probes to the official portals below ended before an HTTP response in this environment. Specific call titles, publication dates and call-derived vocabulary remain unverified.
+
+| Agency | Official portal | Notice and date |
+|---|---|---|
+| IITP | https://www.iitp.kr/ | Unverified |
+| KOCCA | https://www.kocca.kr/ | Unverified |
+| NRF | https://www.nrf.re.kr/ | Unverified |
+| Ministry of Science and ICT | https://www.msit.go.kr/ | Unverified |
+| Ministry of Culture, Sports and Tourism | https://www.mcst.go.kr/ | Unverified |
+| IRIS | https://www.iris.go.kr/ | Unverified |
+
+The keyword review file cites the public Website Project Registry. Phrases such as 3D spatial data compression are proposals supported by those public topics. To add a verified call term after release, record the official URL, agency, call title, posted date, and date checked in the review record. Review terms quarterly or half-yearly. New external notices do not update the Website automatically. Keep optional Korean summaries in the existing Catalog and recheck them when the public title or abstract changes. The build tolerates missing Korean summaries.
+
+### After approved deployment
+
+Verify HTTP 200, canonical URLs and sitemap XML for the root, /ko/, /robots.txt, /sitemap.xml and /llms.txt. Only then sign in to each webmaster service, check the existing URL-prefix property for the official root, verify ownership using an approved root HTML file or preserved meta tag, submit the sitemap and inspect coverage and performance. For XML verification files, add the specific reviewed filename to Pages staging and test the deployed path before submitting. Verification status and search coverage stay pending until recorded in the relevant console.
