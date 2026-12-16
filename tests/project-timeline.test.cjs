@@ -109,7 +109,7 @@ test('new Registry records render through the same card, fallback and timeline r
         program: card.querySelector('.project-program')?.textContent || ''
       }));
       const staticRows = capture('#catalog-static li[id]');
-      window.addEventListener('load', () => setTimeout(() => {
+      window.checkProjectFixture = () => {
         try {
           const cards = capture('article.project-card');
           equal(staticRows, ${JSON.stringify(expected)});
@@ -129,9 +129,9 @@ test('new Registry records render through the same card, fallback and timeline r
           equal([...document.querySelectorAll('.timeline-row[data-project]')].map(row => row.dataset.project), ['P902']);
           equal(document.querySelector('.timeline-project-id').getAttribute('href'), '#project-p902');
           equal(compute.closest('section').id, 'ongoing-projects');
-          document.body.dataset.fixtureResult = 'passed';
-        } catch (error) { document.body.dataset.fixtureResult = error.message + ' · ' + document.querySelector('#projects-status')?.textContent; }
-      }, 0));
+          return 'passed';
+        } catch (error) { return error.message + ' · ' + document.querySelector('#projects-status')?.textContent; }
+      };
     `;
     const template = read('projects.html').replace(/<script[^>]* src="[^"]+"[^>]*><\/script>/g, '')
       .replace(/<link\b[^>]*>/g, '')
@@ -139,7 +139,7 @@ test('new Registry records render through the same card, fallback and timeline r
         verify + '</script><script>' + read('assets/js/project-timeline.js') + '</script><script>' +
         read('assets/js/site.js') + '</script></body>');
     browser = spawn(chromium, ['--headless', '--no-sandbox', '--disable-dev-shm-usage',
-      '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
+      '--no-first-run', '--disable-component-update', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
       '--remote-debugging-port=0', '--user-data-dir=' + join(dir, 'browser'), 'about:blank'],
     {stdio: 'ignore'});
     const activePort = join(dir, 'browser', 'DevToolsActivePort');
@@ -166,17 +166,10 @@ test('new Registry records render through the same card, fallback and timeline r
     });
     const {frameTree} = await send('Page.getFrameTree', {});
     await send('Page.setDocumentContent', {frameId: frameTree.frame.id, html: template});
-    let status;
-    for (let attempt = 0; attempt < 100 && !status; attempt++) {
-      const result = await send('Runtime.evaluate', {expression: 'document.body?.dataset.fixtureResult'});
-      status = result.result.value;
-      if (!status) await delay(50);
-    }
-    if (!status) {
-      const debug = await send('Runtime.evaluate', {expression: 'JSON.stringify([document.readyState, location.href, document.scripts.length, document.querySelectorAll(".project-card").length, document.querySelector("#projects-status")?.textContent])'});
-      assert.fail(debug.result.value);
-    }
-    assert.equal(status, 'passed');
+    const result = await send('Runtime.evaluate', {
+      expression: 'window.checkProjectFixture()',
+    });
+    assert.equal(result.result.value, 'passed', result.exceptionDetails?.exception?.description);
   } finally {
     socket?.close();
     if (browser && browser.exitCode === null && browser.signalCode === null) {
@@ -184,6 +177,6 @@ test('new Registry records render through the same card, fallback and timeline r
       browser.kill();
       await exited;
     }
-    rmSync(dir, {recursive: true, force: true});
+    rmSync(dir, {recursive: true, force: true, maxRetries: 10, retryDelay: 150});
   }
 });
