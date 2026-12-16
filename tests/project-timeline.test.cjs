@@ -58,9 +58,8 @@ test('duration notes preserve source precision and count calendar days', () => {
 
 test('new Registry records render through the same card, fallback and timeline routes', {timeout: 30_000}, async () => {
   const {execFileSync, spawn, spawnSync} = require('node:child_process');
-  const {existsSync, mkdtempSync, readFileSync, rmSync} = require('node:fs');
+  const {mkdtempSync, readFileSync, rmSync} = require('node:fs');
   const {once} = require('node:events');
-  const {setTimeout: delay} = require('node:timers/promises');
   const {tmpdir} = require('node:os');
   const {join, resolve} = require('node:path');
   const root = resolve(__dirname, '..');
@@ -95,7 +94,7 @@ test('new Registry records render through the same card, fallback and timeline r
 
   // Materialize only the public page, its production scripts and isolated in-memory data.
   const dir = mkdtempSync(join(tmpdir(), 'cmlab-project-render-'));
-  let browser, socket;
+  let browser;
   try {
     const setup = `Date.now = () => Date.parse('2030-06-15T12:00:00Z');
       window.fetch = async () => ({ok:true, json:async () => (${JSON.stringify(fixture)})});`;
@@ -139,44 +138,55 @@ test('new Registry records render through the same card, fallback and timeline r
         verify + '</script><script>' + read('assets/js/project-timeline.js') + '</script><script>' +
         read('assets/js/site.js') + '</script></body>');
     browser = spawn(chromium, ['--headless', '--no-sandbox', '--disable-dev-shm-usage',
-      '--no-first-run', '--disable-component-update', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
-      '--remote-debugging-port=0', '--user-data-dir=' + join(dir, 'browser'), 'about:blank'],
-    {stdio: 'ignore'});
-    const activePort = join(dir, 'browser', 'DevToolsActivePort');
-    for (let attempt = 0; attempt < 100 && !existsSync(activePort); attempt++) await delay(50);
-    const port = readFileSync(activePort, 'utf8').split('\n')[0];
-    const endpoint = await fetch('http://127.0.0.1:' + port + '/json/list', {signal: AbortSignal.timeout(5000)});
-    const target = (await endpoint.json()).find(item => item.type === 'page');
-    socket = new WebSocket(target.webSocketDebuggerUrl);
-    await once(socket, 'open');
+      '--no-first-run', '--disable-component-update', '--disable-background-networking',
+      '--host-resolver-rules=MAP * ~NOTFOUND', '--remote-debugging-pipe',
+      '--user-data-dir=' + join(dir, 'browser'), 'about:blank'],
+    {stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe']});
+    const input = browser.stdio[3];
+    const output = browser.stdio[4];
     let sequence = 0;
-    const send = (method, params) => new Promise((resolve, reject) => {
+    let buffer = '';
+    output.setEncoding('utf8');
+    const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
       const id = ++sequence;
-      const timeout = setTimeout(() => reject(Error('Chrome command timed out: ' + method)), 5000);
-      const receive = event => {
-        const reply = JSON.parse(event.data);
-        if (reply.id !== id) return;
-        socket.removeEventListener('message', receive);
-        clearTimeout(timeout);
-        if (reply.error) reject(Error(reply.error.message));
-        else resolve(reply.result);
+      const receive = chunk => {
+        buffer += chunk;
+        let end;
+        while ((end = buffer.indexOf('\0')) >= 0) {
+          const response = JSON.parse(buffer.slice(0, end));
+          buffer = buffer.slice(end + 1);
+          if (response.id !== id) continue;
+          clearTimeout(timeout);
+          output.removeListener('data', receive);
+          if (response.error) reject(Error(response.error.message));
+          else resolve(response.result);
+          break;
+        }
       };
-      socket.addEventListener('message', receive);
-      socket.send(JSON.stringify({id, method, params}));
+      const timeout = setTimeout(() => {
+        output.removeListener('data', receive);
+        reject(Error('Chrome command timed out: ' + method));
+      }, 5000);
+      output.on('data', receive);
+      input.write(JSON.stringify({id, method, params, sessionId}) + '\0');
     });
-    const {frameTree} = await send('Page.getFrameTree', {});
-    await send('Page.setDocumentContent', {frameId: frameTree.frame.id, html: template});
-    const result = await send('Runtime.evaluate', {
-      expression: 'window.checkProjectFixture()',
-    });
+    const {targetId} = await send('Target.createTarget', {url: 'about:blank'});
+    const {sessionId} = await send('Target.attachToTarget', {targetId, flatten: true});
+    const {frameTree} = await send('Page.getFrameTree', {}, sessionId);
+    await send('Page.setDocumentContent', {frameId: frameTree.frame.id, html: template}, sessionId);
+    const result = await send('Runtime.evaluate', {expression: 'window.checkProjectFixture()'}, sessionId);
     assert.equal(result.result.value, 'passed', result.exceptionDetails?.exception?.description);
   } finally {
-    socket?.close();
     if (browser && browser.exitCode === null && browser.signalCode === null) {
       const exited = once(browser, 'exit');
       browser.kill();
       await exited;
     }
-    rmSync(dir, {recursive: true, force: true, maxRetries: 10, retryDelay: 150});
+    try {
+      rmSync(dir, {recursive: true, force: true, maxRetries: 5, retryDelay: 150});
+    } catch (error) {
+      // Chrome helpers can briefly retain their temporary profile after browser exit.
+      if (!['ENOTEMPTY', 'EBUSY'].includes(error.code)) throw error;
+    }
   }
 });
