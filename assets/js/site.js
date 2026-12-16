@@ -234,8 +234,6 @@
           const originalTitle = node('p', 'feature-title', paper.title);
           originalTitle.lang = 'en';
           card.append(originalTitle);
-          venue.append(' · ' + paper.year + ' · ' + paper.status);
-          if (paper.distinction && !paper.distinction_percent) venue.append(' · ', node('strong', 'feature-distinction', paper.distinction));
           if (paper.summary_ko) card.append(node('p', 'feature-summary', paper.summary_ko));
           const links = node('div', 'feature-links');
           const publication = [paper.venue_url, paper.arxiv_url]
@@ -1064,12 +1062,26 @@
       }
       meta.append(rolesLabel, dates);
 
-      const title = node('h3', '', project.title);
+      const headings = node('div', 'project-headings');
+      const title = node('h3', 'project-title', project.title);
       title.lang = 'ko';
-      card.append(meta, title);
-      if (project.topic) card.append(node('p', 'project-topic', project.topic));
-      if (project.lectures) card.append(node('p', 'project-topic', project.lectures));
-      if (project.programs?.length) card.append(node('p', 'project-program', project.programs.join(' · ')));
+      headings.append(title);
+      const seen = new Set([identityKey(project.title)]);
+      for (const topic of [project.topic, project.lectures]) {
+        if (!topic || seen.has(identityKey(topic))) continue;
+        headings.append(node('p', 'project-topic', topic));
+        seen.add(identityKey(topic));
+      }
+      // A program can repeat the title without its year or campus qualifier.
+      seen.add(identityKey(project.title.replace(/^\d{4}년(?:도)?\s+/, '').replace(/\s+\([^()]+\)$/, '')));
+      const programs = (project.programs || []).filter(program => {
+        const key = identityKey(program);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (programs.length) headings.append(node('p', 'project-program', programs.join(' · ')));
+      card.append(meta, headings);
 
       const support = node('div', 'project-support');
       support.append(node('span', 'project-tag', project.support_type));
@@ -1099,7 +1111,8 @@
         const org = organizations[key];
         if (!org) continue;
         const li = node('li');
-        const mark = org.logo ? photo(org.logo, 'project-logo', org.name) : org.name;
+        const logo = project.organization_logos?.[key] || org.logo;
+        const mark = logo ? photo(logo, 'project-logo', org.name) : node('span', 'project-organization-name', org.name);
         if (org.url) {
           const link = nameLink('', safeURL(org.url));
           link.append(mark);

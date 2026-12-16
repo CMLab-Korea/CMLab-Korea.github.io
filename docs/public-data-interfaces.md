@@ -30,6 +30,26 @@ Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` wit
 
 Both the timeline and card meters use whole calendar days in Asia/Seoul. A month-only start begins on its first day, a month-only end includes its last day, and an explicit end includes the stated date. Internally the exclusive boundary is the next day. Time elapsed counts completed calendar days from the start through the day before today. Ongoing percentages round to a whole number capped at 99%. An upcoming project shows 0%, and a completed project shows 100%. The dashboard, card groups and meters refresh together at Seoul midnight and when the tab becomes visible again. Bar widths on the chart share an absolute day scale. Card meters normalize each project's own duration to full width.
 
+### Register a new project
+
+Edit only the authoritative `data/projects.json` record and any approved organization assets. Existing card, timeline and static Pages rendering consume the same registry. Additions use the common card markup and styles.
+
+| Display level | Registry fields | Entry rules |
+|---|---|---|
+| Metadata | `id`, `role`, `start`, `end` | Use a new stable ID from the established `L`, `U` or `P` series as applicable. Keep the role based on the actual appointment. Dates use `YYYY-MM` or `YYYY-MM-DD` at source precision. The public anchor is `projects.html#project-<lowercase-id>`. |
+| Level 1 | `title` | Enter the full official project or award title as issued, including its language and qualifiers. |
+| Level 2 | `topic`, `lectures` | Record an actual research topic, subproject or existing teaching topic when available. Keep related topics together in these existing text fields. |
+| Level 3 | `programs` | List documented parent programs in source order. Use the official program name where known. Label an explanatory translation in the review evidence. Record a former name once when relevant. |
+| Supporting information | `support_type`, `compute`, `reference`, `url`, `research_keywords`, `organizations` | Use the existing support labels (such as `Funding` and `Compute support`) and an official HTTPS program link if available. Keep optional fields absent when the information is unavailable. |
+
+A funding project can use the awarded Korean R&D title in `title`, the documented laboratory subproject in `topic`, and the sponsoring program in `programs`. A GPU allocation can use the published support-call title in `title`, the approved workload in `topic`, `Compute support` in `support_type`, and hardware details in `compute`. Leave `programs` absent if the call itself is the only recorded program. The cards and static fallback suppress repeated headings at render time while retaining the registry values.
+
+For Research Keywords, use concise pairs of `{"en": "...", "ko": "..."}` describing the approved topic. Each organization's stable key resolves in the registry-level `organizations` mapping. Reuse a matching approved logo under `assets/img/project-orgs/` and set an accurate `name` for the alt text. An organization record without a logo renders its name. Use `organization_logos` only when an approved project-specific CI variant is needed.
+
+On an existing record, preserve its ID, position, role, dates, official title, source links and category unless the approved update explicitly changes them. Keep private contracts and internal source files outside the public registry and assets.
+
+Run `python3 -B -m unittest discover -s tests`, `node --test tests/project-timeline.test.cjs` (Chrome or Chromium on the path, or `CHROME_BIN`), and the Pages input-boundary check. Confirm Pages Packaging and JCR Validation in the PR. After deployment, verify the public JSON, the rendered card and its anchor, period and support filters, program link, logos, and static fallback. Validate the new card on desktop and mobile.
+
 ### Projects production verification
 
 The Projects timeline and duration indicators entered maintenance after [PR #64](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/64) passed [JCR Validation and Pages Packaging](https://github.com/CMLab-Korea/CMLab-Korea.github.io/pull/64/checks) and [GitHub Pages deployed the merge](https://github.com/CMLab-Korea/CMLab-Korea.github.io/actions/runs/47493702350).

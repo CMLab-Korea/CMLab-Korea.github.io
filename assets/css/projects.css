@@ -54,17 +54,20 @@
 .project-role-p { color: #bba9ff; }
 [data-theme="light"] .project-role-p { color: #6349a5; }
 .project-dates { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.project-card h3 { margin: 0; font-size: clamp(1rem, 1.45vw, 1.25rem); line-height: 1.45; letter-spacing: -.02em; }
-.project-card p { margin: 0; }
-.project-topic { color: var(--muted); font-size: .92rem; }
-.project-program { color: var(--muted); font-size: .8rem; }
+.project-headings { display: grid; gap: .28rem; }
+.project-title { margin: 0; font-size: clamp(1.06rem, 1.5vw, 1.3rem); font-weight: 700; line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere; }
+.project-card p, .project-headings p { margin: 0; }
+.project-topic { color: var(--text); font-size: .92rem; font-weight: 600; line-height: 1.45; }
+.project-program { color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .project-support { margin-top: auto; padding-top: .35rem; font-size: .75rem; }
 .project-tag { color: var(--muted); }
 .project-link { color: var(--highlight); font-weight: 700; padding: .2rem; }
 .project-link:hover { text-decoration: underline; }
 .project-organizations { list-style: none; padding: .55rem 0 0; margin: 0; }
 .project-organizations a { display: block; }
+.project-organization-name { color: var(--muted); font-size: .78rem; }
 .project-logo {
+  display: block;
   width: 102px;
   height: 38px;
   padding: 5px 7px;

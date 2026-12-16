@@ -84,6 +84,11 @@
       "url": "https://www.ksc.re.kr/",
       "logo": "assets/img/project-orgs/kisti.webp",
       "logo_source": "https://github.com/KISTI/eduroam.kisti.re.kr/blob/7a5247359c1b0ebf34fea6e54f482dd13de2e041/assets/images/logo.svg"
+    },
+    "cau-anchor": {
+      "name": "ANCHOR Committee, Chung-Ang University (중앙대학교 앵커사업단)",
+      "logo": "assets/img/project-orgs/cau-anchor.webp",
+      "url": "https://cauanchor.cau.ac.kr/about.php?mid=m01_02"
     }
   },
   "projects": [
@@ -504,31 +509,49 @@
       "role": "P",
       "support_type": "Funding",
       "organizations": [
+        "moe",
         "seoul",
         "seoul-institute",
-        "seoul-rise"
+        "cau-anchor"
       ],
       "start": "2025-09",
       "end": "2030-08",
       "title": "산업현장 중심 창조산업 인재 양성을 위한 C.R.E.A.T.E. 플랫폼 구축",
-      "topic": "창조산업 인재 양성",
+      "topic": "창조산업 인재 양성 · AI & XR",
       "programs": [
-        "서울시 지역혁신중심 대학지원체계 (RISE)"
+        "Seoul ANCHOR Program (formerly RISE)"
       ],
       "research_keywords": [
         {
-          "en": "Creative industries",
+          "en": "Creative Industries",
           "ko": "창조산업"
         },
         {
-          "en": "Workforce development",
-          "ko": "인재 양성"
+          "en": "Multimodal AI",
+          "ko": "멀티모달 AI"
         },
         {
-          "en": "Industry-oriented creative education",
-          "ko": "산업 현장 중심 창조산업 교육"
+          "en": "AI Content Creation",
+          "ko": "AI 콘텐츠 제작"
+        },
+        {
+          "en": "Extended Reality (XR)",
+          "ko": "확장현실"
+        },
+        {
+          "en": "Microdegree Education",
+          "ko": "마이크로디그리 교육"
+        },
+        {
+          "en": "Industry–Academia Collaboration",
+          "ko": "산학협력"
         }
-      ]
+      ],
+      "url": "https://cauanchor.cau.ac.kr/about.php?mid=m01_02",
+      "organization_logos": {
+        "moe": "assets/img/project-orgs/moe-bilingual.webp",
+        "seoul": "assets/img/project-orgs/seoul-bilingual.webp"
+      }
     },
     {
       "id": "P5",
