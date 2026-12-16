@@ -102,10 +102,9 @@ def localized_feature_card(paper):
     venue = escape(paper.get("venue_short") or paper["venue"])
     distinction = paper.get("distinction")
     percentile = paper.get("distinction_percent")
-    award = escape(f"{distinction} · {percentile}" if percentile else distinction) if distinction else ""
-    badge = f' · <strong class="feature-distinction">{award}</strong>' if award else ""
-    state = f' · {int(paper["year"])} · {escape(paper["status"])}'
-    credit = venue + (badge + state if percentile else state + badge)
+    if distinction and percentile:
+        award = escape(f"{distinction} · {percentile}")
+        venue += f' · <strong class="feature-distinction">{award}</strong>'
     summary = paper.get("summary_ko")
     description = f'<p class="feature-summary">{escape(summary)}</p>' if summary else ""
     links = "".join(f'<a class="small-link" href="{url}">{label} ↗</a>'
@@ -116,7 +115,7 @@ def localized_feature_card(paper):
         f'<div class="feature-media"><span class="feature-poster feature-placeholder" aria-hidden="true">{name}</span>{poster}</div>'
         f'<h3 class="feature-name" lang="en"><a class="feature-main-link" href="{primary}"'
         f'{external_attrs if external else ""}>{name}</a></h3>'
-        f'<p class="feature-venue" lang="en">{credit}</p>'
+        f'<p class="feature-venue" lang="en">{venue}</p>'
         f'<p class="feature-title" lang="en">{title}</p>{description}{link_area}</article>'
     )
 
@@ -134,6 +133,14 @@ def project_list(registry):
         institutions = " · ".join(registry["organizations"][key]["name"]
                                   for key in project["organizations"] if key in registry["organizations"])
         topic = f'<br>{escape(project["topic"])}' if project.get("topic") else ""
+        for program in project.get("programs", []):
+            topic += f"<br>{escape(program)}"
+        for language in ("en", "ko"):
+            description = project.get("description", {}).get(language)
+            if description:
+                topic += f'<br><span lang="{language}">{escape(description)}</span>'
+        if program_url := href(project.get("url")):
+            topic += f'<br><a href="{program_url}">Program</a>'
         keywords = " · ".join(f'{escape(term["en"])} / {escape(term["ko"])}' for term in project.get("research_keywords", []))
         if keywords:
             topic += "<br>Research Keywords: " + keywords

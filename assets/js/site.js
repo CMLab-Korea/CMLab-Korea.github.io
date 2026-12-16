@@ -234,8 +234,6 @@
           const originalTitle = node('p', 'feature-title', paper.title);
           originalTitle.lang = 'en';
           card.append(originalTitle);
-          venue.append(' · ' + paper.year + ' · ' + paper.status);
-          if (paper.distinction && !paper.distinction_percent) venue.append(' · ', node('strong', 'feature-distinction', paper.distinction));
           if (paper.summary_ko) card.append(node('p', 'feature-summary', paper.summary_ko));
           const links = node('div', 'feature-links');
           const publication = [paper.venue_url, paper.arxiv_url]
@@ -1070,6 +1068,18 @@
       if (project.topic) card.append(node('p', 'project-topic', project.topic));
       if (project.lectures) card.append(node('p', 'project-topic', project.lectures));
       if (project.programs?.length) card.append(node('p', 'project-program', project.programs.join(' · ')));
+      if (project.description?.en) {
+        const description = node('p', 'project-topic', project.description.en);
+        description.lang = 'en';
+        card.append(description);
+      }
+      if (project.description?.ko) {
+        const localized = node('details', 'project-localized-description');
+        const description = node('p', 'project-topic', project.description.ko);
+        description.lang = 'ko';
+        localized.append(node('summary', '', '한국어 사업 설명'), description);
+        card.append(localized);
+      }
 
       const support = node('div', 'project-support');
       support.append(node('span', 'project-tag', project.support_type));
@@ -1099,7 +1109,8 @@
         const org = organizations[key];
         if (!org) continue;
         const li = node('li');
-        const mark = org.logo ? photo(org.logo, 'project-logo', org.name) : org.name;
+        const logo = project.organization_logos?.[key] || org.logo;
+        const mark = logo ? photo(logo, 'project-logo', org.name) : org.name;
         if (org.url) {
           const link = nameLink('', safeURL(org.url));
           link.append(mark);
@@ -1107,6 +1118,8 @@
         } else {
           li.append(mark);
         }
+        const role = project.organization_roles?.[key];
+        if (role) li.append(node('span', 'project-organization-role', role));
         logos.append(li);
       }
       card.append(logos);

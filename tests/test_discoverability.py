@@ -11,10 +11,25 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, publication_list, read_json, representative_papers, selected_work_pools, stage
+from stage_discoverability import PAGES, localized_feature_card, publication_list, read_json, representative_papers, selected_work_pools, stage
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_localized_feature_venue_matches_selected_work_rules(self):
+        paper = {"id": 1, "title": "A Paper", "venue": "Conference", "year": 2026, "status": "Published"}
+        cases = (
+            ({"venue_short": "Preprint", "status": "Preprint / Under Review"}, "Preprint"),
+            ({"venue_short": "CVPR'26", "distinction": "Highlight", "distinction_percent": "3.6%"},
+             "CVPR&#x27;26 · <strong class=\"feature-distinction\">Highlight · 3.6%</strong>"),
+            ({"venue_short": "ICCV'26", "distinction": "Oral", "distinction_percent": "3%"},
+             "ICCV&#x27;26 · <strong class=\"feature-distinction\">Oral · 3%</strong>"),
+            ({"distinction": "Oral"}, "Conference"),
+        )
+        for overrides, credit in cases:
+            with self.subTest(overrides=overrides):
+                card = localized_feature_card({**paper, **overrides})
+                self.assertIn(f'<p class="feature-venue" lang="en">{credit}</p>', card)
+
     def test_catalog_link_integrity(self):
         for paper in read_json(ROOT, "publications.json"):
             with self.subTest(paper=paper["catalog_number"]):
@@ -79,6 +94,12 @@ class DiscoverabilityTest(unittest.TestCase):
             self.assertIn("Sitemap:", (site / "robots.txt").read_text())
             self.assertIn("/ko/", (site / "llms.txt").read_text())
             self.assertIn("Research Keywords", (site / "projects.html").read_text())
+            projects = (site / "projects.html").read_text()
+            anchor = projects.split('id="project-p6"', 1)[1].split("</li>", 1)[0]
+            self.assertIn("서울 앵커(ANCHOR) 사업 · 창조산업 인재 양성", anchor)
+            self.assertEqual(anchor.count("formerly RISE"), 1)
+            self.assertIn('href="https://cauanchor.cau.ac.kr/about.php?mid=m01_02"', anchor)
+            self.assertIn("중앙대학교 앵커사업단", anchor)
             markup = re.search(r'<script type="application/ld\+json">(.*?)</script>',
                                (site / "publications.html").read_text(), flags=re.S)
             graph = json.loads(markup[1])["@graph"]

@@ -64,6 +64,8 @@
 .project-link:hover { text-decoration: underline; }
 .project-organizations { list-style: none; padding: .55rem 0 0; margin: 0; }
 .project-organizations a { display: block; }
+.project-organization-role { display: block; max-width: 102px; color: var(--muted); font-size: .67rem; text-align: center; }
+.project-localized-description summary { color: var(--highlight); cursor: pointer; font-size: .8rem; }
 .project-logo {
   width: 102px;
   height: 38px;
