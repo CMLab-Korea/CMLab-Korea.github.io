@@ -71,7 +71,7 @@
       }
     ],
     "arxiv_url": "https://arxiv.org/abs/2608.10708",
-    "project_url": "https://cmlab-korea.github.io/arXiv-Self-Geometry/",
+    "project_url": "https://cmlab-korea.github.io/Self-Geometry/",
     "source_affiliations": "KyungheeUniv.",
     "organizations": [
       "khu"
@@ -90,7 +90,7 @@
     "release_evidence": {
       "Hugging Face Paper": "https://arxiv.org/abs/2608.10708v3",
       "arxiv_revision": "https://arxiv.org/abs/2608.10708v3",
-      "project_url": "https://cmlab-korea.github.io/arXiv-Self-Geometry/"
+      "project_url": "https://cmlab-korea.github.io/Self-Geometry/"
     },
     "summary_ko": "기존 3D 비전 모델을 테스트 시점에 적응시켜 기하학적으로 일관된 결과를 얻는 연구입니다."
   },
@@ -2355,7 +2355,7 @@
     "source_links": [
       {
         "label": "Paper",
-        "url": "https://ojs.aaai.org//index.php/AAAI/article/view/6788"
+        "url": "https://ojs.aaai.org/index.php/AAAI/article/view/6788"
       },
       {
         "label": "GitHub",
@@ -2377,7 +2377,7 @@
         "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeJ4tNrLIDDLfxkqjkJ4Eu175lrLOvz0cPkOTeGRahCgEulMVoBTztWGMlPPE_9-zFkZNLbiJ0ciGVwrU8JNWhGiNhEQl40VkomCsMs15_f48GBfAbkQQURnhQ6SW188gZIWZzLggFDA04BpAaKe5uTDHC9WvrPJr2p_-uWj2krBwz5e0ORpAhFzkVEC-s6aNFO6kosTKvweVnjnKdk9GtglpDmGhlbMzteX0iFQCE=w1280"
       }
     ],
-    "venue_url": "https://ojs.aaai.org//index.php/AAAI/article/view/6788",
+    "venue_url": "https://ojs.aaai.org/index.php/AAAI/article/view/6788",
     "code_url": "https://github.com/JihyongOh/FISR",
     "arxiv_url": "https://arxiv.org/abs/1912.07213",
     "additional_links": [

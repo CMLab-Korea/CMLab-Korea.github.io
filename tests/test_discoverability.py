@@ -1,3 +1,4 @@
+from html import escape
 import json
 import re
 from pathlib import Path
@@ -5,14 +6,56 @@ import shutil
 import sys
 import tempfile
 import unittest
+from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, read_json, representative_papers, selected_work_pools, stage
+from stage_discoverability import PAGES, publication_list, read_json, representative_papers, selected_work_pools, stage
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_catalog_link_integrity(self):
+        for paper in read_json(ROOT, "publications.json"):
+            with self.subTest(paper=paper["catalog_number"]):
+                active = [paper[field] for field in ("venue_url", "project_url", "arxiv_url", "arxiv_revision",
+                                                     "code_url", "dataset_url") if paper.get(field)]
+                additional = [link["url"] for link in paper.get("additional_links", [])]
+                unavailable = paper.get("unavailable_urls", [])
+                for group in (additional, unavailable):
+                    self.assertEqual(len(group), len(set(group)))
+                for url in (*active, *additional, *unavailable):
+                    parts = urlsplit(url)
+                    self.assertIn(parts.scheme, {"http", "https"}, url)
+                    self.assertTrue(parts.hostname and not parts.username and not parts.password, url)
+                    self.assertNotRegex(url, r"\s|%(?![a-fA-F0-9]{2})")
+                    self.assertNotIn(parts.hostname, {"example.com", "example.org", "example.net", "localhost"})
+                    self.assertNotIn("//", parts.path, url)
+
+                project = paper.get("project_url")
+                evidence = paper.get("release_evidence", {}).get("project_url")
+                if (project and evidence and urlsplit(project).netloc.endswith(".github.io")
+                        and urlsplit(project).netloc == urlsplit(evidence).netloc):
+                    self.assertEqual(project.rstrip("/"), evidence.rstrip("/"))
+
+                arxiv_ids = set()
+                for field in ("arxiv_url", "arxiv_revision"):
+                    if urlsplit(paper.get(field, "")).hostname == "arxiv.org":
+                        match = re.fullmatch(r"/(?:abs|pdf)/(.+?)(?:v[1-9]\d*)?(?:\.pdf)?",
+                                             urlsplit(paper[field]).path)
+                        self.assertIsNotNone(match, paper[field])
+                        arxiv_ids.add(match[1])
+                self.assertLessEqual(len(arxiv_ids), 1)
+
+                static_row = publication_list([paper])
+                for url in unavailable:
+                    self.assertNotIn(f'href="{escape(url, quote=True)}"', static_row)
+
+                for field in ("teaser", "teaser_video"):
+                    path = paper.get(field, "")
+                    if path and not urlsplit(path).scheme:
+                        self.assertTrue(path.startswith("assets/") and (ROOT / path).is_file(), path)
+
     def test_public_catalog_routes_and_identifiers(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)
