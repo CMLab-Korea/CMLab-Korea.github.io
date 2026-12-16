@@ -96,7 +96,14 @@ class DiscoverabilityTest(unittest.TestCase):
             self.assertIn("Research Keywords", (site / "projects.html").read_text())
             projects = (site / "projects.html").read_text()
             anchor = projects.split('id="project-p6"', 1)[1].split("</li>", 1)[0]
-            self.assertIn("서울 앵커(ANCHOR) 사업 · 창조산업 인재 양성", anchor)
+            self.assertIn("산업현장 중심 창조산업 인재 양성을 위한 C.R.E.A.T.E. 플랫폼 구축", anchor)
+            self.assertIn('<p class="project-topic">창조산업 인재 양성 · AI &amp; XR</p>', anchor)
+            self.assertIn("Microdegree Education / 마이크로디그리 교육", anchor)
+            p2 = projects.split('id="project-p2"', 1)[1].split("</li>", 1)[0]
+            self.assertIn('<p class="project-topic">머신러닝', p2)
+            for project_id in ("l9", "p4"):
+                record = projects.split(f'id="project-{project_id}"', 1)[1].split("</li>", 1)[0]
+                self.assertNotIn('class="project-program"', record)
             self.assertEqual(anchor.count("formerly RISE"), 1)
             self.assertIn('href="https://cauanchor.cau.ac.kr/about.php?mid=m01_02"', anchor)
             self.assertIn("중앙대학교 앵커사업단", anchor)

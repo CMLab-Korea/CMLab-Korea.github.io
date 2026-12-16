@@ -1062,24 +1062,26 @@
       }
       meta.append(rolesLabel, dates);
 
-      const title = node('h3', '', project.title);
+      const headings = node('div', 'project-headings');
+      const title = node('h3', 'project-title', project.title);
       title.lang = 'ko';
-      card.append(meta, title);
-      if (project.topic) card.append(node('p', 'project-topic', project.topic));
-      if (project.lectures) card.append(node('p', 'project-topic', project.lectures));
-      if (project.programs?.length) card.append(node('p', 'project-program', project.programs.join(' · ')));
-      if (project.description?.en) {
-        const description = node('p', 'project-topic', project.description.en);
-        description.lang = 'en';
-        card.append(description);
+      headings.append(title);
+      const seen = new Set([identityKey(project.title)]);
+      for (const topic of [project.topic, project.lectures]) {
+        if (!topic || seen.has(identityKey(topic))) continue;
+        headings.append(node('p', 'project-topic', topic));
+        seen.add(identityKey(topic));
       }
-      if (project.description?.ko) {
-        const localized = node('details', 'project-localized-description');
-        const description = node('p', 'project-topic', project.description.ko);
-        description.lang = 'ko';
-        localized.append(node('summary', '', '한국어 사업 설명'), description);
-        card.append(localized);
-      }
+      // A program can repeat the title without its year or campus qualifier.
+      seen.add(identityKey(project.title.replace(/^\d{4}년(?:도)?\s+/, '').replace(/\s+\([^()]+\)$/, '')));
+      const programs = (project.programs || []).filter(program => {
+        const key = identityKey(program);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (programs.length) headings.append(node('p', 'project-program', programs.join(' · ')));
+      card.append(meta, headings);
 
       const support = node('div', 'project-support');
       support.append(node('span', 'project-tag', project.support_type));
@@ -1110,7 +1112,7 @@
         if (!org) continue;
         const li = node('li');
         const logo = project.organization_logos?.[key] || org.logo;
-        const mark = logo ? photo(logo, 'project-logo', org.name) : org.name;
+        const mark = logo ? photo(logo, 'project-logo', org.name) : node('span', 'project-organization-name', org.name);
         if (org.url) {
           const link = nameLink('', safeURL(org.url));
           link.append(mark);
@@ -1118,8 +1120,6 @@
         } else {
           li.append(mark);
         }
-        const role = project.organization_roles?.[key];
-        if (role) li.append(node('span', 'project-organization-role', role));
         logos.append(li);
       }
       card.append(logos);

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import unicodedata
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
@@ -128,26 +129,43 @@ def shared_footer(site):
 
 
 def project_list(registry):
+    def heading_key(value):
+        return "".join(c for c in unicodedata.normalize("NFKC", value).lower() if c.isalnum())
+
+    roles = {"L": "PI / Research Lead", "U": "Unit Lead", "P": "Participating Researcher"}
     rows = []
     for project in registry["projects"]:
         institutions = " · ".join(registry["organizations"][key]["name"]
                                   for key in project["organizations"] if key in registry["organizations"])
-        topic = f'<br>{escape(project["topic"])}' if project.get("topic") else ""
+        title = project["title"]
+        seen = {heading_key(title)}
+        headings = []
+        for value in (project.get("topic"), project.get("lectures")):
+            if value and heading_key(value) not in seen:
+                headings.append(f'<p class="project-topic">{escape(value)}</p>')
+                seen.add(heading_key(value))
+        # Match the browser rule for a repeated title with a year or campus qualifier.
+        unqualified = re.sub(r"^\d{4}년(?:도)?\s+", "", title)
+        seen.add(heading_key(re.sub(r"\s+\([^()]+\)$", "", unqualified)))
+        programs = []
         for program in project.get("programs", []):
-            topic += f"<br>{escape(program)}"
-        for language in ("en", "ko"):
-            description = project.get("description", {}).get(language)
-            if description:
-                topic += f'<br><span lang="{language}">{escape(description)}</span>'
+            if heading_key(program) not in seen:
+                programs.append(escape(program))
+                seen.add(heading_key(program))
+        if programs:
+            headings.append(f'<p class="project-program">{" · ".join(programs)}</p>')
+        topic = ""
         if program_url := href(project.get("url")):
             topic += f'<br><a href="{program_url}">Program</a>'
         keywords = " · ".join(f'{escape(term["en"])} / {escape(term["ko"])}' for term in project.get("research_keywords", []))
         if keywords:
             topic += "<br>Research Keywords: " + keywords
         rows.append(
-            f'<li id="project-{escape(project["id"].lower())}"><strong>{escape(project["id"])} · '
-            f'{escape(project["title"])}</strong>{topic}<br>{escape(project["start"])}–{escape(project["end"])}'
-            f' · {escape(project["support_type"])} · {escape(institutions)}</li>'
+            f'<li id="project-{escape(project["id"].lower())}"><p class="project-meta">'
+            f'{escape(project["id"])} · {escape(roles[project["role"]])} · '
+            f'{escape(project["start"])}–{escape(project["end"])}</p>'
+            f'<div class="project-headings"><h3 class="project-title" lang="ko">{escape(title)}</h3>'
+            f'{"".join(headings)}</div>{escape(project["support_type"])} · {escape(institutions)}{topic}</li>'
         )
     return "<ol>" + "\n".join(rows) + "</ol>"
 
