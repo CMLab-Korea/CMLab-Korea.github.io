@@ -1473,7 +1473,7 @@
     ],
     "venue_url": "https://www.sciencedirect.com/science/article/abs/pii/S0925231225031492?via%3Dihub",
     "project_url": "https://cmlab-korea.github.io/MoCHA-former/",
-    "code_url": "https://github.com/CMLab-Korea/MoCHA-former-arXiv",
+    "code_url": "https://github.com/CMLab-Korea/Neurocomputing26-MoCHA-former",
     "arxiv_url": "https://arxiv.org/pdf/2508.14423",
     "source_venue": "Neurocomputing (IF=6.5) vol. 669, 132477, March 07, 2026 (DOI: https://doi.org/10.1016/j.neucom.2025.132477)",
     "teaser_alt": "MoCHA-former framework diagram",
@@ -2212,7 +2212,7 @@
     "arxiv_url": "https://arxiv.org/abs/2103.16206v2",
     "venue_url": "https://openaccess.thecvf.com/content/ICCV2021/papers/Sim_XVFI_eXtreme_Video_Frame_Interpolation_ICCV_2021_paper.pdf",
     "code_url": "https://github.com/JihyongOh/XVFI",
-    "dataset_url": "https://github.com/JihyongOh/XVFI#X4K1000FPS",
+    "dataset_url": "https://github.com/JihyongOh/XVFI#x4k1000fps",
     "additional_links": [
       {
         "label": "Supp",
