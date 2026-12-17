@@ -103,6 +103,11 @@
   async function publicationJournalReport(papers) {
     const registry = await getData('journals.json');
     const report = globalThis.CMLabJournalMetrics.summarize(papers, registry);
+    if (report.review.length) {
+      console.warn('Journal metrics need review', report.review.map(({paper, status}) => ({
+        id: paper.id, catalogNumber: paper.catalog_number, status
+      })));
+    }
     if (report.allJournalPapersScie) {
       for (const label of $$('[data-journal-label]')) label.textContent = 'SCIE-INDEXED JOURNAL PAPERS';
     }
@@ -118,7 +123,7 @@
     putStat('total', conferences + journals);
     putStat('preprint', papers.filter(paper => paper.type === 'Preprint' && paper.venue_short !== 'Manuscript').length);
     if (page === 'home' && globalThis.CMLabJournalMetrics) {
-      publicationJournalReport(papers).catch(() => { /* Keep the ordinary journal label. */ });
+      publicationJournalReport(papers).catch(error => console.warn('Journal Registry could not be loaded or evaluated', error));
     }
     return papers;
   }
@@ -773,14 +778,14 @@
     }
 
     function paintJournalOverview(report, edition) {
-      const {rows, counts} = report;
-      if (!counts.covered) return;
+      const {rows, counts, byStatus} = report;
+      if (!counts.total) return;
       $('#journal-edition').textContent = `${edition.data_year} JCR · ${edition.release_year} release`;
-      const coverage = `Verified JCR metrics for ${counts.covered}/${counts.total} published journal papers.`;
+      const coverage = `Verified JCR metrics for ${counts.covered}/${counts.total} Accepted / Published journal papers (${byStatus.accepted} accepted, ${byStatus.published} published).`;
       const verified = ` Verified counts · Q1 ${counts.q1} · Top 10% ${counts.top10} · Top 5% ${counts.top5} · Top 1% ${counts.top1}.`;
       const scie = counts.scieReviewed
         ? ` Confirmed SCIE at publication: ${counts.scieVerified}/${counts.scieReviewed} reviewed papers.`
-        : '';
+        : ' SCIE at publication remains unconfirmed where publication-year evidence is unavailable.';
       $('#journal-coverage').textContent = coverage + verified + scie;
       $('#journal-metrics-rows').replaceChildren(...rows.filter(row => row.papers > 0).map(({journal, papers, metric}) => {
         const tr = node('tr');
@@ -952,7 +957,7 @@
           journalMetricsByPaper = report.metricsByPaper;
           journalNamesByMetric = new Map(report.rows.map(({journal, metric}) => [metric, journal.official_name]));
           if (journalMetricsByPaper.size) render();
-        }).catch(() => { /* The publication catalog is independent of metrics availability. */ });
+        }).catch(error => console.warn('Journal Registry could not be loaded or evaluated', error));
       }
 
       search.addEventListener('input', render);

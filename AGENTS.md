@@ -79,6 +79,7 @@ Real-World AI Systems and Industry Translation is a cross-cutting application di
 - For new Projects records and changes, use the [Project Registry registration rules](docs/public-data-interfaces.md#register-a-new-project) and the shared card, timeline and Pages fallback.
 - When adding a paper or Lab Life event, run `python3 scripts/index_site_media.py --sync-folders` and commit the generated title-based upload folder with the catalog record.
 - Use the existing Gallery importer and privacy guard for Lab Life photo batches. Follow the [Quick Start](docs/gallery-quick-start.md) and [operations record](docs/gallery-operations-record.md).
+- Follow the [Publication Lifecycle contract](docs/publication-lifecycle.md) for every new or changed Catalog record, JCR review and post-deploy verification.
 - When the owner announces a paper acceptance or public release, match it to its existing publication ID and add a `publication_updates` entry to the news record with the verified venue and public links available at the time. Run `python3 scripts/sync_publications.py` and include the catalog and folder moves in the same PR. Confirm the new catalog number, status and live paper link after deployment.
 - For new News and Catalog updates, follow the [news registration and publication venue policy](docs/public-data-interfaces.md#news-registration-and-publication-venue-policy). Preserve confirmed dates in the data. Home news displays month and year.
 - Use precise date in update logs; do not silently rewrite existing people, paper or recruitment facts.

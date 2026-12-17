@@ -1,0 +1,42 @@
+# Publication lifecycle
+
+Use the Publication Catalog in `data/publications.json` for paper metadata and the approved JCR Registry in `data/journals.json` for journal identity, metrics and SCIE evidence. News in `data/news.json` records dated public announcements and acceptance updates. Collaborator and institution registries provide affiliation context. See [public data interfaces](public-data-interfaces.md) for fields, projections and external consumers.
+
+## Transitions
+
+| Change | Data to record | Stable references |
+|---|---|---|
+| Register a manuscript or preprint | One Catalog record of type `Preprint`. Use confirmed arXiv or project URLs for a public preprint. Use the existing Manuscript label when an entry has no public paper or project page. Keep the separate manuscripts-in-preparation count in Research Output. | Allocate a unique numeric `id`. Card links use `#paper-<id>`. |
+| Accept a conference paper | Record PI-confirmed venue and acceptance in a structured Publication news update. Run the Catalog update, which moves the record to Conference, assigns the next C number and recalculates U numbers. | Preserve ID, authors, source evidence and public links. |
+| Accept a journal paper | Use the same update with type Journal. The updater assigns the next J number and stores the confirmed `accepted_on`. Verify the journal identity in the JCR Registry. | Preserve ID, links and media. Journal approval does not supply a publisher article record. |
+| Publish an accepted record | Verify the publisher record, then update the same Catalog record to Published with the actual publication year and confirmed publisher URL, DOI, volume, issue or article number where available. The acceptance replay preserves final publisher metadata. | Preserve `accepted_on`, ID, C/J number, project and arXiv references, and media URL aliases. |
+
+Catalog Numbers are display identifiers. The U series can change when a paper is accepted. Join and link by stable ID. For ordinary updates use the existing Catalog and media tools. Review their diff and keep compatibility aliases when files move. Keep archive records and source labels as historical evidence of their original content.
+
+Use a two-digit venue year in conference short labels, such as `CVPR'26`. Use a yearless official journal name or established alias, such as `Neurocomputing` or `IEEE TPAMI`. See [venue and news policy](public-data-interfaces.md#news-registration-and-publication-venue-policy). Approval dates stay in `accepted_on`. Accepted entries may carry a provisional catalog year while the final year is pending.
+
+## Common JCR, historical metrics and SCIE
+
+The existing Registry matcher uses explicit journal ID, ISSN/eISSN, then official name and aliases. Ambiguous and unmatched identities require review. Accepted and Published Journal records are eligible once per stable ID. Overview uses that denominator. The same verified, public, complete current Edition record supplies the card badge, popover and Overview row. The lowest verified S2Journal IF(%) category supplies Top %. A registered journal can have no verified metric. Its paper displays normally and validation reports the missing Edition.
+
+Keep historical years and revisions in the Registry. Historical and as-of selection use the requested evidence date or edition. Publication-year lookup requires the final publisher year. SCIE at Publication requires a Published record and verified, publicly authorized evidence for that year. Earlier reports, the acceptance year and common Edition do not establish publication-year coverage. See the [JCR entry guide](jcr-metrics-input.md) and [SCIE evidence review](jcr-publication-review.md).
+
+## Outputs and owners
+
+| Output | Source and check |
+|---|---|
+| English and Korean news | Use structured linked headlines and `headline_ko` for a Korean entry. Connect acceptance to a stable ID. Display month/year and preserve the confirmed day for sorting and `datetime`. Journal IF in structured news uses the approved common Edition. |
+| Home and Publications | Count from the Catalog and Research Output. Display eligible common JCR on journal badges and in Overview. Selected Work draws from existing early and peer-reviewed pools. Recheck both languages after a transition. |
+| Research Network | Recompute from the Catalog, Collaborator and Institution Registries. The same ID moves from early-stage to Accepted / Published and deduplicates across institutions. Verify affected collaborator links, filters and exports. |
+| Archive and media | Preserve historical entries and their links. Confirm the active card and old media URL aliases during staging and after publication. |
+| Static HTML and SEO | Stage the same authoritative data for fallback counters, news, cards and verified JCR text. JSON-LD carries acceptance/publication status and emits DOI only when supported by the published record. |
+| Web Assets and CMLab OS | The existing Web Assets workflow derives publication statistics from deployed public JSON. It can lag the website, and its preprint count includes the Catalog type. CMLab OS joins on the numeric publication ID. Deployment of the website does not require editing either external system. |
+| Release Discovery | The [existing discovery workflow](publication-release-discovery.md) produces evidence-backed candidates. PI acceptance and the final publisher record still need editorial verification. |
+
+## Verification and recovery
+
+Before approval, verify the source and permissible public fields. Inspect the exact Catalog and News changes, including stable IDs, numbering, media and links. Existing entries follow the same venue and evidence checks as new entries. Keep fixtures and private source evidence outside Pages inputs.
+
+Run the Python and Node suites, Catalog/JCR validation and Pages Input Boundary. Pages Packaging and JCR Validation exercise structured transitions and browser behavior with local fixture data. Review missing Edition diagnostics. An unmatched or ambiguous identity must be resolved in the Registry. Registry fetch/evaluation failures preserve basic cards and log a distinct browser diagnostic.
+
+After merge, verify the Pages run and the public JSON, card anchor, badge and popover, Overview, both homepages, Research Network and static fallback. Check the extant Web Assets feed when aggregate counts change. If browser infrastructure times out, inspect the job and retry the same checks. If data or output differ, correct the source and rerun the relevant CI before deploying the correction. Keep the last successful deployment as the verification baseline until the public result matches.

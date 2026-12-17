@@ -1,5 +1,7 @@
 # JCR data entry guide
 
+The [Publication Lifecycle contract](publication-lifecycle.md#common-jcr-historical-metrics-and-scie) defines card and Overview eligibility. A complete, verified, public common Edition applies to Accepted and Published journals. Historical JCR and SCIE at Publication follow separately verified dates and evidence.
+
 Download the [blank CSV template](jcr-metrics-template.csv). Prepare UTF-8 CSV or an XLSX sheet named `JCR` with identical headers. Use one row per Category and repeat journal edition metadata across its rows. All sample values below illustrate formats only. Use the general S2Journal JCR ranking.
 
 | Column | Requirement | Meaning and example |
