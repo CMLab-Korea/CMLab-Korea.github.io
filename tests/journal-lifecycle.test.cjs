@@ -78,6 +78,7 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
           const open=badge.getAttribute('aria-expanded')==='true' && panel.textContent.includes('JCR Subject Categories');
           document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
           return open && badge.getAttribute('aria-expanded')==='false'
+            && document.querySelector('article#paper-102 .venue-kind').textContent==='Conference · Accepted'
             && document.querySelectorAll('.journal-metric-badge').length===1
             && document.querySelector('#journal-coverage').textContent.includes('1/2 Accepted / Published')
             && document.querySelector('#journal-metrics-rows tr').lastElementChild.textContent==='1'
