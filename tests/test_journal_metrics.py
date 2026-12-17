@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from import_journal_metrics import COLUMNS, apply_projection
-from validate_journal_metrics import audit, select_metric, validate_public_projection, validate_registry, validate_record
+from validate_journal_metrics import audit, select_metric, validate_catalog, validate_public_projection, validate_registry, validate_record
 
 FIXTURE = json.loads((ROOT / "tests/fixtures/jcr-synthetic.json").read_text())
 
@@ -163,6 +163,21 @@ class ProductionIntegrityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_public_projection(FIXTURE)
 
+    def test_journal_venue_short_omits_year_for_new_and_updated_records(self):
+        existing = copy.deepcopy(FIXTURE["publications"])
+        updated = {**existing[0], "status": "Published", "venue_short": "Synth"}
+        new = {**existing[0], "id": 99, "catalog_number": "J99", "title": "New Journal Record",
+               "status": "Accepted", "venue_short": "Synth"}
+        catalog = [updated, *existing[1:], new]
+        validate_catalog(catalog)
+        for index in (0, len(catalog) - 1):
+            for label in ("Synth'26", "Synth’2026", "Synth (2026)"):
+                with self.subTest(index=index, label=label):
+                    records = copy.deepcopy(catalog)
+                    records[index]["venue_short"] = label
+                    with self.assertRaisesRegex(ValueError, "Journal venue_short must omit the year"):
+                        validate_catalog(records)
+
     def test_production_cli_accepts_populated_expanded_temporary_catalog(self):
         # Only a transient test projection with a structurally public-form URL.
         # The checked-in fixture, real registry and deployment copy stay independent.
@@ -182,7 +197,7 @@ class ProductionIntegrityTests(unittest.TestCase):
         registry["journals"].append(other)
         registry["public_edition"] = {"data_year": 2026, "release_year": 2027}
         papers.append({**papers[0], "id": 5, "title": "New Synthetic Paper", "catalog_number": "J3",
-                       "venue": "Synthetic New Journal", "venue_short": "New'26"})
+                       "venue": "Synthetic New Journal", "venue_short": "New"})
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
             (target / "journals.json").write_text(json.dumps(registry))
