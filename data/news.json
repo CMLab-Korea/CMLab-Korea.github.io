@@ -3,6 +3,65 @@
     "date": "2026-12-17",
     "category": "Publication",
     "headline": [
+      "Two papers (",
+      {
+        "text": "Chameleon",
+        "url": "https://cmlab-korea.github.io/Chameleon/"
+      },
+      " and ",
+      {
+        "text": "RefGC-SR²",
+        "url": "https://cmlab-korea.github.io/RefGC-SR2/"
+      },
+      ") have been accepted to ",
+      {
+        "text": "ICLR 2027",
+        "url": "https://iclr.cc/"
+      },
+      "."
+    ],
+    "headline_ko": [
+      {
+        "text": "Chameleon",
+        "url": "https://cmlab-korea.github.io/Chameleon/"
+      },
+      "와 ",
+      {
+        "text": "RefGC-SR²",
+        "url": "https://cmlab-korea.github.io/RefGC-SR2/"
+      },
+      " 두 편의 ",
+      {
+        "text": "ICLR 2027",
+        "url": "https://iclr.cc/"
+      },
+      " 게재가 승인되었습니다."
+    ],
+    "publication_updates": [
+      {
+        "id": 32,
+        "acceptance": {
+          "type": "Conference",
+          "venue": "International Conference on Learning Representations (ICLR)",
+          "venue_short": "ICLR'27",
+          "year": 2027
+        }
+      },
+      {
+        "id": 33,
+        "acceptance": {
+          "type": "Conference",
+          "venue": "International Conference on Learning Representations (ICLR)",
+          "venue_short": "ICLR'27",
+          "year": 2027
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "category": "Publication",
+    "headline": [
       "One paper (",
       {
         "text": "SEAL",

@@ -31,6 +31,8 @@ with TemporaryDirectory() as tmp:
     assert {path.name for path in staged.iterdir()} == {"index.html"}
     assert (staged / "index.html").read_bytes() == (ROOT / "ko/index.html").read_bytes()
 assert '--for-deploy --site-dir _site' in workflow, "Pages must run the staged public projection check"
+assert workflow.index("--for-deploy --site-dir _site") < workflow.index("scripts/stage_discoverability.py --site-dir _site"), (
+    "Static cards must use the staged Catalog after media previews are generated")
 registry = ROOT / "data/journals.json"
 validate_public_projection(json.loads(registry.read_text()))
 for source in ("data", "assets"):

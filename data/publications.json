@@ -19,8 +19,8 @@
     "teaser": "https://cmlab-korea.github.io/OTTER/hero-otter.webp",
     "teaser_alt": "OTTER restoration result for the degraded building facade",
     "use_current_collaborator_affiliations": true,
-    "catalog_number": "U16",
-    "media_folder": "01 Preprints and Under Review/001 [U17] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation",
+    "catalog_number": "U14",
+    "media_folder": "01 Preprints and Under Review/001 [U14] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation",
     "arxiv_revision": "https://arxiv.org/abs/2611.40957v2",
     "additional_links": [
       {
@@ -45,7 +45,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models/overview.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/002 [U13] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models/overview.mp4",
     "authors": "Seokhyun Youn, Dahyeon Kye, Ziyu Wan, Sung-Ho Bae+, Jihyong Oh+",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -78,8 +78,8 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
-    "catalog_number": "U15",
+    "media_folder": "01 Preprints and Under Review/002 [U13] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
+    "catalog_number": "U13",
     "arxiv_revision": "https://arxiv.org/abs/2608.10708v3",
     "additional_links": [
       {
@@ -105,15 +105,15 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/003 [U15] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification/preview.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/003 [U12] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification/preview.mp4",
     "authors": "Sangwoon Kwak*, Weeyoung Kwon*, Jun Young Jeong, Won-Sik Cheong, Hyon-Gon Choo, Jihyong Oh+",
     "areas": [
       "3D/4D World Modeling"
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/003 [U15] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
-    "catalog_number": "U14",
+    "media_folder": "01 Preprints and Under Review/003 [U12] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
+    "catalog_number": "U12",
     "project_url": "https://cmlab-korea.github.io/STLoD-GS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS",
@@ -142,15 +142,15 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations/[demo] PerturbGS.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/004 [U11] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations/[demo] PerturbGS.mp4",
     "authors": "Seokhyun Youn*, Weeyoung Kwon*, Junho Kim, Jihyong Oh+",
     "areas": [
       "3D/4D World Modeling"
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
-    "catalog_number": "U13",
+    "media_folder": "01 Preprints and Under Review/004 [U11] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
+    "catalog_number": "U11",
     "project_url": "https://cmlab-korea.github.io/PerturbGS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/PerturbGS",
@@ -175,7 +175,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/005 [U13] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing/[Demo] DOMINO.gif",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/005 [U10] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing/[Demo] DOMINO.gif",
     "teaser_video": "",
     "authors": "Jeahun Sung*, Seungho Choi*, Taekyung Kim+, Jihyong Oh+",
     "areas": [
@@ -183,8 +183,8 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/005 [U13] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
-    "catalog_number": "U12",
+    "media_folder": "01 Preprints and Under Review/005 [U10] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
+    "catalog_number": "U10",
     "project_url": "https://cmlab-korea.github.io/DOMINO/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO",
@@ -212,7 +212,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/006 [U12] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric/1.-FLfef7k.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/006 [U9] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric/1.-FLfef7k.mp4",
     "authors": "Dahyeon Kye*, Jeahun Sung*, Minkyu Jeon, and Jihyong Oh†",
     "affiliations": [
       "Princeton University"
@@ -258,8 +258,8 @@
     "organizations": [
       "princeton"
     ],
-    "media_folder": "01 Preprints and Under Review/006 [U12] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric",
-    "catalog_number": "U11",
+    "media_folder": "01 Preprints and Under Review/006 [U9] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric",
+    "catalog_number": "U9",
     "summary_ko": "별도 예제 학습 없이 두 이미지 사이를 자연스럽게 변형하는 방법과 평가 기준을 제안한 연구입니다."
   },
   {
@@ -273,7 +273,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent/demo2.mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/007 [U8] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent/demo2.mp4",
     "authors": "Seungho Choi, and Jihyong Oh†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -306,8 +306,8 @@
     "arxiv_url": "https://arxiv.org/abs/2605.30915",
     "project_url": "https://cmlab-korea.github.io/DiTTo/",
     "code_url": "https://github.com/CMLab-Korea/DiTTo-arxiv",
-    "media_folder": "01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
-    "catalog_number": "U10",
+    "media_folder": "01 Preprints and Under Review/007 [U8] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
+    "catalog_number": "U8",
     "arxiv_revision": "https://arxiv.org/abs/2605.30915v2",
     "additional_links": [
       {
@@ -322,119 +322,6 @@
     "summary_ko": "복합적인 영상 열화에 대응해 이미지 복원 순서를 고려하는 에이전트를 연구합니다."
   },
   {
-    "id": 32,
-    "short": "Chameleon",
-    "title": "Chameleon: Style-Content Disentangled Framework for Cross-Domain Object Compositing",
-    "year": 2026,
-    "venue": "Preprint / Under Review",
-    "type": "Preprint",
-    "area": "Generative & Agentic Visual AI",
-    "status": "Preprint / Under Review",
-    "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing/image.png",
-    "teaser_video": "",
-    "authors": "Sukhun Ko, Jeahun Sung, Soo Ye Kim† and Jihyong Oh†",
-    "affiliations": [
-      "Adobe Research"
-    ],
-    "metadata_reviewed": false,
-    "cmlab_lead_authors": [
-      "Sukhun Ko"
-    ],
-    "areas": [
-      "Generative & Agentic Visual AI"
-    ],
-    "source_url": "https://cmlab.cau.ac.kr/publications",
-    "source_links": [
-      {
-        "label": "arXiv2026",
-        "url": "https://arxiv.org/abs/2606.01079"
-      },
-      {
-        "label": "Project Page",
-        "url": "https://cmlab-korea.github.io/Chameleon/"
-      }
-    ],
-    "source_media": [
-      {
-        "tag": "img",
-        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeZ0qIsN6r1wYu1KyLh5Um32vTmCwmN7No169Gf1XywoZ3m-WMRTV8SCE6dT82HBfY597MvC-K6dsDhCVxFO0U1R7xCDt40Jo1owAGx7JLv85X6l_BfpIhH7c1YMBzAHlPCRuwzbtnGNMSwCOl36KAVrgz8nt6xSYfGwA2t9fPAAzHMRWwOVQoe_mDqr5G_YRAsaHK-MUggAS5fLlD_p2z19Ql9w1hGj7UjUmUjKoQ=w1280",
-        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeZ0qIsN6r1wYu1KyLh5Um32vTmCwmN7No169Gf1XywoZ3m-WMRTV8SCE6dT82HBfY597MvC-K6dsDhCVxFO0U1R7xCDt40Jo1owAGx7JLv85X6l_BfpIhH7c1YMBzAHlPCRuwzbtnGNMSwCOl36KAVrgz8nt6xSYfGwA2t9fPAAzHMRWwOVQoe_mDqr5G_YRAsaHK-MUggAS5fLlD_p2z19Ql9w1hGj7UjUmUjKoQ=w1280"
-      }
-    ],
-    "arxiv_url": "https://arxiv.org/abs/2606.01079",
-    "project_url": "https://cmlab-korea.github.io/Chameleon/",
-    "source_affiliations": "AdobeResearch",
-    "organizations": [
-      "adobe"
-    ],
-    "media_folder": "01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
-    "catalog_number": "U9",
-    "arxiv_revision": "https://arxiv.org/abs/2606.01079v3",
-    "additional_links": [
-      {
-        "label": "Hugging Face Paper",
-        "url": "https://huggingface.co/papers/2606.01079"
-      }
-    ],
-    "release_evidence": {
-      "Hugging Face Paper": "https://arxiv.org/abs/2606.01079v3",
-      "arxiv_revision": "https://arxiv.org/abs/2606.01079v3"
-    },
-    "summary_ko": "스타일과 내용을 분리해 서로 다른 영역의 객체를 합성하는 방법을 연구합니다."
-  },
-  {
-    "id": 33,
-    "short": "RefGC-SR²",
-    "title": "RefGC-SR²: Reference-guided Super-Resolution and Refinement of AI Generated Content",
-    "year": 2026,
-    "venue": "Preprint / Under Review",
-    "type": "Preprint",
-    "area": "Pixel-Level Intelligence",
-    "status": "Preprint / Under Review",
-    "venue_short": "Preprint",
-    "teaser": "",
-    "teaser_video": "",
-    "authors": "Jeahun Sung*, Dahyeon Kye*, Soo Ye Kim† and Jihyong Oh†",
-    "affiliations": [
-      "Adobe Research"
-    ],
-    "metadata_reviewed": false,
-    "teaser_alt": "Reference-guided image enhancement examples from RefGC-SR²",
-    "areas": [
-      "Pixel-Level Intelligence",
-      "Generative & Agentic Visual AI"
-    ],
-    "source_url": "https://cmlab.cau.ac.kr/publications",
-    "source_links": [
-      {
-        "label": "arXiv2026",
-        "url": "https://arxiv.org/pdf/2606.15158"
-      },
-      {
-        "label": "Project_Page",
-        "url": "https://cmlab-korea.github.io/RefGC-SR2/"
-      }
-    ],
-    "source_media": [
-      {
-        "tag": "img",
-        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc6LP1_VdZLU0ZVQ9yXfO2Yhodc_mcEjsi3kWqpXobE0P2fIGQp8iOZdKcZ20jaDDVQR0yRLT-ZwAFTU2hpqomaewePFbF4Ee58GbHfnhs4n4ACDGz_AaOVlz26rJO2JLd4-eKVlgaV5Uqh87RoDKj9VcHoSvaiwWBjBunpqB8LMhEbuFP0MQF9Hga_MOo3flOGCaCa3DIrFLvbFYSV_1BkTFR2903mA2INsMs5tOo=w1280",
-        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc6LP1_VdZLU0ZVQ9yXfO2Yhodc_mcEjsi3kWqpXobE0P2fIGQp8iOZdKcZ20jaDDVQR0yRLT-ZwAFTU2hpqomaewePFbF4Ee58GbHfnhs4n4ACDGz_AaOVlz26rJO2JLd4-eKVlgaV5Uqh87RoDKj9VcHoSvaiwWBjBunpqB8LMhEbuFP0MQF9Hga_MOo3flOGCaCa3DIrFLvbFYSV_1BkTFR2903mA2INsMs5tOo=w1280"
-      }
-    ],
-    "arxiv_url": "https://arxiv.org/pdf/2606.15158",
-    "project_url": "https://cmlab-korea.github.io/RefGC-SR2/",
-    "code_url": "https://github.com/CMLab-Korea/arXiv26-RefGC-SR2",
-    "source_affiliations": "AdobeResearch",
-    "organizations": [
-      "adobe"
-    ],
-    "media_folder": "01 Preprints and Under Review/009 [U9] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content",
-    "catalog_number": "U8",
-    "summary_ko": "참조 정보를 활용해 AI 생성 콘텐츠의 해상도와 세부 품질을 개선하는 연구입니다."
-  },
-  {
     "id": 35,
     "short": "SUCCESS-GS",
     "title": "SUCCESS-GS: Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
@@ -444,7 +331,7 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/011 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting/teaser.webp",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/008 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting/teaser.webp",
     "teaser_video": "",
     "authors": "Seokhyun Youn*, Soohyun Lee*, Geonho Kim*, Weeyoung Kwon, Sung-Ho Bae† and Jihyong Oh†",
     "affiliations": [],
@@ -491,7 +378,7 @@
     "organizations": [
       "khu"
     ],
-    "media_folder": "01 Preprints and Under Review/011 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
+    "media_folder": "01 Preprints and Under Review/008 [U7] SUCCESS-GS - Survey of Compactness and Compression for Efficient Static and Dynamic Gaussian Splatting",
     "catalog_number": "U7",
     "arxiv_revision": "https://arxiv.org/abs/2512.07197v2",
     "release_evidence": {
@@ -509,7 +396,7 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/012 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/009 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision/image.png",
     "teaser_video": "",
     "authors": "Weeyoung Kwon, Jeahun Sung, Minkyu Jeon, Chanho Eom, and Jihyong Oh†",
     "affiliations": [],
@@ -548,7 +435,7 @@
     "organizations": [
       "princeton"
     ],
-    "media_folder": "01 Preprints and Under Review/012 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision",
+    "media_folder": "01 Preprints and Under Review/009 [U6] R3eVision - A Survey on Robust Rendering, Restoration, and Enhancement for 3D Low-Level Vision",
     "catalog_number": "U6",
     "arxiv_revision": "https://arxiv.org/abs/2506.16262v2",
     "release_evidence": {
@@ -580,7 +467,7 @@
       "Jihyong Oh": "cau"
     },
     "catalog_number": "U5",
-    "media_folder": "01 Preprints and Under Review/013 [U5] Select Before Inference - Diversity- and Model-Aware Selections for Feed-Forward 3D Reconstructions"
+    "media_folder": "01 Preprints and Under Review/010 [U5] Select Before Inference - Diversity- and Model-Aware Selections for Feed-Forward 3D Reconstructions"
   },
   {
     "id": 39,
@@ -601,7 +488,7 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/014 [U4] OnQue - Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding",
+    "media_folder": "01 Preprints and Under Review/011 [U4] OnQue - Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding",
     "catalog_number": "U4",
     "arxiv_revision": "https://arxiv.org/abs/2612.01380v1",
     "additional_links": [
@@ -630,7 +517,7 @@
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
     "teaser": "",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/015 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing/[demo] TACA-Zero (24.5MB).mp4",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/012 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing/[demo] TACA-Zero (24.5MB).mp4",
     "authors": "Samuel Teodoro, Soo Ye Kim, Jihyong Oh+, Munchurl Kim+",
     "areas": [
       "Video & Motion Intelligence",
@@ -638,7 +525,7 @@
     ],
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
-    "media_folder": "01 Preprints and Under Review/015 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing",
+    "media_folder": "01 Preprints and Under Review/012 [U3] TACO-Zero - Zero-Shot Multi-Reference Compositional Video Editing",
     "catalog_number": "U3",
     "arxiv_url": "https://arxiv.org/abs/2611.35430",
     "project_url": "https://kaist-viclab.github.io/taco-zero-site/",
@@ -664,8 +551,8 @@
     "area": "3D/4D World Modeling",
     "status": "Preprint / Under Review",
     "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/teaser.webp",
-    "teaser_video": "assets/media/publications/01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/preview.mp4",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/013 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/teaser.webp",
+    "teaser_video": "assets/media/publications/01 Preprints and Under Review/013 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment/preview.mp4",
     "authors": "Jaeyoon Lee*, Hojoon Jung*, Seongtae Hwang, Jihyong Oh†, and Jongwon Choi†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -692,7 +579,7 @@
     ],
     "arxiv_url": "https://www.arxiv.org/abs/2512.07107",
     "project_url": "https://cau-vilab.github.io/COREA/",
-    "media_folder": "01 Preprints and Under Review/016 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment",
+    "media_folder": "01 Preprints and Under Review/013 [U2] COREA - Coupled Relightable 3D Gaussians and SDFs for Efficient Normal Alignment",
     "catalog_number": "U2"
   },
   {
@@ -705,7 +592,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Preprint / Under Review",
     "venue_short": "Manuscript",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/017 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation/image.png",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/014 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation/image.png",
     "teaser_video": "",
     "authors": "Agus Gunawan*, Samuel Teodoro*, Soo Ye Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
@@ -728,8 +615,123 @@
       "kaist",
       "adobe"
     ],
-    "media_folder": "01 Preprints and Under Review/017 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation",
+    "media_folder": "01 Preprints and Under Review/014 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation",
     "catalog_number": "U1"
+  },
+  {
+    "id": 32,
+    "short": "Chameleon",
+    "title": "Chameleon: Style-Content Disentangled Framework for Cross-Domain Object Compositing",
+    "year": 2027,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "type": "Conference",
+    "area": "Generative & Agentic Visual AI",
+    "status": "Accepted",
+    "venue_short": "ICLR'27",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/001 [C22] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing/image.png",
+    "teaser_video": "",
+    "authors": "Sukhun Ko, Jeahun Sung, Soo Ye Kim† and Jihyong Oh†",
+    "affiliations": [
+      "Adobe Research"
+    ],
+    "metadata_reviewed": false,
+    "cmlab_lead_authors": [
+      "Sukhun Ko"
+    ],
+    "areas": [
+      "Generative & Agentic Visual AI"
+    ],
+    "source_url": "https://cmlab.cau.ac.kr/publications",
+    "source_links": [
+      {
+        "label": "arXiv2026",
+        "url": "https://arxiv.org/abs/2606.01079"
+      },
+      {
+        "label": "Project Page",
+        "url": "https://cmlab-korea.github.io/Chameleon/"
+      }
+    ],
+    "source_media": [
+      {
+        "tag": "img",
+        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeZ0qIsN6r1wYu1KyLh5Um32vTmCwmN7No169Gf1XywoZ3m-WMRTV8SCE6dT82HBfY597MvC-K6dsDhCVxFO0U1R7xCDt40Jo1owAGx7JLv85X6l_BfpIhH7c1YMBzAHlPCRuwzbtnGNMSwCOl36KAVrgz8nt6xSYfGwA2t9fPAAzHMRWwOVQoe_mDqr5G_YRAsaHK-MUggAS5fLlD_p2z19Ql9w1hGj7UjUmUjKoQ=w1280",
+        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeZ0qIsN6r1wYu1KyLh5Um32vTmCwmN7No169Gf1XywoZ3m-WMRTV8SCE6dT82HBfY597MvC-K6dsDhCVxFO0U1R7xCDt40Jo1owAGx7JLv85X6l_BfpIhH7c1YMBzAHlPCRuwzbtnGNMSwCOl36KAVrgz8nt6xSYfGwA2t9fPAAzHMRWwOVQoe_mDqr5G_YRAsaHK-MUggAS5fLlD_p2z19Ql9w1hGj7UjUmUjKoQ=w1280"
+      }
+    ],
+    "arxiv_url": "https://arxiv.org/abs/2606.01079",
+    "project_url": "https://cmlab-korea.github.io/Chameleon/",
+    "source_affiliations": "AdobeResearch",
+    "organizations": [
+      "adobe"
+    ],
+    "media_folder": "02 Peer-reviewed Publications/001 [C22] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
+    "catalog_number": "C22",
+    "arxiv_revision": "https://arxiv.org/abs/2606.01079v3",
+    "additional_links": [
+      {
+        "label": "Hugging Face Paper",
+        "url": "https://huggingface.co/papers/2606.01079"
+      }
+    ],
+    "release_evidence": {
+      "Hugging Face Paper": "https://arxiv.org/abs/2606.01079v3",
+      "arxiv_revision": "https://arxiv.org/abs/2606.01079v3"
+    },
+    "summary_ko": "스타일과 내용을 분리해 서로 다른 영역의 객체를 합성하는 방법을 연구합니다.",
+    "accepted_on": "2026-12-17"
+  },
+  {
+    "id": 33,
+    "short": "RefGC-SR²",
+    "title": "RefGC-SR²: Reference-guided Super-Resolution and Refinement of AI Generated Content",
+    "year": 2027,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "type": "Conference",
+    "area": "Pixel-Level Intelligence",
+    "status": "Accepted",
+    "venue_short": "ICLR'27",
+    "teaser": "",
+    "teaser_video": "",
+    "authors": "Jeahun Sung*, Dahyeon Kye*, Soo Ye Kim† and Jihyong Oh†",
+    "affiliations": [
+      "Adobe Research"
+    ],
+    "metadata_reviewed": false,
+    "teaser_alt": "Reference-guided image enhancement examples from RefGC-SR²",
+    "areas": [
+      "Pixel-Level Intelligence",
+      "Generative & Agentic Visual AI"
+    ],
+    "source_url": "https://cmlab.cau.ac.kr/publications",
+    "source_links": [
+      {
+        "label": "arXiv2026",
+        "url": "https://arxiv.org/pdf/2606.15158"
+      },
+      {
+        "label": "Project_Page",
+        "url": "https://cmlab-korea.github.io/RefGC-SR2/"
+      }
+    ],
+    "source_media": [
+      {
+        "tag": "img",
+        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc6LP1_VdZLU0ZVQ9yXfO2Yhodc_mcEjsi3kWqpXobE0P2fIGQp8iOZdKcZ20jaDDVQR0yRLT-ZwAFTU2hpqomaewePFbF4Ee58GbHfnhs4n4ACDGz_AaOVlz26rJO2JLd4-eKVlgaV5Uqh87RoDKj9VcHoSvaiwWBjBunpqB8LMhEbuFP0MQF9Hga_MOo3flOGCaCa3DIrFLvbFYSV_1BkTFR2903mA2INsMs5tOo=w1280",
+        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc6LP1_VdZLU0ZVQ9yXfO2Yhodc_mcEjsi3kWqpXobE0P2fIGQp8iOZdKcZ20jaDDVQR0yRLT-ZwAFTU2hpqomaewePFbF4Ee58GbHfnhs4n4ACDGz_AaOVlz26rJO2JLd4-eKVlgaV5Uqh87RoDKj9VcHoSvaiwWBjBunpqB8LMhEbuFP0MQF9Hga_MOo3flOGCaCa3DIrFLvbFYSV_1BkTFR2903mA2INsMs5tOo=w1280"
+      }
+    ],
+    "arxiv_url": "https://arxiv.org/pdf/2606.15158",
+    "project_url": "https://cmlab-korea.github.io/RefGC-SR2/",
+    "code_url": "https://github.com/CMLab-Korea/arXiv26-RefGC-SR2",
+    "source_affiliations": "AdobeResearch",
+    "organizations": [
+      "adobe"
+    ],
+    "media_folder": "02 Peer-reviewed Publications/002 [C21] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content",
+    "catalog_number": "C21",
+    "summary_ko": "참조 정보를 활용해 AI 생성 콘텐츠의 해상도와 세부 품질을 개선하는 연구입니다.",
+    "accepted_on": "2026-12-17"
   },
   {
     "id": 34,
@@ -741,7 +743,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Accepted",
     "venue_short": "Neurocomputing",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/003 [J9] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
     "teaser_video": "",
     "authors": "Changhyun Roh, Yonghyun Jeong, Jonghyun Lee, Chanho Eom† and Jihyong Oh†",
     "affiliations": [],
@@ -774,7 +776,7 @@
       "naver-cloud",
       "lunit"
     ],
-    "media_folder": "01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
+    "media_folder": "02 Peer-reviewed Publications/003 [J9] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
     "catalog_number": "J9",
     "arxiv_revision": "https://arxiv.org/abs/2604.26883v2",
     "release_evidence": {
@@ -794,7 +796,7 @@
     "status": "Published",
     "venue_short": "NeurIPS'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/001 [C20] MotionGrounder - Grounded Multi-Object Motion Transfer via Diffusion Transformer/motiongrounder.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/004 [C20] MotionGrounder - Grounded Multi-Object Motion Transfer via Diffusion Transformer/motiongrounder.mp4",
     "authors": "Samuel Teodoro, Yun Chen, Agus Gunawan, Soo Ye Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [
       "Adobe Research",
@@ -832,7 +834,7 @@
       "kaist"
     ],
     "catalog_number": "C20",
-    "media_folder": "02 Peer-reviewed Publications/001 [C20] MotionGrounder - Grounded Multi-Object Motion Transfer via Diffusion Transformer",
+    "media_folder": "02 Peer-reviewed Publications/004 [C20] MotionGrounder - Grounded Multi-Object Motion Transfer via Diffusion Transformer",
     "summary_ko": "디퓨전 트랜스포머를 활용해 여러 객체의 모션을 조건에 맞게 전달하는 연구입니다."
   },
   {
@@ -846,7 +848,7 @@
     "status": "Published",
     "venue_short": "IEEE TPAMI",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/002 [J8] PRIMEdit - Probability Redistribution for Instance-aware Multi-object Video Editing with a New Benchmark Dataset/1145_lW-41v9HYm0.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/005 [J8] PRIMEdit - Probability Redistribution for Instance-aware Multi-object Video Editing with a New Benchmark Dataset/1145_lW-41v9HYm0.mp4",
     "authors": "Samuel Teodoro*, Agus Gunawan*, Soo Ye Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [
       "Adobe Research",
@@ -900,7 +902,7 @@
       "kaist"
     ],
     "catalog_number": "J8",
-    "media_folder": "02 Peer-reviewed Publications/002 [J8] PRIMEdit - Probability Redistribution for Instance-aware Multi-object Video Editing with a New Benchmark Dataset",
+    "media_folder": "02 Peer-reviewed Publications/005 [J8] PRIMEdit - Probability Redistribution for Instance-aware Multi-object Video Editing with a New Benchmark Dataset",
     "summary_ko": "객체를 구분해 다중 객체 비디오를 편집하는 방법과 평가 데이터셋을 제안합니다."
   },
   {
@@ -914,7 +916,7 @@
     "status": "Published",
     "venue_short": "ECCV'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/003 [C19] FMA-Net++ - Motion- and Exposure-Aware Joint Video Super-Resolution and Deblurring/teaser_FMA-Net++.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/006 [C19] FMA-Net++ - Motion- and Exposure-Aware Joint Video Super-Resolution and Deblurring/teaser_FMA-Net++.mp4",
     "authors": "Geunhyuk Youk, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [
       "KAIST"
@@ -966,7 +968,7 @@
     ],
     "teaser_alt": "FMA-Net++ framework diagram",
     "catalog_number": "C19",
-    "media_folder": "02 Peer-reviewed Publications/003 [C19] FMA-Net++ - Motion- and Exposure-Aware Joint Video Super-Resolution and Deblurring",
+    "media_folder": "02 Peer-reviewed Publications/006 [C19] FMA-Net++ - Motion- and Exposure-Aware Joint Video Super-Resolution and Deblurring",
     "summary_ko": "모션과 노출을 고려해 저해상도이면서 흐려진 비디오를 함께 복원하는 연구입니다."
   },
   {
@@ -980,7 +982,7 @@
     "status": "Published",
     "venue_short": "ECCV'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/004 [C18] AVSR-Diff - Scale-Agnostic Diffusion Priors for Temporally Consistent Arbitrary-Scale Video Super-Resolution/AVSR-Diff.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/007 [C18] AVSR-Diff - Scale-Agnostic Diffusion Priors for Temporally Consistent Arbitrary-Scale Video Super-Resolution/AVSR-Diff.mp4",
     "authors": "Geunhyuk Youk, Jeonghyeok Do, Dayeon Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [
       "KAIST"
@@ -1032,7 +1034,7 @@
     ],
     "teaser_alt": "AVSR-Diff qualitative comparisons across scales",
     "catalog_number": "C18",
-    "media_folder": "02 Peer-reviewed Publications/004 [C18] AVSR-Diff - Scale-Agnostic Diffusion Priors for Temporally Consistent Arbitrary-Scale Video Super-Resolution",
+    "media_folder": "02 Peer-reviewed Publications/007 [C18] AVSR-Diff - Scale-Agnostic Diffusion Priors for Temporally Consistent Arbitrary-Scale Video Super-Resolution",
     "summary_ko": "다양한 배율의 비디오 초해상도에서 장면의 시간적 일관성을 유지하는 디퓨전 기반 연구입니다."
   },
   {
@@ -1045,7 +1047,7 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "IEEE TCSVT",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/005 [J7] AceVFI - A Comprehensive Survey of Advances in Video Frame Interpolation/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/008 [J7] AceVFI - A Comprehensive Survey of Advances in Video Frame Interpolation/image.png",
     "teaser_video": "",
     "authors": "Dahyeon Kye, Changhyun Roh, Sukhun Ko, Chanho Eom, and Jihyong Oh†",
     "affiliations": [],
@@ -1086,7 +1088,7 @@
     ],
     "source_venue": "IEEE TCSVT (IF=11.1) vol. 36, issue 7, pp. 9477-9501, July 2026. (DOI: 10.1109/TCSVT.2026.3672288)",
     "catalog_number": "J7",
-    "media_folder": "02 Peer-reviewed Publications/005 [J7] AceVFI - A Comprehensive Survey of Advances in Video Frame Interpolation",
+    "media_folder": "02 Peer-reviewed Publications/008 [J7] AceVFI - A Comprehensive Survey of Advances in Video Frame Interpolation",
     "summary_ko": "비디오 프레임 보간 기술의 발전과 주요 연구 방향을 종합적으로 정리한 논문입니다."
   },
   {
@@ -1100,7 +1102,7 @@
     "status": "Published",
     "venue_short": "CVPR'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/006 [C17] MoRel - Long-Range Flicker-Free 4D Motion Modeling via Anchor Relay-based Bidirectional Blending with Hierarchical Densification/teaser_MoRel.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/009 [C17] MoRel - Long-Range Flicker-Free 4D Motion Modeling via Anchor Relay-based Bidirectional Blending with Hierarchical Densification/teaser_MoRel.mp4",
     "authors": "Sangwoon Kwak*, Weeyoung Kwon*, Jun Young Jeong, Geonho Kim, Won-Sik Cheong, and Jihyong Oh†",
     "affiliations": [
       "ETRI"
@@ -1166,7 +1168,7 @@
       "etri"
     ],
     "catalog_number": "C17",
-    "media_folder": "02 Peer-reviewed Publications/006 [C17] MoRel - Long-Range Flicker-Free 4D Motion Modeling via Anchor Relay-based Bidirectional Blending with Hierarchical Densification",
+    "media_folder": "02 Peer-reviewed Publications/009 [C17] MoRel - Long-Range Flicker-Free 4D Motion Modeling via Anchor Relay-based Bidirectional Blending with Hierarchical Densification",
     "summary_ko": "앵커 릴레이와 양방향 블렌딩으로 장시간 4D 장면의 움직임과 깜빡임을 다루는 연구입니다."
   },
   {
@@ -1179,7 +1181,7 @@
     "area": "Pixel-Level Intelligence",
     "status": "Published",
     "venue_short": "CVPR'26",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/007 [C16] FRAMER - Frequency-Aligned Self-Distillation with Adaptive Modulation Leveraging Diffusion Priors for Real-World Image Super-Resolution/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/010 [C16] FRAMER - Frequency-Aligned Self-Distillation with Adaptive Modulation Leveraging Diffusion Priors for Real-World Image Super-Resolution/image.png",
     "teaser_video": "",
     "authors": "Seungho Choi, Jeahun Sung, and Jihyong Oh†",
     "affiliations": [],
@@ -1234,7 +1236,7 @@
     ],
     "source_venue": "CVPR 2026 (Acceptance Rate: 25.42% ≈ 4,090/16,092)",
     "catalog_number": "C16",
-    "media_folder": "02 Peer-reviewed Publications/007 [C16] FRAMER - Frequency-Aligned Self-Distillation with Adaptive Modulation Leveraging Diffusion Priors for Real-World Image Super-Resolution",
+    "media_folder": "02 Peer-reviewed Publications/010 [C16] FRAMER - Frequency-Aligned Self-Distillation with Adaptive Modulation Leveraging Diffusion Priors for Real-World Image Super-Resolution",
     "summary_ko": "디퓨전 사전 지식을 활용해 실제 환경에서 얻은 저해상도 이미지를 복원하는 연구입니다."
   },
   {
@@ -1248,7 +1250,7 @@
     "status": "Published",
     "venue_short": "CVPR'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/008 [C15] EcoSplat - Efficiency-controllable Feed-forward 3D Gaussian Splatting from Multi-view Images/teaser_EcoSplat.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/011 [C15] EcoSplat - Efficiency-controllable Feed-forward 3D Gaussian Splatting from Multi-view Images/teaser_EcoSplat.mp4",
     "authors": "Jongmin Park*, Minh-Quan Viet Bui*, Juan Luis Gonzalez, Jaeho Moon, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [
       "KAIST"
@@ -1297,7 +1299,7 @@
       "kaist"
     ],
     "catalog_number": "C15",
-    "media_folder": "02 Peer-reviewed Publications/008 [C15] EcoSplat - Efficiency-controllable Feed-forward 3D Gaussian Splatting from Multi-view Images",
+    "media_folder": "02 Peer-reviewed Publications/011 [C15] EcoSplat - Efficiency-controllable Feed-forward 3D Gaussian Splatting from Multi-view Images",
     "summary_ko": "다중 시점 영상에서 효율을 조절할 수 있는 피드포워드 3D 가우시안 장면 표현을 생성하는 연구입니다."
   },
   {
@@ -1310,7 +1312,7 @@
     "area": "Pixel-Level Intelligence",
     "status": "Published",
     "venue_short": "CVPR'26",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/009 [C14] FLAIR - Frequency- and Locality-Aware Implicit Neural Representations/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/012 [C14] FLAIR - Frequency- and Locality-Aware Implicit Neural Representations/image.png",
     "teaser_video": "",
     "authors": "Sukhun Ko, SeokHyun Youn, Dahyeon Kye, Kyle Min, Chanho Eom, and Jihyong Oh†",
     "affiliations": [
@@ -1367,7 +1369,7 @@
       "oracle"
     ],
     "catalog_number": "C14",
-    "media_folder": "02 Peer-reviewed Publications/009 [C14] FLAIR - Frequency- and Locality-Aware Implicit Neural Representations",
+    "media_folder": "02 Peer-reviewed Publications/012 [C14] FLAIR - Frequency- and Locality-Aware Implicit Neural Representations",
     "summary_ko": "주파수와 국소적 특성을 함께 고려하는 암시적 신경 표현을 연구합니다."
   },
   {
@@ -1380,7 +1382,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Published",
     "venue_short": "ICLR'26",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/010 [C13] OmniText - A Training-Free Generalist for Controllable Text-Image Manipulation/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/013 [C13] OmniText - A Training-Free Generalist for Controllable Text-Image Manipulation/image.png",
     "teaser_video": "",
     "authors": "Agus Gunawan*, Samuel Teodoro*, Yun Chen, Soo Ye Kim, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
@@ -1427,7 +1429,7 @@
       "kaist"
     ],
     "catalog_number": "C13",
-    "media_folder": "02 Peer-reviewed Publications/010 [C13] OmniText - A Training-Free Generalist for Controllable Text-Image Manipulation",
+    "media_folder": "02 Peer-reviewed Publications/013 [C13] OmniText - A Training-Free Generalist for Controllable Text-Image Manipulation",
     "summary_ko": "추가 학습 없이 텍스트 조건에 따라 이미지를 제어하고 편집하는 방법을 연구합니다."
   },
   {
@@ -1441,7 +1443,7 @@
     "status": "Published",
     "venue_short": "Neurocomputing",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/011 [J6] MoCHA-former - Moiré-Conditioned Hybrid Adaptive Transformer for Video Demoiréing/[teaser] MoCHA-former.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/014 [J6] MoCHA-former - Moiré-Conditioned Hybrid Adaptive Transformer for Video Demoiréing/[teaser] MoCHA-former.mp4",
     "authors": "Jeahun Sung, Changhyun Roh, Chanho Eom, and Jihyong Oh†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1479,7 +1481,7 @@
     "source_venue": "Neurocomputing (IF=6.5) vol. 669, 132477, March 07, 2026 (DOI: https://doi.org/10.1016/j.neucom.2025.132477)",
     "teaser_alt": "MoCHA-former framework diagram",
     "catalog_number": "J6",
-    "media_folder": "02 Peer-reviewed Publications/011 [J6] MoCHA-former - Moiré-Conditioned Hybrid Adaptive Transformer for Video Demoiréing"
+    "media_folder": "02 Peer-reviewed Publications/014 [J6] MoCHA-former - Moiré-Conditioned Hybrid Adaptive Transformer for Video Demoiréing"
   },
   {
     "id": 12,
@@ -1492,7 +1494,7 @@
     "status": "Published",
     "venue_short": "AAAI'26",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/012 [C12] MoBGS - Motion Deblurring Dynamic 3D Gaussian Splatting for Blurry Monocular Video/demo_basketball.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/015 [C12] MoBGS - Motion Deblurring Dynamic 3D Gaussian Splatting for Blurry Monocular Video/demo_basketball.mp4",
     "authors": "Minh-Quan Viet Bui*, Jongmin Park*, Juan Luis Gonzalez Bello, Jaeho Moon, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1540,7 +1542,7 @@
     ],
     "teaser_alt": "MoBGS architecture diagram",
     "catalog_number": "C12",
-    "media_folder": "02 Peer-reviewed Publications/012 [C12] MoBGS - Motion Deblurring Dynamic 3D Gaussian Splatting for Blurry Monocular Video"
+    "media_folder": "02 Peer-reviewed Publications/015 [C12] MoBGS - Motion Deblurring Dynamic 3D Gaussian Splatting for Blurry Monocular Video"
   },
   {
     "id": 13,
@@ -1552,7 +1554,7 @@
     "area": "Pixel-Level Intelligence",
     "status": "Published",
     "venue_short": "AAAI'26",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/013 [C11] I-INR - Iterative Implicit Neural Representations/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/016 [C11] I-INR - Iterative Implicit Neural Representations/image.png",
     "teaser_video": "",
     "authors": "Ali Haider*, Muhammad Salman Ali*, Maryam Qamar, Tahir Khalil, Soo Ye Kim, Jihyong Oh†, Enzo Tartaglione, and Sung-Ho Bae†",
     "affiliations": [],
@@ -1593,7 +1595,7 @@
       "telecom-paris"
     ],
     "catalog_number": "C11",
-    "media_folder": "02 Peer-reviewed Publications/013 [C11] I-INR - Iterative Implicit Neural Representations",
+    "media_folder": "02 Peer-reviewed Publications/016 [C11] I-INR - Iterative Implicit Neural Representations",
     "author_organizations": {
       "Enzo Tartaglione": "telecom-paris"
     }
@@ -1608,7 +1610,7 @@
     "area": "Pixel-Level Intelligence",
     "status": "Published",
     "venue_short": "Neurocomputing",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/014 [J5] SoFoNO - Arbitrary-Scale Image Super-Resolution via Sobolev Fourier Neural Operator/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/017 [J5] SoFoNO - Arbitrary-Scale Image Super-Resolution via Sobolev Fourier Neural Operator/image.png",
     "teaser_video": "",
     "authors": "Jong Kwon Oh*, Hwijae Son*, Hyung Ju Hwang, and Jihyong Oh†",
     "affiliations": [],
@@ -1649,7 +1651,7 @@
       "konkuk"
     ],
     "catalog_number": "J5",
-    "media_folder": "02 Peer-reviewed Publications/014 [J5] SoFoNO - Arbitrary-Scale Image Super-Resolution via Sobolev Fourier Neural Operator"
+    "media_folder": "02 Peer-reviewed Publications/017 [J5] SoFoNO - Arbitrary-Scale Image Super-Resolution via Sobolev Fourier Neural Operator"
   },
   {
     "id": 15,
@@ -1661,7 +1663,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Published",
     "venue_short": "ICCV'25",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/015 [C10] Leveraging Prior Knowledge of Diffusion Model for Person Search/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/018 [C10] Leveraging Prior Knowledge of Diffusion Model for Person Search/image.png",
     "teaser_video": "",
     "authors": "Giyeol Kim*, Sooyoung Yang*, Jihyong Oh, Myungjoo Kang, and Chanho Eom†",
     "affiliations": [],
@@ -1703,7 +1705,7 @@
       "snu"
     ],
     "catalog_number": "C10",
-    "media_folder": "02 Peer-reviewed Publications/015 [C10] Leveraging Prior Knowledge of Diffusion Model for Person Search",
+    "media_folder": "02 Peer-reviewed Publications/018 [C10] Leveraging Prior Knowledge of Diffusion Model for Person Search",
     "author_organizations": {
       "Sooyoung Yang": "snu",
       "Myungjoo Kang": "snu"
@@ -1719,8 +1721,8 @@
     "area": "3D/4D World Modeling",
     "status": "Published",
     "venue_short": "IEEE TPAMI",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/016 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video/teaser.webp",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/016 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video/blurry_iphone_apple.mp4",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/019 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video/teaser.webp",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/019 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video/blurry_iphone_apple.mp4",
     "authors": "Minh-Quan Viet Bui*, Jongmin Park*, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1774,7 +1776,7 @@
     ],
     "teaser_alt": "MoBluRF architecture diagram",
     "catalog_number": "J4",
-    "media_folder": "02 Peer-reviewed Publications/016 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video"
+    "media_folder": "02 Peer-reviewed Publications/019 [J4] MoBluRF - Motion Deblurring Neural Radiance Fields for Blurry Monocular Video"
   },
   {
     "id": 17,
@@ -1786,7 +1788,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Published",
     "venue_short": "Neurocomputing",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/017 [J3] Domain Generalization for Person Re-identification - A Survey Towards Domain-Agnostic Person Matching/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/020 [J3] Domain Generalization for Person Re-identification - A Survey Towards Domain-Agnostic Person Matching/image.png",
     "teaser_video": "",
     "authors": "Hyunseo Lee, Juhyun Park, Jihyong Oh, and Chanho Eom†",
     "affiliations": [],
@@ -1826,7 +1828,7 @@
     ],
     "source_venue": "Neurocomputing (IF=6.5) vol. 649, no. 10, pp. 130763-130782, Oct. 07, 2025 (DOI: https://doi.org/10.1016/j.neucom.2025.130763)",
     "catalog_number": "J3",
-    "media_folder": "02 Peer-reviewed Publications/017 [J3] Domain Generalization for Person Re-identification - A Survey Towards Domain-Agnostic Person Matching"
+    "media_folder": "02 Peer-reviewed Publications/020 [J3] Domain Generalization for Person Re-identification - A Survey Towards Domain-Agnostic Person Matching"
   },
   {
     "id": 18,
@@ -1838,8 +1840,8 @@
     "area": "3D/4D World Modeling",
     "status": "Published",
     "venue_short": "CVPR'25",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/018 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video/teaser.webp",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/018 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video/preview.mp4",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video/teaser.webp",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video/preview.mp4",
     "authors": "Jongmin Park*, Minh-Quan Viet Bui*, Juan Luis Gonzalez Bello, Jaeho Moon, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1881,7 +1883,7 @@
     ],
     "teaser_alt": "SplineGS architecture diagram",
     "catalog_number": "C9",
-    "media_folder": "02 Peer-reviewed Publications/018 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video"
+    "media_folder": "02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video"
   },
   {
     "id": 19,
@@ -1894,7 +1896,7 @@
     "status": "Published",
     "venue_short": "CVPR'25",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/019 [C8] MoDec-GS - Global-to-Local Motion Decomposition and Temporal Interval Adjustment for Compact Dynamic 3D Gaussian Splatting/preview.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/022 [C8] MoDec-GS - Global-to-Local Motion Decomposition and Temporal Interval Adjustment for Compact Dynamic 3D Gaussian Splatting/preview.mp4",
     "authors": "Sangwoon Kwak, Joonsoo Kim, Jun Young Jeong, Won-Sik Cheong, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1934,7 +1936,7 @@
       "kaist"
     ],
     "catalog_number": "C8",
-    "media_folder": "02 Peer-reviewed Publications/019 [C8] MoDec-GS - Global-to-Local Motion Decomposition and Temporal Interval Adjustment for Compact Dynamic 3D Gaussian Splatting"
+    "media_folder": "02 Peer-reviewed Publications/022 [C8] MoDec-GS - Global-to-Local Motion Decomposition and Temporal Interval Adjustment for Compact Dynamic 3D Gaussian Splatting"
   },
   {
     "id": 20,
@@ -1946,8 +1948,8 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "CVPR'25",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/020 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions/teaser.webp",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/020 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions/preview.mp4",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/023 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions/teaser.webp",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/023 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions/preview.mp4",
     "authors": "Wonyong Seo, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -1988,7 +1990,7 @@
     "teaser_alt": "BiM-VFI frame interpolation result",
     "teaser_video_label": "BiM-VFI frame interpolation demo",
     "catalog_number": "C7",
-    "media_folder": "02 Peer-reviewed Publications/020 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions"
+    "media_folder": "02 Peer-reviewed Publications/023 [C7] BiM-VFI - Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions"
   },
   {
     "id": 21,
@@ -2001,7 +2003,7 @@
     "status": "Published",
     "venue_short": "CVPR'24",
     "teaser": "",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/021 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring/Screen Recording 2024-04-19 at 9.05.47 PM.mp4",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/024 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring/Screen Recording 2024-04-19 at 9.05.47 PM.mp4",
     "authors": "Geunhyuk Youk, Jihyong Oh†, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -2063,7 +2065,7 @@
     ],
     "teaser_alt": "FMA-Net joint video super-resolution and deblurring results",
     "catalog_number": "C6",
-    "media_folder": "02 Peer-reviewed Publications/021 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring",
+    "media_folder": "02 Peer-reviewed Publications/024 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring",
     "summary_ko": "저해상도이면서 움직임에 의해 흐려진 동영상의 화질을 동시에 개선하는 영상 복원 연구입니다."
   },
   {
@@ -2076,8 +2078,8 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "ECCV'22",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/022 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting/teaser.webp",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/022 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting/preview.mp4",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting/teaser.webp",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting/preview.mp4",
     "authors": "Jihyong Oh and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -2143,7 +2145,7 @@
     ],
     "source_venue": "ECCV 2022 (Acceptance Rate: 28% ≈ 1,650/5,803 )",
     "catalog_number": "C5",
-    "media_folder": "02 Peer-reviewed Publications/022 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting"
+    "media_folder": "02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting"
   },
   {
     "id": 23,
@@ -2155,8 +2157,8 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "ICCV'21",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/023 [C4] XVFI - eXtreme Video Frame Interpolation/teaser.webp",
-    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/023 [C4] XVFI - eXtreme Video Frame Interpolation/preview.mp4",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation/teaser.webp",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation/preview.mp4",
     "authors": "Hyeonjun Sim*, Jihyong Oh*, and Munchurl Kim†",
     "affiliations": [],
     "metadata_reviewed": true,
@@ -2246,7 +2248,7 @@
     "distinction_percent": "3%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "catalog_number": "C4",
-    "media_folder": "02 Peer-reviewed Publications/023 [C4] XVFI - eXtreme Video Frame Interpolation"
+    "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation"
   },
   {
     "id": 24,
@@ -2258,7 +2260,7 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Published",
     "venue_short": "Remote Sensing",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/024 [J2] PeaceGAN - A GAN-based Multi-Task Learning Method for SAR Target Image Generation with a Pose Estimator and an Auxiliary Classifier/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/027 [J2] PeaceGAN - A GAN-based Multi-Task Learning Method for SAR Target Image Generation with a Pose Estimator and an Auxiliary Classifier/image.png",
     "teaser_video": "",
     "authors": "Jihyong Oh and Munchurl Kim†",
     "affiliations": [],
@@ -2283,7 +2285,7 @@
     "venue_url": "https://www.mdpi.com/2072-4292/13/19/3939",
     "source_venue": "Remote Sensing (IF=5.0) vol. 13, issue 19: 3939, Oct. 2021 (DOI: https://doi.org/10.3390/rs13193939)",
     "catalog_number": "J2",
-    "media_folder": "02 Peer-reviewed Publications/024 [J2] PeaceGAN - A GAN-based Multi-Task Learning Method for SAR Target Image Generation with a Pose Estimator and an Auxiliary Classifier"
+    "media_folder": "02 Peer-reviewed Publications/027 [J2] PeaceGAN - A GAN-based Multi-Task Learning Method for SAR Target Image Generation with a Pose Estimator and an Auxiliary Classifier"
   },
   {
     "id": 25,
@@ -2295,7 +2297,7 @@
     "area": "Pixel-Level Intelligence",
     "status": "Published",
     "venue_short": "IEEE TCSVT",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/025 [J1] SPAM-Net - A CNN-based SAR Target Recognition Network with Pose Angle Marginalization Learning/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/028 [J1] SPAM-Net - A CNN-based SAR Target Recognition Network with Pose Angle Marginalization Learning/image.png",
     "teaser_video": "",
     "authors": "Jihyong Oh*, Gwang-Young Youm*, and Munchurl Kim†",
     "affiliations": [],
@@ -2330,7 +2332,7 @@
     ],
     "source_venue": "IEEE TCSVT (IF=8.4) vol. 31, issue 2, pp. 701-714, Feb. 2021. (DOI: 10.1109/TCSVT.2020.2987346)",
     "catalog_number": "J1",
-    "media_folder": "02 Peer-reviewed Publications/025 [J1] SPAM-Net - A CNN-based SAR Target Recognition Network with Pose Angle Marginalization Learning"
+    "media_folder": "02 Peer-reviewed Publications/028 [J1] SPAM-Net - A CNN-based SAR Target Recognition Network with Pose Angle Marginalization Learning"
   },
   {
     "id": 26,
@@ -2342,7 +2344,7 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "AAAI'20",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/026 [C3] FISR - Deep Joint Frame Interpolation and Super-Resolution with a Multi-Scale Temporal Loss/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/029 [C3] FISR - Deep Joint Frame Interpolation and Super-Resolution with a Multi-Scale Temporal Loss/image.png",
     "teaser_video": "",
     "authors": "Soo Ye Kim*, Jihyong Oh*, and Munchurl Kim†",
     "affiliations": [],
@@ -2393,7 +2395,7 @@
     ],
     "source_venue": "AAAI 2020 (Acceptance Rate: 20.6% ≈ 1,591/7,737 )",
     "catalog_number": "C3",
-    "media_folder": "02 Peer-reviewed Publications/026 [C3] FISR - Deep Joint Frame Interpolation and Super-Resolution with a Multi-Scale Temporal Loss"
+    "media_folder": "02 Peer-reviewed Publications/029 [C3] FISR - Deep Joint Frame Interpolation and Super-Resolution with a Multi-Scale Temporal Loss"
   },
   {
     "id": 27,
@@ -2405,7 +2407,7 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "AAAI'20",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/027 [C2] JSI-GAN - GAN-Based Joint Super-Resolution and Inverse Tone-Mapping with Pixel-Wise Task-Specific Filters for UHD HDR Video/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/030 [C2] JSI-GAN - GAN-Based Joint Super-Resolution and Inverse Tone-Mapping with Pixel-Wise Task-Specific Filters for UHD HDR Video/image.png",
     "teaser_video": "",
     "authors": "Soo Ye Kim*, Jihyong Oh*, and Munchurl Kim†",
     "affiliations": [],
@@ -2456,7 +2458,7 @@
     ],
     "source_venue": "AAAI 2020 (Acceptance Rate: 20.6% ≈ 1,591/7,737 )",
     "catalog_number": "C2",
-    "media_folder": "02 Peer-reviewed Publications/027 [C2] JSI-GAN - GAN-Based Joint Super-Resolution and Inverse Tone-Mapping with Pixel-Wise Task-Specific Filters for UHD HDR Video"
+    "media_folder": "02 Peer-reviewed Publications/030 [C2] JSI-GAN - GAN-Based Joint Super-Resolution and Inverse Tone-Mapping with Pixel-Wise Task-Specific Filters for UHD HDR Video"
   },
   {
     "id": 28,
@@ -2468,7 +2470,7 @@
     "area": "Video & Motion Intelligence",
     "status": "Published",
     "venue_short": "ICCV'19",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/028 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications/image.png",
+    "teaser": "assets/media/publications/02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications/image.png",
     "teaser_video": "",
     "authors": "Soo Ye Kim, Jihyong Oh, and Munchurl Kim†",
     "affiliations": [],
@@ -2524,6 +2526,6 @@
       "http://openaccess.thecvf.com/content_ICCV_2019/papers/Kim_Deep_SR-ITM_Joint_Learning_of_Super-Resolution_and_Inverse_Tone-Mapping_for_ICCV_2019_paper.pdf"
     ],
     "catalog_number": "C1",
-    "media_folder": "02 Peer-reviewed Publications/028 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications"
+    "media_folder": "02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications"
   }
 ]
