@@ -386,7 +386,7 @@
       const hasJournalMetrics = items.some(item => Array.isArray(item.headline)
         && item.headline.some(part => part.journal_metric));
       const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
-      const categories = ['All', 'Publication', 'Award', 'People', 'Event'];
+      const categories = ['All', 'Publication', 'Award', 'People', 'Event', 'Service'];
       const entries = items.filter(item => categories.includes(item.category))
         .sort((a, b) => b.date.localeCompare(a.date));
 
