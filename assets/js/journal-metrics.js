@@ -65,19 +65,20 @@
     }};
   }
 
-  function isPublishedJournal(paper) {
-    return paper.type === 'Journal' && paper.status === 'Published';
+  function isEligibleJournal(paper) {
+    return paper.type === 'Journal' && ['Accepted', 'Published'].includes(paper.status);
   }
 
   function scieStatus(paper, journal) {
+    if (paper.status !== 'Published') return 'unconfirmed';
     const evidence = journal.scie?.find(entry => entry.year === paper.year
       && entry.verification_status === 'verified' && entry.public_authorized === true);
     return ['indexed', 'not_indexed'].includes(evidence?.status) ? evidence.status : 'unconfirmed';
   }
 
   function summarize(items, registry) {
-    const published = items.filter(isPublishedJournal);
-    const distinct = [...new Map(published.map(paper => [paper.id, paper])).values()];
+    const eligible = items.filter(isEligibleJournal);
+    const distinct = [...new Map(eligible.map(paper => [paper.id, paper])).values()];
     const rows = registry.journals.map(journal => ({journal, papers: 0, metric: select(journal, registry.public_edition)}));
     const byJournal = new Map(rows.map(row => [row.journal.journal_id, row]));
     const review = [];
@@ -94,17 +95,22 @@
       const scie = scieStatus(paper, result.journal);
       if (scie !== 'unconfirmed') counts.scieReviewed++;
       if (scie === 'indexed') counts.scieVerified++;
-      if (!row.metric) continue;
+      if (!row.metric) {
+        review.push({paper, status: 'no-verified-common-edition'});
+        continue;
+      }
       metricsByPaper.set(paper.id, row.metric);
       const category = row.metric.category;
       counts.covered++;
       if (category.quartile === 'Q1') counts.q1++;
       for (const top of [10, 5, 1]) if (category.s2_if_percent <= top) counts['top' + top]++;
     }
+    const published = distinct.filter(paper => paper.status === 'Published').length;
+    const byStatus = {accepted: distinct.length - published, published};
     const allJournalPapersScie = counts.total > 0 && counts.scieVerified === counts.total
       && counts.total === items.filter(p => p.type === 'Journal').length;
-    return {rows, counts, metricsByPaper, review, allJournalPapersScie};
+    return {rows, counts, byStatus, metricsByPaper, review, allJournalPapersScie};
   }
 
-  globalThis.CMLabJournalMetrics = {match, select, summarize};
+  globalThis.CMLabJournalMetrics = {match, select, summarize, isEligibleJournal};
 })();

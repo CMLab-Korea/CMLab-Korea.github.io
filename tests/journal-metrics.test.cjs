@@ -41,13 +41,14 @@ test('no fallback when the edition is missing, incomplete, unapproved or unverif
   }
 });
 
-test('published paper totals are deduplicated and top tiers are cumulative', () => {
+test('accepted and published paper totals are deduplicated and top tiers are cumulative', () => {
   const paper = {id:5,type:'Journal',status:'Published',venue:'Synthetic Journal'};
   const report = summarize([paper,paper,{...paper,id:6,venue:'Unknown'},
     {...paper,id:7,status:'Accepted'}],{journals:[synthetic],public_edition:edition});
-  assert.deepEqual(report.counts,{q1:1,top10:1,top5:1,top1:0,covered:1,total:2,scieVerified:0,scieReviewed:0});
+  assert.deepEqual(report.counts,{q1:2,top10:2,top5:2,top1:0,covered:2,total:3,scieVerified:0,scieReviewed:0});
   assert.equal(report.review.length,1);
-  assert.deepEqual([...report.metricsByPaper.keys()], [5]);
+  assert.deepEqual([...report.metricsByPaper.keys()], [5,7]);
+  assert.deepEqual(report.byStatus,{accepted:1,published:2});
   assert.equal(report.allJournalPapersScie, false);
 });
 
@@ -69,19 +70,24 @@ test('optional rank fields and separate SCIE evidence', () => {
   assert.equal(report.counts.scieReviewed,2);
   assert.equal(report.allJournalPapersScie,false);
   assert.equal(summarize([make(2025)],registry).allJournalPapersScie,true);
+  const accepted = summarize([{...make(2025),status:'Accepted'}],registry);
+  assert.equal(accepted.counts.covered,1);
+  assert.equal(accepted.counts.scieReviewed,0);
+  assert.equal(accepted.allJournalPapersScie,false);
 });
 
 test('zero, partial and full coverage after adding a journal and publication', () => {
   const items = [...fixture.publications,
-    {id:5,catalog_number:'J3',type:'Journal',status:'Published',year:2026,venue:'Synthetic New Journal'}];
+    {id:5,catalog_number:'J3',type:'Journal',status:'Accepted',year:2026,venue:'Synthetic New Journal'}];
   const added = {...synthetic,journal_id:'synthetic-new',official_name:'Synthetic New Journal',aliases:[],issn:null,metrics:[]};
   const summarizeWith = journals => summarize(items,{journals,public_edition:edition});
   assert.equal(summarizeWith([...fixture.registry.journals,added]).counts.covered,0);
-  assert.equal(summarizeWith([synthetic,added]).counts.covered,1);
+  assert.equal(summarizeWith([synthetic,added]).counts.covered,2);
+  assert.deepEqual(summarizeWith([synthetic,added]).review.map(r=>r.status),['no-verified-common-edition']);
   const full = summarizeWith([synthetic,{...added,metrics:fixture.records}]);
-  assert.equal(full.counts.total,2);
-  assert.equal(full.counts.covered,2);
-  assert.deepEqual([...full.metricsByPaper.keys()],[1,5]);
+  assert.equal(full.counts.total,3);
+  assert.equal(full.counts.covered,3);
+  assert.deepEqual([...full.metricsByPaper.keys()],[1,2,5]);
 });
 
 test('common edition change and revision preserve historical selection', () => {

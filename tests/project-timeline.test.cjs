@@ -57,10 +57,9 @@ test('duration notes preserve source precision and count calendar days', () => {
 });
 
 test('new Registry records render through the same card, fallback and timeline routes', {timeout: 45_000}, async () => {
-  const {execFileSync, spawn, spawnSync} = require('node:child_process');
-  const {mkdtempSync, readFileSync, rmSync} = require('node:fs');
-  const {once} = require('node:events');
-  const {tmpdir} = require('node:os');
+  const {execFileSync} = require('node:child_process');
+  const {readFileSync} = require('node:fs');
+  const {withChromium} = require('./chromium-fixture.cjs');
   const {join, resolve} = require('node:path');
   const root = resolve(__dirname, '..');
   const read = file => readFileSync(join(root, file), 'utf8');
@@ -88,105 +87,48 @@ test('new Registry records render through the same card, fallback and timeline r
     'import json, sys', 'from scripts.stage_discoverability import project_list',
     'print(project_list(json.load(sys.stdin)))'
   ].join('\n')], {cwd: root, input: JSON.stringify(fixture), encoding: 'utf8'});
-  const chromium = [process.env.CHROME_BIN, 'google-chrome', 'chromium'].filter(Boolean)
-    .find(command => spawnSync(command, ['--version']).status === 0);
-  assert.ok(chromium, 'Install Chromium or set CHROME_BIN to run the project rendering regression.');
-
   // Materialize only the public page, its production scripts and isolated in-memory data.
-  const dir = mkdtempSync(join(tmpdir(), 'cmlab-project-render-'));
-  let browser;
-  try {
-    const setup = `Date.now = () => Date.parse('2030-06-15T12:00:00Z');
-      window.fetch = async () => ({ok:true, json:async () => (${JSON.stringify(fixture)})});`;
-    const verify = `
-      const equal = (actual, expected) => {
-        if (JSON.stringify(actual) !== JSON.stringify(expected)) throw Error(JSON.stringify({actual,expected}));
-      };
-      const capture = selector => [...document.querySelectorAll(selector)].map(card => ({
-        id: card.id, title: card.querySelector('.project-title').textContent,
-        topics: [...card.querySelectorAll('.project-topic')].map(node => node.textContent),
-        program: card.querySelector('.project-program')?.textContent || ''
-      }));
-      const staticRows = capture('#catalog-static li[id]');
-      window.checkProjectFixture = () => {
-        try {
-          const cards = capture('article.project-card');
-          equal(staticRows, ${JSON.stringify(expected)});
-          equal(cards, staticRows);
-          const funding = document.querySelector('#project-l902');
-          const compute = document.querySelector('#project-p902');
-          equal(funding.querySelector('img.project-logo').alt, 'Synthetic Research Lab');
-          equal(compute.querySelector('.project-organization-name').textContent, 'Synthetic Computing Center');
-          equal(compute.querySelector('img.project-logo'), null);
-          equal(compute.querySelector('.project-keyword-chips li').textContent, 'Scene reconstruction');
-          equal(compute.querySelector('.project-research-keywords p[lang="ko"]').textContent, '장면 복원');
-          equal(compute.querySelector('.project-link').href, 'https://example.org/program');
-          const filters = document.querySelectorAll('.timeline-filters select');
-          filters[1].value = 'P';
-          filters[2].value = 'Compute support';
-          filters[2].dispatchEvent(new Event('change'));
-          equal([...document.querySelectorAll('.timeline-row[data-project]')].map(row => row.dataset.project), ['P902']);
-          equal(document.querySelector('.timeline-project-id').getAttribute('href'), '#project-p902');
-          equal(compute.closest('section').id, 'ongoing-projects');
-          return 'passed';
-        } catch (error) { return error.message + ' · ' + document.querySelector('#projects-status')?.textContent; }
-      };
-    `;
-    const template = read('projects.html').replace(/<script[^>]* src="[^"]+"[^>]*><\/script>/g, '')
-      .replace(/<link\b[^>]*>/g, '')
-      .replace('</body>', () => '<div id="catalog-static">' + fallback + '</div><script>' + setup + '</script><script>' +
-        verify + '</script><script>' + read('assets/js/project-timeline.js') + '</script><script>' +
-        read('assets/js/site.js') + '</script></body>');
-    browser = spawn(chromium, ['--headless', '--no-sandbox', '--disable-dev-shm-usage',
-      '--no-first-run', '--disable-component-update', '--disable-background-networking',
-      '--host-resolver-rules=MAP * ~NOTFOUND', '--remote-debugging-pipe',
-      '--user-data-dir=' + join(dir, 'browser'), 'about:blank'],
-    {stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe']});
-    const input = browser.stdio[3];
-    const output = browser.stdio[4];
-    let sequence = 0;
-    let buffer = '';
-    output.setEncoding('utf8');
-    const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
-      const id = ++sequence;
-      const receive = chunk => {
-        buffer += chunk;
-        let end;
-        while ((end = buffer.indexOf('\0')) >= 0) {
-          const response = JSON.parse(buffer.slice(0, end));
-          buffer = buffer.slice(end + 1);
-          if (response.id !== id) continue;
-          clearTimeout(timeout);
-          output.removeListener('data', receive);
-          if (response.error) reject(Error(response.error.message));
-          else resolve(response.result);
-          break;
-        }
-      };
-      const timeout = setTimeout(() => {
-        output.removeListener('data', receive);
-        reject(Error('Chrome command timed out: ' + method));
-      }, method === 'Target.createTarget' ? 20_000 : 5_000);
-      output.on('data', receive);
-      input.write(JSON.stringify({id, method, params, sessionId}) + '\0');
-    });
-    const {targetId} = await send('Target.createTarget', {url: 'about:blank'});
-    const {sessionId} = await send('Target.attachToTarget', {targetId, flatten: true});
-    const {frameTree} = await send('Page.getFrameTree', {}, sessionId);
-    await send('Page.setDocumentContent', {frameId: frameTree.frame.id, html: template}, sessionId);
-    const result = await send('Runtime.evaluate', {expression: 'window.checkProjectFixture()'}, sessionId);
-    assert.equal(result.result.value, 'passed', result.exceptionDetails?.exception?.description);
-  } finally {
-    if (browser && browser.exitCode === null && browser.signalCode === null) {
-      const exited = once(browser, 'exit');
-      browser.kill();
-      await exited;
-    }
-    try {
-      rmSync(dir, {recursive: true, force: true, maxRetries: 5, retryDelay: 150});
-    } catch (error) {
-      // Chrome helpers can briefly retain their temporary profile after browser exit.
-      if (!['ENOTEMPTY', 'EBUSY'].includes(error.code)) throw error;
-    }
-  }
+  const setup = `Date.now = () => Date.parse('2030-06-15T12:00:00Z');
+    window.fetch = async () => ({ok:true, json:async () => (${JSON.stringify(fixture)})});`;
+  const verify = `
+    const equal = (actual, expected) => {
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) throw Error(JSON.stringify({actual,expected}));
+    };
+    const capture = selector => [...document.querySelectorAll(selector)].map(card => ({
+      id: card.id, title: card.querySelector('.project-title').textContent,
+      topics: [...card.querySelectorAll('.project-topic')].map(node => node.textContent),
+      program: card.querySelector('.project-program')?.textContent || ''
+    }));
+    const staticRows = capture('#catalog-static li[id]');
+    window.checkProjectFixture = () => {
+      try {
+        const cards = capture('article.project-card');
+        equal(staticRows, ${JSON.stringify(expected)});
+        equal(cards, staticRows);
+        const funding = document.querySelector('#project-l902');
+        const compute = document.querySelector('#project-p902');
+        equal(funding.querySelector('img.project-logo').alt, 'Synthetic Research Lab');
+        equal(compute.querySelector('.project-organization-name').textContent, 'Synthetic Computing Center');
+        equal(compute.querySelector('img.project-logo'), null);
+        equal(compute.querySelector('.project-keyword-chips li').textContent, 'Scene reconstruction');
+        equal(compute.querySelector('.project-research-keywords p[lang="ko"]').textContent, '장면 복원');
+        equal(compute.querySelector('.project-link').href, 'https://example.org/program');
+        const filters = document.querySelectorAll('.timeline-filters select');
+        filters[1].value = 'P';
+        filters[2].value = 'Compute support';
+        filters[2].dispatchEvent(new Event('change'));
+        equal([...document.querySelectorAll('.timeline-row[data-project]')].map(row => row.dataset.project), ['P902']);
+        equal(document.querySelector('.timeline-project-id').getAttribute('href'), '#project-p902');
+        equal(compute.closest('section').id, 'ongoing-projects');
+        return 'passed';
+      } catch (error) { return error.message + ' · ' + document.querySelector('#projects-status')?.textContent; }
+    };
+  `;
+  const template = read('projects.html').replace(/<script[^>]* src="[^"]+"[^>]*><\/script>/g, '')
+    .replace(/<link\b[^>]*>/g, '')
+    .replace('</body>', () => '<div id="catalog-static">' + fallback + '</div><script>' + setup + '</script><script>' +
+      verify + '</script><script>' + read('assets/js/project-timeline.js') + '</script><script>' +
+      read('assets/js/site.js') + '</script></body>');
+  const result = await withChromium(render => render(template, 'window.checkProjectFixture()'));
+  assert.equal(result, 'passed');
 });

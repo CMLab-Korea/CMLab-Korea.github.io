@@ -11,9 +11,9 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 if __package__:
-    from .validate_journal_metrics import select_metric
+    from .validate_journal_metrics import journal_match, select_metric
 else:
-    from validate_journal_metrics import select_metric
+    from validate_journal_metrics import journal_match, select_metric
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://cmlab-korea.github.io"
@@ -72,7 +72,7 @@ def selected_work_pools(papers):
             [paper for paper in papers if paper["type"] != "Preprint"][:10])
 
 
-def publication_list(papers):
+def publication_list(papers, registry=None):
     rows = []
     for paper in papers:
         links = []
@@ -80,10 +80,19 @@ def publication_list(papers):
             url = paper.get(field)
             if href(url) and url not in paper.get("unavailable_urls", []):
                 links.append(f'<a href="{href(url)}">{label}</a>')
+        metric_label = ""
+        if registry and paper["type"] == "Journal" and paper["status"] in ("Accepted", "Published"):
+            journals = journal_match(paper, registry["journals"])
+            metric = select_metric(journals[0], registry["public_edition"]) if len(journals) == 1 else None
+            if metric:
+                record, category = metric
+                metric_label = (f' · {record["data_year"]} JCR Data / {record["release_year"]} Release'
+                                f' · IF {record["jif"]:g} · {escape(category["quartile"])}'
+                                f' · Top {category["s2_if_percent"]:g}%')
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
-            f'{escape(paper_credit(paper))}'
+            f'{escape(paper_credit(paper))}{metric_label}'
             + (" · " + " · ".join(links) if links else "") + "</li>"
         )
     return "<ol>" + "\n".join(rows) + "</ol>"
@@ -303,7 +312,7 @@ def stage(site, root=ROOT):
               "preprint": sum(p["type"] == "Preprint" and p["venue_short"] != "Manuscript" for p in papers),
               "manuscripts": read_json(site, "research-output.json")["manuscripts_in_preparation"]}
     fallback = {
-        "publications.html": ("Publication catalog", publication_list(papers)),
+        "publications.html": ("Publication catalog", publication_list(papers, journals)),
         "projects.html": ("Public project records", project_list(projects)),
     }
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

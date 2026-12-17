@@ -228,8 +228,12 @@ def validate_catalog(papers):
         seen_titles.add(norm(title))
         require(all(isinstance(paper.get(key), str) and paper[key].strip()
                     for key in ("venue", "venue_short", "status")), "Missing publication display metadata")
+        if kind in ("Journal", "Conference"):
+            require(paper["status"] in ("Accepted", "Published"), f"{number}: Invalid peer-reviewed publication status")
+        if kind == "Conference":
+            require(re.search(r"['’]\d{2}$", paper["venue_short"].strip()),
+                    f"{number}: Conference venue_short must include the two-digit venue year")
         if kind == "Journal":
-            require(paper["status"] in ("Accepted", "Published"), "Invalid journal publication status")
             require(not re.search(r"(?:['’]\s*\d{2,4}|\b(?:19|20|21)\d{2})\s*\)?$",
                                   paper["venue_short"].strip()),
                     f"{number}: Journal venue_short must omit the year")
@@ -248,7 +252,10 @@ def audit(registry, papers):
         if len(matches) != 1:
             problems.append((paper.get("catalog_number", paper.get("id")), "ambiguous" if matches else "unmatched"))
         else:
-            counts[matches[0]["journal_id"]] += 1
+            journal = matches[0]
+            counts[journal["journal_id"]] += 1
+            if select_metric(journal, edition) is None:
+                problems.append((paper["catalog_number"], "no-verified-common-edition"))
     missing = []
     for journal in journals:
         if select_metric(journal, edition) is None:
@@ -271,7 +278,7 @@ def main():
     print("Missing or incomplete common-edition metrics:", ", ".join(missing) or "none")
     for label, issue in problems:
         print(f"Journal review required for {label}: {issue}")
-    return bool(problems)
+    return any(issue != "no-verified-common-edition" for _, issue in problems)
 
 
 if __name__ == "__main__":

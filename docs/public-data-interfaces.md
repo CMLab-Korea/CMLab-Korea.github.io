@@ -14,6 +14,8 @@ For Excel, LaTeX CV, Overleaf, PPTX and reports, obtain publication rows from th
 
 Historical URLs in the repository's editorial fields and media manifest document earlier verification and migration. Pages omits retired source references from the published projection and rejects any surviving retired host or Google Sites image endpoint. Current collaborator profile and workshop links hosted independently on Google Sites remain valid use cases. The Website's local media URL aliases are preserved from the manifest.
 
+The [Publication Lifecycle contract](publication-lifecycle.md) governs Catalog transitions and derived output verification. Common-edition JCR display includes Accepted and Published journals. SCIE at Publication uses separate verified evidence for the final publication year.
+
 ## CMLab OS publication join
 
 Read the public Website Catalog and join by its numeric `id`. This ID survives a transition from U to C/J. Display `short` (fall back to `title`), `type`, `status`, `catalog_number`, `venue` and `venue_short`. `accepted_on` is optional and comes from an approved publication acceptance news entry. Keep dates at the precision supplied.

@@ -48,12 +48,15 @@ def update_catalog(papers, news):
             if entry["category"] != "Publication" or update["id"] not in by_id:
                 raise ValueError(f"Invalid publication news update for ID {update['id']}")
             paper = by_id[update["id"]]
+            acceptance = update.get("acceptance")
             for field in LINK_FIELDS:
+                if field == "venue_url" and acceptance and paper.get("status") == "Published" and paper.get("venue_url"):
+                    continue
                 if field in update:
                     if not public_url(update[field]):
                         raise ValueError(f"Invalid {field} for {paper['title']}")
                     paper[field] = update[field]
-            if acceptance := update.get("acceptance"):
+            if acceptance:
                 kind = acceptance["type"]
                 if kind not in TYPES or not acceptance["venue"].strip() or not acceptance["venue_short"].strip():
                     raise ValueError(f"Invalid acceptance venue for {paper['title']}")
@@ -65,10 +68,11 @@ def update_catalog(papers, news):
                     print(f"{paper['catalog_number']} · {paper['title']} · {acceptance['venue_short']}")
                 elif paper["type"] != kind:
                     raise ValueError(f"Acceptance changes the type of an already numbered paper: {paper['title']}")
-                status = "Published" if paper.get("venue_url") or paper.get("status") == "Published" else "Accepted"
-                paper.update(type=kind, status=status, venue=acceptance["venue"],
-                             venue_short=acceptance["venue_short"], year=acceptance["year"],
-                             accepted_on=entry["date"])
+                # Replaying the acceptance event must preserve publisher-confirmed metadata.
+                if paper.get("status") != "Published":
+                    paper.update(type=kind, status="Accepted", venue=acceptance["venue"],
+                                 venue_short=acceptance["venue_short"], year=acceptance["year"])
+                paper["accepted_on"] = entry["date"]
                 promoted[paper["id"]] = len(promoted) + 1
 
     preprints = [paper for paper in papers if paper["type"] == "Preprint"]
