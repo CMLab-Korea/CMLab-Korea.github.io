@@ -230,6 +230,9 @@ def validate_catalog(papers):
                     for key in ("venue", "venue_short", "status")), "Missing publication display metadata")
         if kind == "Journal":
             require(paper["status"] in ("Accepted", "Published"), "Invalid journal publication status")
+            require(not re.search(r"(?:['’]\s*\d{2,4}|\b(?:19|20|21)\d{2})\s*\)?$",
+                                  paper["venue_short"].strip()),
+                    f"{number}: Journal venue_short must omit the year")
 
 
 def audit(registry, papers):
