@@ -383,7 +383,7 @@
       const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
       const categories = ['All', 'Publication', 'Award', 'People', 'Event'];
       const entries = items.filter(item => categories.includes(item.category))
-        .sort((a, b) => b.date.slice(0, 7).localeCompare(a.date.slice(0, 7)));
+        .sort((a, b) => b.date.localeCompare(a.date));
 
       function categoryIcon(category) {
         const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -427,15 +427,14 @@
         let currentYear;
         let list;
         for (const entry of visible) {
-          const [year, month, day] = entry.date.split('-');
+          const [year, month] = entry.date.split('-');
           if (year !== currentYear) {
             currentYear = year;
             list = node('ul', 'news-year-list');
             news.append(node('h3', 'news-year', year), list);
           }
           const item = node('li', 'news-item');
-          const dateParts = entry.show_day && day ? [month, day, year] : [month, year];
-          const time = node('time', '', dateParts.join('/'));
+          const time = node('time', '', month + '/' + year);
           time.dateTime = entry.date;
           const category = node('span', 'news-category', entry.category);
           category.prepend(categoryIcon(entry.category));
