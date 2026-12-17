@@ -357,4 +357,7 @@ def stage(site, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site-dir", type=Path, required=True)
-    stage(parser.parse_args().site_dir)
+    site = parser.parse_args().site_dir
+    stage(site)
+    from index_site_media import check_active_site_links
+    check_active_site_links(site)

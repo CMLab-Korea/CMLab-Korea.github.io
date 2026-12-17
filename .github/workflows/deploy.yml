@@ -41,10 +41,6 @@ jobs:
           mkdir _site
           cp -r -- *.html assets data robots.txt .nojekyll _site/
           install -D -- ko/index.html _site/ko/index.html
-      - name: Stage search metadata and public catalog markup
-        run: |
-          python3 -B -m unittest discover -s tests -p test_discoverability.py
-          python3 -B scripts/stage_discoverability.py --site-dir _site
       - name: Set up media preview tools
         run: |
           packages=()
@@ -61,6 +57,10 @@ jobs:
           fi
       - name: Index paper, gallery and profile media
         run: python3 scripts/index_site_media.py --for-deploy --site-dir _site >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage search metadata and public catalog markup
+        run: |
+          python3 -B -m unittest discover -s tests -p test_discoverability.py
+          python3 -B scripts/stage_discoverability.py --site-dir _site
       - id: upload
         uses: actions/upload-pages-artifact@v5
         with:

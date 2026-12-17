@@ -297,14 +297,18 @@ def check_staged_site_links():
         if public_record != record:
             save(path, public_record)
 
+    check_active_site_links(ROOT)
+
+
+def check_active_site_links(site):
     text_suffixes = {".html", ".js", ".css", ".json", ".svg", ".xml", ".txt"}
-    for path in ROOT.rglob("*"):
+    for path in site.rglob("*"):
         if path.is_file() and path.suffix.lower() in text_suffixes:
             source = path.read_text(encoding="utf-8")
             if RETIRED_SITE.search(source) or SITES_IMAGE.search(source):
-                raise ValueError(f"Retired CMLab site reference in {path.relative_to(ROOT)}")
+                raise ValueError(f"Retired CMLab site reference in {path.relative_to(site)}")
             if "cmlab-web-assets/data/publication-stats.js" in source:
-                raise ValueError(f"Derived publication statistics feed in {path.relative_to(ROOT)}")
+                raise ValueError(f"Derived publication statistics feed in {path.relative_to(site)}")
 
 
 if __name__ == "__main__":
