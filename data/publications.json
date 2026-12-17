@@ -19,7 +19,7 @@
     "teaser": "https://cmlab-korea.github.io/OTTER/hero-otter.webp",
     "teaser_alt": "OTTER restoration result for the degraded building facade",
     "use_current_collaborator_affiliations": true,
-    "catalog_number": "U17",
+    "catalog_number": "U16",
     "media_folder": "01 Preprints and Under Review/001 [U17] OTTER - One-Step Teacher-Free Image Restoration via Nonparametric Score Distillation",
     "arxiv_revision": "https://arxiv.org/abs/2611.40957v2",
     "additional_links": [
@@ -79,7 +79,7 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/002 [U16] Self-Geometry - GT-Free and Plug-and-Play Test-Time Adaptation for Geometrically Consistent 3D Vision Foundation Models",
-    "catalog_number": "U16",
+    "catalog_number": "U15",
     "arxiv_revision": "https://arxiv.org/abs/2608.10708v3",
     "additional_links": [
       {
@@ -113,7 +113,7 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/003 [U15] STLoD-GS - Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
-    "catalog_number": "U15",
+    "catalog_number": "U14",
     "project_url": "https://cmlab-korea.github.io/STLoD-GS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-STLoD-GS",
@@ -150,7 +150,7 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/004 [U14] PerturbGS - Fast and Scalable Gaussian Splatting via Camera Perturbations",
-    "catalog_number": "U14",
+    "catalog_number": "U13",
     "project_url": "https://cmlab-korea.github.io/PerturbGS/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/PerturbGS",
@@ -184,7 +184,7 @@
     "listed_on": "2026-11-24",
     "use_current_collaborator_affiliations": true,
     "media_folder": "01 Preprints and Under Review/005 [U13] DOMINO - A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing",
-    "catalog_number": "U13",
+    "catalog_number": "U12",
     "project_url": "https://cmlab-korea.github.io/DOMINO/",
     "release_evidence": {
       "project_url": "https://github.com/CMLab-Korea/arXiv-DOMINO",
@@ -259,7 +259,7 @@
       "princeton"
     ],
     "media_folder": "01 Preprints and Under Review/006 [U12] CHIMERA - Adaptive Cache Injection and Semantic Anchor Prompting for Zero-shot Image Morphing with Morphing-oriented Metric",
-    "catalog_number": "U12",
+    "catalog_number": "U11",
     "summary_ko": "별도 예제 학습 없이 두 이미지 사이를 자연스럽게 변형하는 방법과 평가 기준을 제안한 연구입니다."
   },
   {
@@ -307,7 +307,7 @@
     "project_url": "https://cmlab-korea.github.io/DiTTo/",
     "code_url": "https://github.com/CMLab-Korea/DiTTo-arxiv",
     "media_folder": "01 Preprints and Under Review/007 [U11] DiTTo - Scalable Order-aware All-in-One Image Restoration Agent",
-    "catalog_number": "U11",
+    "catalog_number": "U10",
     "arxiv_revision": "https://arxiv.org/abs/2605.30915v2",
     "additional_links": [
       {
@@ -369,7 +369,7 @@
       "adobe"
     ],
     "media_folder": "01 Preprints and Under Review/008 [U10] Chameleon - Style-Content Disentangled Framework for Cross-Domain Object Compositing",
-    "catalog_number": "U10",
+    "catalog_number": "U9",
     "arxiv_revision": "https://arxiv.org/abs/2606.01079v3",
     "additional_links": [
       {
@@ -431,59 +431,8 @@
       "adobe"
     ],
     "media_folder": "01 Preprints and Under Review/009 [U9] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content",
-    "catalog_number": "U9",
-    "summary_ko": "참조 정보를 활용해 AI 생성 콘텐츠의 해상도와 세부 품질을 개선하는 연구입니다."
-  },
-  {
-    "id": 34,
-    "short": "SEAL",
-    "title": "SEAL: Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
-    "year": 2026,
-    "venue": "Preprint / Under Review",
-    "type": "Preprint",
-    "area": "Generative & Agentic Visual AI",
-    "status": "Preprint / Under Review",
-    "venue_short": "Preprint",
-    "teaser": "assets/media/publications/01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
-    "teaser_video": "",
-    "authors": "Changhyun Roh, Yonghyun Jeong, Jonghyun Lee, Chanho Eom† and Jihyong Oh†",
-    "affiliations": [],
-    "metadata_reviewed": true,
-    "areas": [
-      "Generative & Agentic Visual AI"
-    ],
-    "source_url": "https://cmlab.cau.ac.kr/publications",
-    "source_links": [
-      {
-        "label": "arXiv2026",
-        "url": "https://arxiv.org/abs/2604.26883"
-      },
-      {
-        "label": "Project Page",
-        "url": "https://cmlab-korea.github.io/SEAL/"
-      }
-    ],
-    "source_media": [
-      {
-        "tag": "img",
-        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQd-_zS0LPjA7Phe1fITvg8jayIYKK-Mft0yAhzQp7KupMJwAk-bnZj8TzJAC2hmR3EPUABwOaxWwWmppD2s84IA8T8FW0l3qk75BQqSFv8I8ZmLpHNdjB9ByDeFvVBp66vVYGfV2vCuRmUt1tJ3Jp4BWUSFAVyiTNnSk5GPnmfriD-3TrLod0FJY44PsRSERBrVhaetc_GWRgShvsgD3BaRitySCYfcaVe1pMFRHVs=w1280",
-        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQd-_zS0LPjA7Phe1fITvg8jayIYKK-Mft0yAhzQp7KupMJwAk-bnZj8TzJAC2hmR3EPUABwOaxWwWmppD2s84IA8T8FW0l3qk75BQqSFv8I8ZmLpHNdjB9ByDeFvVBp66vVYGfV2vCuRmUt1tJ3Jp4BWUSFAVyiTNnSk5GPnmfriD-3TrLod0FJY44PsRSERBrVhaetc_GWRgShvsgD3BaRitySCYfcaVe1pMFRHVs=w1280"
-      }
-    ],
-    "arxiv_url": "https://arxiv.org/abs/2604.26883",
-    "project_url": "https://cmlab-korea.github.io/SEAL/",
-    "source_affiliations": "Naver Cloud,Lunit Inc.",
-    "organizations": [
-      "naver-cloud",
-      "lunit"
-    ],
-    "media_folder": "01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
     "catalog_number": "U8",
-    "arxiv_revision": "https://arxiv.org/abs/2604.26883v2",
-    "release_evidence": {
-      "arxiv_revision": "https://arxiv.org/abs/2604.26883v2"
-    },
-    "summary_ko": "단일 이미지로 의미를 반영한 맞춤 스티커를 생성하는 방법과 스티커 데이터셋을 제안합니다."
+    "summary_ko": "참조 정보를 활용해 AI 생성 콘텐츠의 해상도와 세부 품질을 개선하는 연구입니다."
   },
   {
     "id": 35,
@@ -781,6 +730,58 @@
     ],
     "media_folder": "01 Preprints and Under Review/017 [U1] Training-free Style Control and Style Fidelity Metric for Text-Image Manipulation",
     "catalog_number": "U1"
+  },
+  {
+    "id": 34,
+    "short": "SEAL",
+    "title": "SEAL: Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
+    "year": 2026,
+    "venue": "Neurocomputing",
+    "type": "Journal",
+    "area": "Generative & Agentic Visual AI",
+    "status": "Accepted",
+    "venue_short": "Neurocomputing",
+    "teaser": "assets/media/publications/01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
+    "teaser_video": "",
+    "authors": "Changhyun Roh, Yonghyun Jeong, Jonghyun Lee, Chanho Eom† and Jihyong Oh†",
+    "affiliations": [],
+    "metadata_reviewed": true,
+    "areas": [
+      "Generative & Agentic Visual AI"
+    ],
+    "source_url": "https://cmlab.cau.ac.kr/publications",
+    "source_links": [
+      {
+        "label": "arXiv2026",
+        "url": "https://arxiv.org/abs/2604.26883"
+      },
+      {
+        "label": "Project Page",
+        "url": "https://cmlab-korea.github.io/SEAL/"
+      }
+    ],
+    "source_media": [
+      {
+        "tag": "img",
+        "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQd-_zS0LPjA7Phe1fITvg8jayIYKK-Mft0yAhzQp7KupMJwAk-bnZj8TzJAC2hmR3EPUABwOaxWwWmppD2s84IA8T8FW0l3qk75BQqSFv8I8ZmLpHNdjB9ByDeFvVBp66vVYGfV2vCuRmUt1tJ3Jp4BWUSFAVyiTNnSk5GPnmfriD-3TrLod0FJY44PsRSERBrVhaetc_GWRgShvsgD3BaRitySCYfcaVe1pMFRHVs=w1280",
+        "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQd-_zS0LPjA7Phe1fITvg8jayIYKK-Mft0yAhzQp7KupMJwAk-bnZj8TzJAC2hmR3EPUABwOaxWwWmppD2s84IA8T8FW0l3qk75BQqSFv8I8ZmLpHNdjB9ByDeFvVBp66vVYGfV2vCuRmUt1tJ3Jp4BWUSFAVyiTNnSk5GPnmfriD-3TrLod0FJY44PsRSERBrVhaetc_GWRgShvsgD3BaRitySCYfcaVe1pMFRHVs=w1280"
+      }
+    ],
+    "arxiv_url": "https://arxiv.org/abs/2604.26883",
+    "project_url": "https://cmlab-korea.github.io/SEAL/",
+    "source_affiliations": "Naver Cloud,Lunit Inc.",
+    "organizations": [
+      "naver-cloud",
+      "lunit"
+    ],
+    "media_folder": "01 Preprints and Under Review/010 [U8] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset",
+    "catalog_number": "J9",
+    "arxiv_revision": "https://arxiv.org/abs/2604.26883v2",
+    "release_evidence": {
+      "arxiv_revision": "https://arxiv.org/abs/2604.26883v2"
+    },
+    "summary_ko": "단일 이미지로 의미를 반영한 맞춤 스티커를 생성하는 방법과 스티커 데이터셋을 제안합니다.",
+    "accepted_on": "2026-12-17"
   },
   {
     "id": 1,

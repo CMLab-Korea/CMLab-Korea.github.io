@@ -10,6 +10,11 @@ import unicodedata
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
+if __package__:
+    from .validate_journal_metrics import select_metric
+else:
+    from validate_journal_metrics import select_metric
+
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://cmlab-korea.github.io"
 PAGES = {
@@ -24,8 +29,8 @@ PAGES = {
     "teaching.html": ("Computer Vision & AI Teaching | CMLab", "Explore publicly listed courses and teaching activities by Prof. Jihyong Oh at Chung-Ang University."),
 }
 DEPENDENCIES = {
-    "ko/index.html": ["data/publications.json"],
-    "index.html": ["data/publications.json", "data/news.json", "data/institutions.json", "data/collaborators.json"],
+    "ko/index.html": ["data/publications.json", "data/news.json"],
+    "index.html": ["data/publications.json", "data/news.json", "data/journals.json", "data/institutions.json", "data/collaborators.json"],
     "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json"],
     "projects.html": ["data/projects.json"],
     "people.html": ["data/people.json", "data/collaborators.json", "data/institutions.json", "data/publications.json"],
@@ -119,6 +124,37 @@ def localized_feature_card(paper):
         f'<p class="feature-venue" lang="en">{venue}</p>'
         f'<p class="feature-title" lang="en">{title}</p>{description}{link_area}</article>'
     )
+
+
+def recent_updates(items, journals, *, language):
+    field = "headline_ko" if language == "ko" else "headline"
+    registry = {journal["journal_id"]: journal for journal in journals["journals"]}
+    rows = []
+    entries = sorted(items, key=lambda entry: entry["date"][:7], reverse=True)
+    for entry in (entry for entry in entries if entry.get(field)):
+        parts = entry[field] if isinstance(entry[field], list) else [entry[field]]
+        headline = []
+        for part in parts:
+            if isinstance(part, str):
+                headline.append(escape(part))
+            elif identifier := part.get("journal_metric"):
+                journal = registry.get(identifier)
+                metric = journal and select_metric(journal, journals["public_edition"])
+                if metric:
+                    headline.append(f' (IF: {metric[0]["jif"]:g})')
+            else:
+                label = escape(part["text"])
+                link = href(part.get("url"))
+                headline.append(f'<a href="{link}">{label}</a>' if link else f'<strong>{label}</strong>')
+        date = escape(entry["date"])
+        category = escape("논문" if language == "ko" and entry["category"] == "Publication" else entry["category"])
+        display_date = date[5:].replace("-", "/")
+        rows.append(f'<li class="news-item"><time datetime="{date}">{display_date}</time>'
+                    f'<span class="news-category">{category}</span>'
+                    f'<p class="news-headline">{"".join(headline)}</p></li>')
+        if len(rows) == 10:
+            break
+    return '<ul class="news-year-list">' + "".join(rows) + '</ul>' if rows else ""
 
 
 def shared_footer(site):
@@ -258,6 +294,13 @@ def last_modified(root, dependencies):
 def stage(site, root=ROOT):
     papers = read_json(site, "publications.json")
     projects = read_json(site, "projects.json")
+    news = read_json(site, "news.json")
+    journals = read_json(site, "journals.json")
+    conferences = sum(p["type"] == "Conference" for p in papers)
+    journal_count = sum(p["type"] == "Journal" for p in papers)
+    counts = {"conference": conferences, "journal": journal_count, "total": conferences + journal_count,
+              "preprint": sum(p["type"] == "Preprint" and p["venue_short"] != "Manuscript" for p in papers),
+              "manuscripts": read_json(site, "research-output.json")["manuscripts_in_preparation"]}
     fallback = {
         "publications.html": ("Publication catalog", publication_list(papers)),
         "projects.html": ("Public project records", project_list(projects)),
@@ -267,11 +310,25 @@ def stage(site, root=ROOT):
         page = site / name
         url, tags = metadata_for(name, title, description)
         html = contents(page.read_text(), title, description, tags + "\n" + semantic_markup(url, title, description, name, papers))
+        if name in {"index.html", "ko/index.html", "publications.html"}:
+            html = re.sub(r'(<(?:strong|span) data-stat="([a-z_]+)">)[^<]*(</(?:strong|span)>)',
+                          lambda match: f"{match[1]}{counts[match[2]]}{match[3]}"
+                          if match[2] in counts else match[0], html)
         if name == "ko/index.html":
             initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
             marker = '<div class="feature-grid" id="featured-work"></div>'
             html = html.replace(marker, marker[:-6] + '\n'.join(map(localized_feature_card, initial)) + '</div>', 1)
+            updates = recent_updates(news, journals, language="ko")
+            if updates:
+                html = html.replace('<!-- localized-recent-updates -->',
+                    '<section class="section-wrap large-section" aria-labelledby="ko-updates">'
+                    '<div class="section-title-block"><h2 id="ko-updates">최근 소식</h2></div>'
+                    + updates + '</section>', 1)
             html = html.replace('<!-- common-footer -->', shared_footer(site), 1)
+        if name == "index.html":
+            placeholder = '<p class="muted">Loading research news…</p>'
+            updates = recent_updates(news, journals, language="en")
+            html = html.replace(placeholder, updates or placeholder, 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)

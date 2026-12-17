@@ -14,7 +14,26 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stage_discoverability import PAGES, localized_feature_card, publication_list, read_json, representative_papers, selected_work_pools, stage
 
 
+from sync_publications import update_catalog
+
+
 class DiscoverabilityTest(unittest.TestCase):
+    def test_accepted_journal_update_preserves_catalog_and_links(self):
+        papers = read_json(ROOT, "publications.json")
+        news = read_json(ROOT, "news.json")
+        original = json.loads(json.dumps(papers))
+        sections = update_catalog(papers, news)
+        self.assertEqual(sections[0] + sections[1], original)
+        numbers = sorted(int(p["catalog_number"][1:]) for p in sections[0])
+        self.assertEqual(numbers, list(range(1, len(sections[0]) + 1)))
+        seal = next(p for p in papers if p["id"] == 34)
+        self.assertEqual((seal["catalog_number"], seal["type"], seal["status"], seal["accepted_on"]),
+                         ("J9", "Journal", "Accepted", "2026-12-17"))
+        self.assertFalse(seal.get("venue_url"))
+        self.assertTrue((ROOT / seal["teaser"]).is_file())
+        self.assertEqual(seal["arxiv_url"], "https://arxiv.org/abs/2604.26883")
+        self.assertEqual(seal["project_url"], "https://cmlab-korea.github.io/SEAL/")
+
     def test_localized_feature_venue_matches_selected_work_rules(self):
         paper = {"id": 1, "title": "A Paper", "venue": "Conference", "year": 2026, "status": "Published"}
         cases = (
@@ -101,9 +120,15 @@ class DiscoverabilityTest(unittest.TestCase):
             self.assertIn("Microdegree Education / 마이크로디그리 교육", anchor)
             p2 = projects.split('id="project-p2"', 1)[1].split("</li>", 1)[0]
             self.assertIn('<p class="project-topic">머신러닝', p2)
-            for project_id in ("l9", "p4"):
-                record = projects.split(f'id="project-{project_id}"', 1)[1].split("</li>", 1)[0]
-                self.assertNotIn('class="project-program"', record)
+            l9 = projects.split('id="project-l9"', 1)[1].split("</li>", 1)[0]
+            self.assertNotIn('class="project-program"', l9)
+            p4 = projects.split('id="project-p4"', 1)[1].split("</li>", 1)[0]
+            self.assertIn("중앙대학교 가상융합대학원", p4)
+            self.assertIn("Graduate School of Virtual Convergence", p4)
+            self.assertIn('href="https://meta.cau.ac.kr/"', p4)
+            self.assertNotIn('class="project-topic"', p4)
+            self.assertIn('datetime="2026-12-17"', (site / "index.html").read_text())
+            self.assertIn('id="ko-updates"', (site / "ko/index.html").read_text())
             self.assertEqual(anchor.count("formerly RISE"), 1)
             self.assertIn('href="https://cauanchor.cau.ac.kr/about.php?mid=m01_02"', anchor)
             self.assertIn("중앙대학교 앵커사업단", anchor)
