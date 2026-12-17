@@ -1,5 +1,49 @@
 [
   {
+    "date": "2026-12-17",
+    "category": "Publication",
+    "show_day": true,
+    "headline": [
+      "One paper (",
+      {
+        "text": "SEAL",
+        "url": "https://cmlab-korea.github.io/SEAL/"
+      },
+      ") has been accepted to ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "."
+    ],
+    "headline_ko": [
+      {
+        "text": "SEAL",
+        "url": "https://cmlab-korea.github.io/SEAL/"
+      },
+      " 논문의 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      " 게재가 승인되었습니다."
+    ],
+    "publication_updates": [
+      {
+        "id": 34,
+        "acceptance": {
+          "type": "Journal",
+          "venue": "Neurocomputing",
+          "venue_short": "Neurocomputing",
+          "year": 2026
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-09",
     "category": "Publication",
     "headline": [

@@ -116,7 +116,7 @@
     putStat('conference', conferences);
     putStat('journal', journals);
     putStat('total', conferences + journals);
-    putStat('preprint', papers.filter(paper => paper.type === 'Preprint').length);
+    putStat('preprint', papers.filter(paper => paper.type === 'Preprint' && paper.venue_short !== 'Manuscript').length);
     if (page === 'home' && globalThis.CMLabJournalMetrics) {
       publicationJournalReport(papers).catch(() => { /* Keep the ordinary journal label. */ });
     }
@@ -377,7 +377,10 @@
     const filters = $('#news-filters');
     const more = $('#news-more');
     const initialNewsCount = 10;
-    getData('news.json').then(items => {
+    getData('news.json').then(async items => {
+      const hasJournalMetrics = items.some(item => Array.isArray(item.headline)
+        && item.headline.some(part => part.journal_metric));
+      const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
       const categories = ['All', 'Publication', 'Award', 'People', 'Event'];
       const entries = items.filter(item => categories.includes(item.category))
         .sort((a, b) => b.date.slice(0, 7).localeCompare(a.date.slice(0, 7)));
@@ -399,6 +402,10 @@
         for (const part of Array.isArray(parts) ? parts : [parts]) {
           if (typeof part === 'string') {
             headline.append(part);
+          } else if (part.journal_metric) {
+            const journal = registry?.journals.find(row => row.journal_id === part.journal_metric);
+            const selected = journal && globalThis.CMLabJournalMetrics?.select(journal, registry.public_edition);
+            if (selected) headline.append(` (IF: ${selected.record.jif})`);
           } else if (part.url) {
             const link = node('a', '', part.text);
             link.href = safeURL(part.url);

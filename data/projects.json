@@ -597,11 +597,15 @@
       ],
       "start": "2024-07",
       "end": "2029-12",
-      "title": "메타버스 융합대학원 (중앙대학교)",
+      "title": "중앙대학교 가상융합대학원",
       "programs": [
-        "메타버스 융합대학원"
+        "Graduate School of Virtual Convergence"
       ],
       "research_keywords": [
+        {
+          "en": "Virtual Convergence",
+          "ko": "가상융합"
+        },
         {
           "en": "Metaverse",
           "ko": "메타버스"
@@ -614,7 +618,8 @@
           "en": "Interdisciplinary metaverse training",
           "ko": "메타버스 융합 인재 양성"
         }
-      ]
+      ],
+      "url": "https://meta.cau.ac.kr/"
     },
     {
       "id": "P3",
