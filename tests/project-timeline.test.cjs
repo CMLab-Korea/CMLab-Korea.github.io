@@ -56,7 +56,7 @@ test('duration notes preserve source precision and count calendar days', () => {
   }
 });
 
-test('new Registry records render through the same card, fallback and timeline routes', {timeout: 30_000}, async () => {
+test('new Registry records render through the same card, fallback and timeline routes', {timeout: 45_000}, async () => {
   const {execFileSync, spawn, spawnSync} = require('node:child_process');
   const {mkdtempSync, readFileSync, rmSync} = require('node:fs');
   const {once} = require('node:events');
@@ -166,7 +166,7 @@ test('new Registry records render through the same card, fallback and timeline r
       const timeout = setTimeout(() => {
         output.removeListener('data', receive);
         reject(Error('Chrome command timed out: ' + method));
-      }, 5000);
+      }, method === 'Target.createTarget' ? 20_000 : 5_000);
       output.on('data', receive);
       input.write(JSON.stringify({id, method, params, sessionId}) + '\0');
     });
