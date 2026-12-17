@@ -39,4 +39,16 @@ Before approval, verify the source and permissible public fields. Inspect the ex
 
 Run the Python and Node suites, Catalog/JCR validation and Pages Input Boundary. Pages Packaging and JCR Validation exercise structured transitions and browser behavior with local fixture data. Review missing Edition diagnostics. An unmatched or ambiguous identity must be resolved in the Registry. Registry fetch/evaluation failures preserve basic cards and log a distinct browser diagnostic.
 
-After merge, verify the Pages run and the public JSON, card anchor, badge and popover, Overview, both homepages, Research Network and static fallback. Check the extant Web Assets feed when aggregate counts change. If browser infrastructure times out, inspect the job and retry the same checks. If data or output differ, correct the source and rerun the relevant CI before deploying the correction. Keep the last successful deployment as the verification baseline until the public result matches.
+After merge, verify the Pages run and the public JSON, card anchor, badge and popover, Overview, both homepages, Research Network and static fallback. If browser infrastructure times out, inspect the job and retry the same checks. If data or output differ, correct the source and rerun the relevant CI before deploying the correction. Keep the last successful deployment as the verification baseline until the public result matches.
+
+### Close out external publication statistics
+
+When a Catalog change affects the [Publication Statistics snapshot](public-data-interfaces.md), complete this check as part of the approved publication work without waiting for a separate PI instruction.
+
+1. Confirm that Website Pages deployed successfully and that the live Catalog yields the expected counts under the existing type-based policy.
+2. Compare those counts with both `data/publication-stats.js` on Web Assets `main` and the public JS feed. If both already match, no refresh is needed.
+3. If the Web Assets snapshot is stale and no sync has started since the Website deployment, the feed is waiting for its scheduled refresh. Run the existing [Sync CMLab publication statistics workflow](https://github.com/CMLab-Korea/cmlab-web-assets/actions/workflows/update-publication-stats.yml) manually on `main`. If a post-deployment run is already in progress, wait for its result. The six-hour schedule remains in place.
+4. If sync fails, inspect the run logs, address the recorded cause within the approved scope and retry the existing workflow. A successful run with stale repository data calls for checking the Catalog served at fetch time and the workflow's count output. If only the public feed is stale, check the Web Assets Pages build for the updated snapshot commit and wait for the published response.
+5. Close the lifecycle once the live Website Catalog, Web Assets `main` and public feed agree. Record the Website deployment completion, the sync and Web Assets Pages run links when applicable, and the UTC time the live feed was verified.
+
+If permissions or a service outage block sync or verification, keep the successful Website deployment in place. Report external synchronization as pending with the observed failure and the steps to resume from the last verified stage.
