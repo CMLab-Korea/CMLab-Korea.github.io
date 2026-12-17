@@ -11,13 +11,25 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, localized_feature_card, publication_list, read_json, representative_papers, selected_work_pools, stage
+from stage_discoverability import PAGES, localized_feature_card, publication_list, read_json, recent_updates, representative_papers, selected_work_pools, stage
 
 
 from sync_publications import update_catalog
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_recent_updates_uses_month_label_and_exact_date_order_in_both_languages(self):
+        dates = ["2026-12", "2026-12-03", "2026-12-17", "2026-11-30"]
+        entries = [{"date": date, "category": "Publication", "headline": date,
+                    "headline_ko": date, "show_day": True} for date in dates]
+        rows = [
+            ("2026-12-17", "12/2026"), ("2026-12-03", "12/2026"), ("2026-12", "12/2026"),
+            ("2026-11-30", "11/2026")]
+        for language in ("en", "ko"):
+            with self.subTest(language=language):
+                markup = recent_updates(entries, {"journals": []}, language=language)
+                self.assertEqual(re.findall(r'<time datetime="([^"]+)">([^<]+)</time>', markup), rows)
+
     def test_accepted_journal_update_preserves_catalog_and_links(self):
         papers = read_json(ROOT, "publications.json")
         news = read_json(ROOT, "news.json")

@@ -130,7 +130,7 @@ def recent_updates(items, journals, *, language):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     rows = []
-    entries = sorted(items, key=lambda entry: entry["date"][:7], reverse=True)
+    entries = sorted(items, key=lambda entry: entry["date"], reverse=True)
     for entry in (entry for entry in entries if entry.get(field)):
         parts = entry[field] if isinstance(entry[field], list) else [entry[field]]
         headline = []
@@ -148,7 +148,8 @@ def recent_updates(items, journals, *, language):
                 headline.append(f'<a href="{link}">{label}</a>' if link else f'<strong>{label}</strong>')
         date = escape(entry["date"])
         category = escape("논문" if language == "ko" and entry["category"] == "Publication" else entry["category"])
-        display_date = date[5:].replace("-", "/")
+        year, month, *_ = date.split("-")
+        display_date = f"{month}/{year}"
         rows.append(f'<li class="news-item"><time datetime="{date}">{display_date}</time>'
                     f'<span class="news-category">{category}</span>'
                     f'<p class="news-headline">{"".join(headline)}</p></li>')

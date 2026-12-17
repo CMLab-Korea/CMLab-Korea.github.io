@@ -24,6 +24,14 @@ For collaboration IDs explicitly recorded on the publication, take the union of 
 
 Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` with the previous public snapshot for that ID. `media_folder` is relative to `assets/media/publications/`. A folder or number can also change when the catalog is reordered. Treat a new `accepted_on` paired with the approved type transition as the acceptance signal. Keep any private mapping and Drive synchronization in CMLab OS.
 
+## News registration and publication venue policy
+
+Store the most precise confirmed date in `data/news.json`. Use `YYYY-MM-DD` for a confirmed day and `YYYY-MM` for a month-only record. Recent Updates displays `MM/YYYY` on both homepages and in the static fallback. Keep the original value in `datetime`. Sort newest first by the stored ISO date. Dated entries appear first within a month, followed by month-only entries in their original order. Use the existing linked headline structure and connect acceptance news to the existing publication ID through `publication_updates`.
+
+For new or updated Catalog records, use conference abbreviations with a two-digit venue year in `venue_short`, such as `CVPR'26`, `ICCV'27`, `ECCV'26` or `NeurIPS'26`. For journals, use the established short journal name without a year, such as `Neurocomputing`, `IEEE TPAMI`, `IEEE TIP` or `ACM CSUR`. Use `Preprint` for publicly listed preprints and keep the Catalog's existing `Manuscript` label for manuscript entries. Preserve valid historical labels unless an approved record update requires a change.
+
+Keep the verified acceptance date in `accepted_on`. An Accepted journal record can retain the provisional catalog year while the publication year is pending. For SEAL, ID 34 stays Accepted with `accepted_on: 2026-12-17` and current catalog year 2026. When the official publisher record appears, update the same ID to Published and enter the verified publication year, DOI, volume, article number and other confirmed metadata.
+
 ## Project duration display
 
 [Project Registry](https://cmlab-korea.github.io/data/projects.json) remains the public input for Projects and CMLab OS. The page uses its existing project IDs, role, support type and dates. Dashboard counts and duration percentages are computed in the browser.
