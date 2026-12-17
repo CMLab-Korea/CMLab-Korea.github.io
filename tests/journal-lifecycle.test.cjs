@@ -34,6 +34,7 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
         const folder = join(dir, state);
         const json = Object.fromEntries(['publications', 'news', 'journals', 'research-output'].map(key =>
           [key, JSON.parse(read(join(folder, 'data', key + '.json')))]));
+        json.news.push({date: '2026-12-17', category: 'Service', headline: 'Synthetic service announcement'});
         const papers = json.publications;
         const journal = papers.find(p => p.id === 101);
         assert.equal(journal.status, state === 'accepted' ? 'Accepted' : 'Published');
@@ -91,6 +92,14 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
         })()`), true);
 
         if(state==='accepted'){
+          assert.equal(await render(page('index.html'), `(async()=>{
+            const list = document.querySelector('#news-list');
+            await (${waitFor})(()=>list.textContent.includes('Synthetic service announcement'));
+            const filter = [...document.querySelectorAll('#news-filters button')].find(button => button.textContent === 'Service');
+            filter.click();
+            return list.querySelector('.news-headline').textContent === 'Synthetic service announcement'
+              && list.querySelector('time').textContent === '12/2026';
+          })()`), true);
           for (const [path, headline] of [['index.html','Synthetic acceptance'],['ko/index.html','가상 게재 승인']]){
             const html=page(path);
             assert(html.includes('<time datetime="2026-12-17">12/2026</time>'));
