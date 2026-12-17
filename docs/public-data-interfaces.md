@@ -68,6 +68,13 @@ The production browser check on December 5, 2026 (KST) covered the default five-
 
 For future additions and date changes, edit the Project Registry through the standard review process and check the affected card and timeline row after deployment. Snapshot counts and countdowns are recomputed from the registry and the Seoul date.
 
+## Academic Service registration
+
+- Confirm the accepted invitation with the PI and agree on what can be announced. Record the exact role and conference edition or journal term. Keep the acceptance date separate from the service dates. Use future tense or an upcoming label until the service has taken place.
+- Use the official event or journal site and link to the public committee roster when available and verified. PI confirmation can support the announcement before a roster appears. Keep private correspondence, contact details and internal appointment materials out of public files.
+- Maintain the role in PI Profile → Services in `people.html`. Keep chair, committee, editorial and reviewer roles separate. Check the role and edition or term for duplicates before editing. Update Biography only when the appointment belongs in its public summary and review related public metadata or exports for an existing service claim.
+- When the role warrants a public announcement, add one bilingual `Service` item in `data/news.json` with the confirmed acceptance date. Follow the existing month/year display policy and verify both homepages, their static news output and the PI Services link after deployment.
+
 ## Research Network statistics
 
 People → Research Network calculates the dashboard, card links and exports from `data/collaborators.json`, `data/institutions.json`, `data/people.json` and the Publication Catalog. The dashboard has no separately maintained totals. The English and Korean summaries and the JSON export use the same full snapshot, independent of card filters. The export includes its UTC generation time and institutional-type and region breakdowns.

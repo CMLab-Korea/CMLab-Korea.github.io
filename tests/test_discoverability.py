@@ -141,6 +141,17 @@ class DiscoverabilityTest(unittest.TestCase):
             self.assertNotIn('class="project-topic"', p4)
             self.assertIn('datetime="2026-12-17"', (site / "index.html").read_text())
             self.assertIn('id="ko-updates"', (site / "ko/index.html").read_text())
+            service_link = '<a href="https://iccv.thecvf.com/">ICCV 2027</a>'
+            for path, headline in (
+                ("index.html", f"Prof. Oh will serve as an Area Chair for {service_link}."),
+                ("ko/index.html", f"오지형 교수가 {service_link}의 Area Chair(AC)로 활동할 예정입니다."),
+            ):
+                html = (site / path).read_text()
+                self.assertIn(headline, html)
+                self.assertIn('<time datetime="2026-12-17">12/2026</time>', html)
+            services = (site / "people.html").read_text().split('<ul class="pi-service-list">', 1)[1]
+            self.assertTrue(services.startswith(
+                """<li>Area Chair: <a href="https://iccv.thecvf.com/">ICCV'27</a> (upcoming)</li>"""))
             self.assertEqual(anchor.count("formerly RISE"), 1)
             self.assertIn('href="https://cauanchor.cau.ac.kr/about.php?mid=m01_02"', anchor)
             self.assertIn("중앙대학교 앵커사업단", anchor)

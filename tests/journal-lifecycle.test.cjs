@@ -66,7 +66,11 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
         const publication = page('publications.html');
         const fallback = publication.split('id="paper-101"')[1].split('</li>')[0];
         assert.match(fallback, /2025 JCR Data \/ 2026 Release/);
-        assert.match(fallback, new RegExp(journal.status));
+        assert.match(fallback, / · Journal · /);
+        assert.doesNotMatch(fallback, / · (Accepted|Published)\b/);
+        const conference = publication.split('id="paper-102"')[1].split('</li>')[0];
+        assert.match(conference, / · Conference/);
+        assert.doesNotMatch(conference, / · (Accepted|Published)\b/);
         assert(!publication.split('id="paper-103"')[1].split('</li>')[0].includes('JCR Data'));
 
         assert.equal(await render(publication, `(async()=>{
@@ -78,7 +82,8 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
           const open=badge.getAttribute('aria-expanded')==='true' && panel.textContent.includes('JCR Subject Categories');
           document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
           return open && badge.getAttribute('aria-expanded')==='false'
-            && document.querySelector('article#paper-102 .venue-kind').textContent==='Conference · Accepted'
+            && document.querySelector('article#paper-102 .venue-kind').textContent==='Conference'
+            && document.querySelector('article#paper-101 .venue-kind').textContent==='Journal'
             && document.querySelectorAll('.journal-metric-badge').length===1
             && document.querySelector('#journal-coverage').textContent.includes('1/2 Accepted / Published')
             && document.querySelector('#journal-metrics-rows tr').lastElementChild.textContent==='1'

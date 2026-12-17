@@ -1,6 +1,26 @@
 [
   {
     "date": "2026-12-17",
+    "category": "Service",
+    "headline": [
+      "Prof. Oh will serve as an Area Chair for ",
+      {
+        "text": "ICCV 2027",
+        "url": "https://iccv.thecvf.com/"
+      },
+      "."
+    ],
+    "headline_ko": [
+      "오지형 교수가 ",
+      {
+        "text": "ICCV 2027",
+        "url": "https://iccv.thecvf.com/"
+      },
+      "의 Area Chair(AC)로 활동할 예정입니다."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "category": "Publication",
     "headline": [
       "Two papers (",
