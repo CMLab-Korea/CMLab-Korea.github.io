@@ -810,7 +810,7 @@
       }
       badge.append(node('span', 'venue-abbr', venueBadge(paper)));
       const kind = paper.type === 'Preprint' ? String(paper.year) : paper.type;
-      badge.append(node('span', 'venue-kind', paper.status === 'Accepted' ? kind + ' · Accepted' : kind));
+      badge.append(node('span', 'venue-kind', kind));
       if (paper.distinction && paper.distinction_percent) {
         const distinction = node('span', 'paper-distinction', paper.distinction + ' · ' + paper.distinction_percent);
         distinction.dataset.distinction = paper.distinction.toLowerCase();

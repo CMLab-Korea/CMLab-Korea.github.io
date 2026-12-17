@@ -63,7 +63,10 @@ def representative_papers(papers):
 
 def paper_credit(paper):
     venue = paper.get("venue_short") or paper.get("venue", "")
-    tags = [venue, str(paper["year"]), paper.get("status"), paper.get("distinction")]
+    if paper["type"] in ("Conference", "Journal"):
+        tags = [venue, paper["type"], paper.get("distinction")]
+    else:
+        tags = [venue, str(paper["year"]), paper.get("status"), paper.get("distinction")]
     return " · ".join(dict.fromkeys(value for value in tags if value))
 
 
