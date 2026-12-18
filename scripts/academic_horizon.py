@@ -24,6 +24,56 @@ def conference_rate(editions, reference):
     return next((row for row in statistics(edition, track) if row["label"] == "Acceptance rate"), None)
 
 
+def policy_comparisons(conferences, editions):
+    groups = {}
+    for edition in editions.values():
+        for policy in edition["policies"]:
+            groups.setdefault((policy["topic"], policy.get("track")), []).append((edition, policy))
+
+    def entry(edition, policy):
+        evidence = next(row for row in edition["evidence"] if row["id"] == policy["evidence"])
+        name = conferences[edition["conference_id"]]["abbreviation"]
+        return (f'<p><strong>{name} {edition["year"]}</strong> · {escape(policy["summary"])} · '
+                f'<a href="{escape(evidence["url"], quote=True)}">Official policy</a>'
+                f' · checked <time>{evidence["checked_on"]}</time></p>')
+
+    sections = []
+    for (topic, track), candidates in sorted(groups.items(), key=lambda group: (group[0][0], group[0][1] or "")):
+        ordered = sorted(candidates, key=lambda item: (-item[0]["year"], item[0]["id"]))
+        latest = {}
+        for edition, policy in ordered:
+            latest.setdefault(edition["conference_id"], (edition, policy))
+        rows = []
+        for edition, policy in latest.values():
+            older = next((item for item in ordered if item[0]["conference_id"] == edition["conference_id"]
+                          and item[0]["year"] < edition["year"]), None)
+            reviews = {(review["edition_id"], review["policy_id"]): review["result"]
+                       for review in policy.get("comparisons", [])}
+            rows.append(entry(edition, policy))
+            if older:
+                previous, previous_policy = older
+                status = reviews.get((previous["id"], previous_policy["id"]), "comparison pending")
+                rows.extend([f'<p>Previous Edition · {status.capitalize()}</p>', entry(*older)])
+            else:
+                rows.append('<p>No verified previous Edition for this scope.</p>')
+            peers = [item for item in latest.values() if item[0]["conference_id"] != edition["conference_id"]]
+            if peers:
+                assessments = []
+                for peer, peer_policy in peers:
+                    result = reviews.get((peer["id"], peer_policy["id"]))
+                    status = {"changed": "Different", "unchanged": "Equivalent"}.get(result, "Comparison pending")
+                    assessments.append(f'<li>{escape(peer["id"])} · {status}</li>')
+                rows.append('<ul aria-label="Other conferences">' + "".join(assessments) + '</ul>')
+            else:
+                rows.append('<p>No verified peer-conference policy for this scope.</p>')
+        sections.append(f'<details><summary>{escape(topic)} · {escape(track or "Edition-wide")}</summary>'
+                        + "".join(rows) + '</details>')
+    return ('<details class="horizon-policy"><summary>Compare author policies</summary>'
+            + (f'<div class="horizon-policy-list">{"".join(sections)}</div>' if sections else
+               '<p>Comparison unavailable. No officially verified policies have been registered for these editions.</p>')
+            + '</details>')
+
+
 def horizon(conferences, editions, papers, today=None):
     today = today or date.today()
     active = []
@@ -81,7 +131,7 @@ def horizon(conferences, editions, papers, today=None):
                             if isinstance(timing(row["timing"]), datetime)
                             else timing(row["timing"]) >= today)), key=key)
     summary = (f'Next · {escape(upcoming[0]["title"])} · {escape(key(upcoming[0]))}'
-               if upcoming else 'No confirmed upcoming milestones')
+               if upcoming else ('Official milestones pending' if active else 'No editions selected for schedule tracking'))
     controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="official">Official</option>'
                 '<option value="kst">KST</option></select></label>') if active else ''
     lanes = "".join(map(edition_card, active))
@@ -89,6 +139,7 @@ def horizon(conferences, editions, papers, today=None):
     return (f'<details id="academic-horizon"><summary><strong>Academic Horizon</strong> · {summary}</summary>'
             '<p>Public conference information and deadlines.</p>' + controls
             + (f'<div class="horizon-lanes">{lanes}</div><ol class="horizon-mobile" hidden></ol>'
-               if lanes else '<p>No editions are currently scheduled for tracking.</p>')
+               if lanes else '<p>Schedules appear here when a tracking edition and its official dates are confirmed.</p>')
+            + policy_comparisons(conferences, editions)
             + (f'<details><summary>Conference archive</summary>{history}</details>' if history else '')
             + '</details>')

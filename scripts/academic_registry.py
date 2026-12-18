@@ -89,7 +89,7 @@ def load(data, papers=()):
                 raise ValueError("Unknown evidence revision")
         for group, keys in (
             ("milestones", "id title track evidence timing end status calendar revision revised_at"),
-            ("policies", "id topic track evidence summary"),
+            ("policies", "id topic track evidence summary comparisons"),
             ("statistics", "id label track evidence numerator denominator definition method"),
         ):
             for row in indexed(edition[group]).values():
@@ -114,6 +114,19 @@ def load(data, papers=()):
                     n, d = row["numerator"], row["denominator"]
                     if row.get("track") is None or type(n) is not int or type(d) is not int or not 0 <= n <= d or not d or not row["definition"] or row["method"] not in {"official", "calculated"}:
                         raise ValueError("Invalid statistics cohort")
+    for edition in editions.values():
+        for policy in edition["policies"]:
+            seen = set()
+            for review in policy.get("comparisons", []):
+                fields(review, "edition_id policy_id result")
+                target_id = review["edition_id"], review["policy_id"]
+                target = indexed(editions[target_id[0]]["policies"])[target_id[1]]
+                if (target_id in seen or target_id[0] == edition["id"]
+                        or target["topic"] != policy["topic"]
+                        or target.get("track") != policy.get("track")
+                        or review["result"] not in {"changed", "unchanged"}):
+                    raise ValueError("Invalid policy comparison")
+                seen.add(target_id)
     for paper in papers:
         key = paper.get("conference_edition_id")
         track = paper.get("conference_track_id")

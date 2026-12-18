@@ -173,7 +173,8 @@ def recent_updates(items, journals, *, language, editions=None):
                     record, category = metric
                     headline.append(f' (JCR {category["quartile"]} · IF {record["jif"]:g}'
                                     f' · Top {category["s2_if_percent"]:g}% · '
-                                    f'{record["data_year"]} data / {record["release_year"]} release · S2Journal IF(%))')
+                                    f'{record["data_year"]} data / {record["release_year"]} release · Top % uses '
+                                    f'<a href="{href(record["source_url"])}">S2Journal IF(%)</a>)')
             else:
                 label = escape(part["text"])
                 link = href(part.get("url"))

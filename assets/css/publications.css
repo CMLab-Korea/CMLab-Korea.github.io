@@ -302,3 +302,18 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+
+button.conference-metric {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.horizon-lanes, .horizon-mobile, .horizon-policy-list {
+  max-block-size: min(52vh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
