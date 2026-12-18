@@ -148,6 +148,10 @@
   margin-block: .25rem;
 }
 .news-metric-fallback[open] { display: block; }
+.news-headline .journal-metric-popover li span {
+  color: var(--muted);
+  font-size: inherit;
+}
 .news-headline { min-width: 0; overflow-wrap: anywhere; line-height: 1.75; }
 @media (pointer: coarse) {
   .news-metric-badge.journal-metric-badge { min-height: 32px; }

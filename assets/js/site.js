@@ -417,7 +417,7 @@
       heading.id = panel.id + '-title';
       panel.setAttribute('aria-labelledby', heading.id);
       bindVenuePopover(trigger, panel);
-      const wrapper = node('span', 'news-metric');
+      const wrapper = node('div', 'news-metric');
       wrapper.append(trigger, panel);
       details.replaceWith(wrapper);
     }
