@@ -14,6 +14,16 @@ def statistics(edition, track):
             yield row
 
 
+def conference_rate(editions, reference):
+    edition = editions.get(reference["edition_id"])
+    if edition is None:
+        raise ValueError("Unknown news conference edition")
+    track = reference["track_id"]
+    if not any(row["id"] == track for row in edition["tracks"]):
+        raise ValueError("Unknown news conference track")
+    return next((row for row in statistics(edition, track) if row["label"] == "Acceptance rate"), None)
+
+
 def horizon(conferences, editions, papers, today=None):
     today = today or date.today()
     active = []

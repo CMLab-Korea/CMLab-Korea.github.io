@@ -386,6 +386,9 @@
       const hasJournalMetrics = items.some(item => Array.isArray(item.headline)
         && item.headline.some(part => part.journal_metric));
       const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
+      const conferenceMetrics = items.some(item => Array.isArray(item.headline)
+        && item.headline.some(part => part.conference_metric));
+      const editions = conferenceMetrics ? await getData('conference-editions.json').catch(() => null) : null;
       const categories = ['All', 'Publication', 'Award', 'People', 'Event', 'Service'];
       const entries = items.filter(item => categories.includes(item.category))
         .sort((a, b) => b.date.localeCompare(a.date));
@@ -407,6 +410,11 @@
         for (const part of Array.isArray(parts) ? parts : [parts]) {
           if (typeof part === 'string') {
             headline.append(part);
+          } else if (part.conference_metric) {
+            const {edition_id, track_id} = part.conference_metric;
+            const edition = editions?.records.find(row => row.id === edition_id);
+            const rate = edition?.statistics.find(row => row.track === track_id && row.label === 'Acceptance rate');
+            if (rate) headline.append(` (${(100 * rate.numerator / rate.denominator).toFixed(1)}% · ${track_id})`);
           } else if (part.journal_metric) {
             const journal = registry?.journals.find(row => row.journal_id === part.journal_metric);
             const selected = journal && globalThis.CMLabJournalMetrics?.select(journal, registry.public_edition);
@@ -666,6 +674,7 @@
 
     const journalMetrics = globalThis.CMLabJournalMetrics;
     let journalMetricsByPaper = new Map();
+    let conferenceEditions = new Map();
     const displayMetric = value => Number.isInteger(value) ? value.toFixed(1) : String(value);
     const displayTop = value => displayMetric(value) + '%';
 
@@ -842,7 +851,31 @@
       if (paper.catalog_number) {
         badge.append(node('span', `record-number record-${paper.type.toLowerCase()}`, paper.catalog_number));
       }
-      badge.append(node('span', 'venue-abbr', venueBadge(paper)));
+      const edition = conferenceEditions.get(paper.conference_edition_id);
+      const stats = edition?.statistics.filter(row => row.track === paper.conference_track_id);
+      if (stats?.length) {
+        const details = node('details', 'conference-metric');
+        details.append(node('summary', 'venue-abbr', venueBadge(paper)));
+        const panel = node('ul', 'conference-metric-panel');
+        for (const stat of stats) {
+          const source = edition.evidence.find(row => row.id === stat.evidence);
+          const evidence = externalLink(stat.label, source.url);
+          const measurement = ` · ${stat.numerator}/${stat.denominator} (${(100 * stat.numerator / stat.denominator).toFixed(1)}%) · ${stat.track} · ${stat.method} · ${stat.definition}`;
+          const item = node('li');
+          item.append(evidence, measurement);
+          panel.append(item);
+        }
+        details.append(panel);
+        details.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && details.open) {
+            details.open = false;
+            details.querySelector('summary').focus();
+          }
+        });
+        badge.append(details);
+      } else {
+        badge.append(node('span', 'venue-abbr', venueBadge(paper)));
+      }
       const kind = paper.type === 'Preprint' ? String(paper.year) : paper.type;
       badge.append(node('span', 'venue-kind', kind));
       if (paper.distinction && paper.distinction_percent) {
@@ -993,6 +1026,13 @@
           journalNamesByMetric = new Map(report.rows.map(({journal, metric}) => [metric, journal.official_name]));
           if (journalMetricsByPaper.size) render();
         }).catch(error => console.warn('Journal Registry could not be loaded or evaluated', error));
+      }
+
+      if (items.some(paper => paper.conference_track_id)) {
+        getData('conference-editions.json').then(({records}) => {
+          conferenceEditions = new Map(records.filter(row => row.statistics.length).map(row => [row.id, row]));
+          if (conferenceEditions.size) render();
+        }).catch(error => console.warn('Conference Registry could not be loaded', error));
       }
 
       search.addEventListener('input', render);

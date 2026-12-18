@@ -294,3 +294,11 @@
   .horizon-mobile:not([hidden]) { display: block; }
   .horizon-mobile-ready .horizon-lanes .horizon-milestones { display: none; }
 }
+
+.conference-metric { position: relative; }
+.conference-metric summary { cursor: pointer; }
+.conference-metric-panel {
+  padding-inline-start: 1rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+}

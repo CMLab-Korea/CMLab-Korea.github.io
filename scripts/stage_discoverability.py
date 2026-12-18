@@ -11,8 +11,12 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 if __package__:
+    from .academic_horizon import conference_rate, horizon
+    from .academic_registry import load as academic_registry
     from .validate_journal_metrics import journal_match, select_metric
 else:
+    from academic_horizon import conference_rate, horizon
+    from academic_registry import load as academic_registry
     from validate_journal_metrics import journal_match, select_metric
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,24 +142,21 @@ def localized_feature_card(paper):
     )
 
 
-def recent_updates(items, journals, *, language):
+def recent_updates(items, journals, *, language, editions=None):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     rows = []
-    entries = sorted(items, key=lambda entry:
-    from .academic_horizon import horizon
-    from .academic_registry import load as academic_registry
-except ImportError:
-    from academic_horizon import horizon
-    from academic_registry import load as academic_registry
-
-try: entry["date"], reverse=True)
+    entries = sorted(items, key=lambda entry: entry["date"], reverse=True)
     for entry in (entry for entry in entries if entry.get(field)):
         parts = entry[field] if isinstance(entry[field], list) else [entry[field]]
         headline = []
         for part in parts:
             if isinstance(part, str):
                 headline.append(escape(part))
+            elif ref := part.get("conference_metric"):
+                rate = conference_rate(editions or {}, ref)
+                if rate:
+                    headline.append(f' ({rate["numerator"]/rate["denominator"]:.1%} · {escape(rate["track"])})')
             elif identifier := part.get("journal_metric"):
                 journal = registry.get(identifier)
                 metric = journal and select_metric(journal, journals["public_edition"])
@@ -319,6 +320,10 @@ def stage(site, root=ROOT):
     projects = read_json(site, "projects.json")
     news = read_json(site, "news.json")
     journals = read_json(site, "journals.json")
+    data = site / "data"
+    venues = academic_registry(data, papers) if any(
+        (data / name).exists() for name in ("conferences.json", "conference-editions.json")
+    ) else ({}, {})
     conferences = sum(p["type"] == "Conference" for p in papers)
     journal_count = sum(p["type"] == "Journal" for p in papers)
     counts = {"conference": conferences, "journal": journal_count, "total": conferences + journal_count,
@@ -341,7 +346,7 @@ def stage(site, root=ROOT):
             initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
             marker = '<div class="feature-grid" id="featured-work"></div>'
             html = html.replace(marker, marker[:-6] + '\n'.join(map(localized_feature_card, initial)) + '</div>', 1)
-            updates = recent_updates(news, journals, language="ko")
+            updates = recent_updates(news, journals, language="ko", editions=venues[1])
             if updates:
                 html = html.replace('<!-- localized-recent-updates -->',
                     '<section class="section-wrap large-section" aria-labelledby="ko-updates">'
@@ -350,12 +355,10 @@ def stage(site, root=ROOT):
             html = html.replace('<!-- common-footer -->', shared_footer(site), 1)
         if name == "index.html":
             placeholder = '<p class="muted">Loading research news…</p>'
-            updates = recent_updates(news, journals, language="en")
+            updates = recent_updates(news, journals, language="en", editions=venues[1])
             html = html.replace(placeholder, updates or placeholder, 1)
         if name == "publications.html":
-            data = site / "data"
-            if (data / "conferences.json").exists() or (data / "conference-editions.json").exists():
-                html = html.replace('<!-- academic-horizon -->', horizon(*academic_registry(data, papers), papers), 1)
+            html = html.replace('<!-- academic-horizon -->', horizon(*venues, papers), 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)
