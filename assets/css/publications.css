@@ -305,6 +305,7 @@
 .horizon-archive > summary::after {
   content: '';
   flex: 0 0 .5rem;
+  width: .5rem;
   height: .5rem;
   margin-inline-start: auto;
   border: solid var(--highlight);
@@ -573,6 +574,8 @@ button.conference-metric {
 
 
 @media (max-width: 620px) {
+  .horizon-tools { gap: .35rem .45rem; font-size: .85rem; }
+  .horizon-tools :is(button, select) { padding-inline: .45rem; }
   .horizon-scroll { --horizon-label-width: 5.9rem; }
   .horizon-lane-label { padding-inline: .35rem; font-size: .74rem; }
   .horizon-timeline-ready .horizon-mobile:not([hidden], :empty) { display: block; }
