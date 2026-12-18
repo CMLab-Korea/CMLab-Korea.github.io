@@ -36,7 +36,7 @@ class AcademicHorizonTests(unittest.TestCase):
     def test_mock_reconciliation_is_idempotent_preserves_manual_events_and_updates(self):
         key = "test-2027/main/abstract"
         original = {"title": "Test", "start": "2027-01-02", "timed": False,
-                    "source": "https://example.invalid/", "revision": 0, "cancelled": False}
+                    "source": "https://example.invalid/", "revision": 0, "revised_at": "2026-12-17T09:00:00+09:00", "cancelled": False}
         manual = {"manual-id": {"title": "Personal appointment"}}
         managed = {}
 
@@ -59,6 +59,19 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertEqual(manual, {"manual-id": {"title": "Personal appointment"}})
         self.assertEqual(list(reconcile({}, {key: original})), [])
         self.assertIn("DTEND;VALUE=DATE:20270103\r\n", ics({key: original}))
+
+    def test_ics_timed_offset_revision_and_end_are_independent(self):
+        event = dict(title="Test", start="2027-02-02T20:59:00+09:00",
+                     end="2027-02-02T21:59:00+09:00", timed=True,
+                     source="https://example.invalid/", revision=1,
+                     revised_at="2026-12-17T09:00:00+09:00", cancelled=False)
+        output = ics({"edition/main/paper": event})
+        self.assertEqual(output, ics({"edition/main/paper": event}))
+        for line in ("DTSTART:20270202T115900Z", "DTEND:20270202T125900Z",
+                     "DTSTAMP:20261217T000000Z"):
+            self.assertIn(line + "\r\n", output)
+        with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
+            ics({"event": dict(event, start="2027-02-02T20:59:00")})
 
     def test_public_schema_rejects_private_fields(self):
         with tempfile.TemporaryDirectory() as folder:

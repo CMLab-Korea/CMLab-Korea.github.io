@@ -1,7 +1,7 @@
 """Offline public ICS projection and reconciliation. No provider credentials or network."""
 import argparse
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 try:
@@ -25,7 +25,8 @@ def project(conferences, editions):
             events[identifier] = {
                 "title": f'{conferences[edition["conference_id"]]["abbreviation"]} {edition["year"]} · {row["title"]}',
                 "start": start.isoformat(), "timed": timed, "source": sources[row["evidence"]],
-                "revision": row["revision"], "cancelled": row["status"] == "cancelled",
+                "revision": row["revision"], "revised_at": row["revised_at"],
+                **({"end": timing(row["end"]).isoformat()} if "end" in row else {}), "cancelled": row["status"] == "cancelled",
             }
     return events
 
@@ -58,21 +59,31 @@ def fold(line):
     return result
 
 
+def utc_ics(value):
+    instant = datetime.fromisoformat(value)
+    if instant.utcoffset() is None:
+        raise ValueError("ICS timestamps require an explicit UTC offset")
+    return instant.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
 def ics(events):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CMLab//Academic Horizon//EN"]
     for key, event in sorted(events.items()):
         if event["cancelled"]:
             continue
-        start = datetime.fromisoformat(event["start"])
-        stamp = start.strftime("%Y%m%dT%H%M%SZ") if event["timed"] else start.strftime("%Y%m%dT000000Z")
+        stamp = utc_ics(event["revised_at"])
         lines += ["BEGIN:VEVENT", f"UID:{key}@cmlab-korea.github.io", f"DTSTAMP:{stamp}",
                   f'SEQUENCE:{event["revision"]}', f'SUMMARY:{ics_escape(event["title"])}',
                   f'URL:{event["source"]}']
         if event["timed"]:
-            lines.append(f"DTSTART:{stamp}")
+            lines.append(f'DTSTART:{utc_ics(event["start"])}')
+            if "end" in event:
+                lines.append(f'DTEND:{utc_ics(event["end"])}')
         else:
+            start = date.fromisoformat(event["start"])
+            end = date.fromisoformat(event["end"]) if "end" in event else start + timedelta(days=1)
             lines += [start.strftime("DTSTART;VALUE=DATE:%Y%m%d"),
-                      (start + timedelta(days=1)).strftime("DTEND;VALUE=DATE:%Y%m%d")]
+                      end.strftime("DTEND;VALUE=DATE:%Y%m%d")]
         lines.append("END:VEVENT")
     return "\r\n".join(map(fold, [*lines, "END:VCALENDAR"])) + "\r\n"
 

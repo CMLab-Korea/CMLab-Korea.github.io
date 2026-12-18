@@ -88,7 +88,7 @@ def load(data, papers=()):
             if source.get("supersedes") is not None and source["supersedes"] not in evidence:
                 raise ValueError("Unknown evidence revision")
         for group, keys in (
-            ("milestones", "id title track evidence timing status calendar revision"),
+            ("milestones", "id title track evidence timing end status calendar revision revised_at"),
             ("policies", "id topic track evidence summary"),
             ("statistics", "id label track evidence numerator denominator definition method"),
         ):
@@ -100,7 +100,14 @@ def load(data, papers=()):
                 if row.get("track") is not None and row["track"] not in tracks:
                     raise ValueError("Unknown track")
                 if group == "milestones":
-                    timing(row["timing"])
+                    start = timing(row["timing"])
+                    if "end" in row:
+                        end = timing(row["end"])
+                        if type(end) is not type(start) or end <= start:
+                            raise ValueError("Milestone end must follow start at the same precision")
+                    if row.get("calendar") or "revised_at" in row:
+                        if datetime.fromisoformat(row["revised_at"]).utcoffset() is None:
+                            raise ValueError("Calendar approval requires an offset-aware revision timestamp")
                     if row["status"] not in {"scheduled", "cancelled"} or type(row["calendar"]) is not bool or type(row["revision"]) is not int or row["revision"] < 0:
                         raise ValueError("Invalid milestone lifecycle")
                 if group == "statistics":
