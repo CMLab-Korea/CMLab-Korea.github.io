@@ -20,7 +20,11 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertTrue(all(p.get("conference_edition_id") for p in papers if p["type"] == "Conference"))
         findings = next(p for p in papers if "Findings" in p["venue"])
         self.assertEqual(findings["conference_track_id"], "findings")
-        self.assertIn('<details id="academic-horizon">', horizon(conferences, editions, papers))
+        markup = horizon(conferences, editions, papers, now=datetime.fromisoformat("2026-12-18T00:00:00Z"))
+        self.assertIn('<details id="academic-horizon">', markup)
+        self.assertIn("Next · SIGGRAPH 2027 · Technical Papers Submission Form Deadline", markup)
+        self.assertIn('data-order="2027-04-26" data-day="2027-04-26" data-kind="meeting" '
+                      'data-end="2027-04-29" data-end-day="2027-04-29"', markup)
         self.assertEqual(project(conferences, editions), {})
         self.assertEqual({e["id"] for e in editions.values() if e["tracking"]},
                          {"siggraph-2027", "cvpr-2027", "iccv-2027", "iclr-2027"})

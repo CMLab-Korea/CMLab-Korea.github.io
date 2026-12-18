@@ -497,43 +497,6 @@
     }
   }
   if (page === 'publications') {
-    const horizon = $('#academic-horizon');
-    const zone = horizon?.querySelector('.horizon-zone');
-    if (zone) {
-      const mobile = horizon.querySelector('.horizon-mobile');
-      const lanes = [...horizon.querySelectorAll('.horizon-lanes li[data-order]')];
-      const formatKst = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short'
-      });
-      const options = zone.querySelector('select');
-      const rows = lanes.sort((a, b) => a.dataset.order.localeCompare(b.dataset.order))
-        .flatMap(row => {
-          const copy = row.cloneNode(true);
-          const heading = row.closest('section').querySelector('h3').textContent;
-          copy.prepend(heading + ' · ');
-          mobile.append(copy);
-          return [row, copy];
-        });
-      const times = [...rows, horizon.querySelector('summary')].flatMap(row => [...row.querySelectorAll('time')])
-        .filter(item => item.dateTime.includes('T'))
-        .map(item => [item, item.textContent]);
-      options.addEventListener('change', () => {
-        for (const [time, original] of times) {
-          time.textContent = options.value === 'kst'
-            ? formatKst.format(new Date(time.dateTime)) + ' KST' : original;
-        }
-      });
-      const today = horizon.querySelector('.horizon-today');
-      today.hidden = !lanes.length;
-      today.addEventListener('click', () => {
-        const first = mobile.getClientRects().length ? mobile.firstElementChild : lanes[0];
-        first?.querySelector('a')?.focus();
-      });
-      mobile.hidden = false;
-      zone.hidden = false;
-      horizon.classList.add('horizon-mobile-ready');
-    }
-
     const search = $('#paper-search');
     const type = $('#paper-type');
     const year = $('#paper-year');
@@ -939,6 +902,17 @@
         }
       }
       const organizations = new Map([...organizationIds].filter(id => institutions[id]).map(id => [id, institutions[id]]));
+      const horizonEdition = paper.conference_edition_id && document.getElementById('edition-' + paper.conference_edition_id);
+      if (horizonEdition) {
+        const editionLink = node('a', 'small-link', 'Academic Horizon edition');
+        editionLink.href = '#' + horizonEdition.id;
+        editionLink.addEventListener('click', () => {
+          for (let parent = horizonEdition.parentElement; parent; parent = parent.parentElement) {
+            if (parent.tagName === 'DETAILS') parent.open = true;
+          }
+        });
+        body.append(editionLink);
+      }
       if (paper.authors) body.append(authorLine(paper.authors, organizations, authorOrganizations));
       const organizationsByName = new Map([...organizations.values()].map(org => [org.name, org]));
       const affiliationLabels = [...new Set([...(paper.affiliations || []), ...organizationsByName.keys()])];

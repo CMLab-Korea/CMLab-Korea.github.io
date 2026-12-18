@@ -97,6 +97,8 @@ def publication_list(papers, registry=None, editions=None):
                                 f' · IF {record["jif"]:g} · {escape(category["quartile"])}'
                                 f' · Top {category["s2_if_percent"]:g}%')
         edition = (editions or {}).get(paper.get("conference_edition_id"))
+        if edition and (edition["tracking"] or edition["archive"]):
+            links.append(f'<a href="#edition-{escape(edition["id"])}">Academic Horizon edition</a>')
         if edition and paper.get("conference_track_id"):
             evidence = {source["id"]: source["url"] for source in edition["evidence"]}
             for stat in statistics(edition, paper["conference_track_id"]):

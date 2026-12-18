@@ -317,3 +317,119 @@ button.conference-metric {
   overflow: auto;
   overscroll-behavior: contain;
 }
+
+/* Shared calendar axis and sticky-label affordance from Projects Timeline. */
+.horizon-chart { margin-block: .7rem; min-width: 0; }
+.horizon-tools, .horizon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+}
+.horizon-tools :is(button, select), .horizon-milestone-dialog button {
+  min-height: 44px;
+  padding: .25rem .65rem;
+  color: var(--text);
+  background: var(--layer2);
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  font: inherit;
+  cursor: pointer;
+}
+.horizon-window { margin-block: .45rem; font-size: .85rem; color: var(--muted); }
+.horizon-legend { list-style: none; padding: 0; margin-block: .5rem; font-size: .82rem; }
+.horizon-legend li::before {
+  content: '';
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  margin-inline-end: .35rem;
+  border-radius: .15rem;
+  background: var(--event-color);
+}
+#academic-horizon [data-kind="submission"] { --event-color: #3c82d9; }
+#academic-horizon [data-kind="decision"] { --event-color: #a35bb6; }
+#academic-horizon [data-kind="rebuttal"] { --event-color: #c47529; }
+#academic-horizon [data-kind="meeting"] { --event-color: #278e73; }
+.horizon-scroll {
+  --horizon-label-width: 9rem;
+  isolation: isolate;
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.horizon-grid { min-width: calc(var(--horizon-label-width) + var(--horizon-track-min) + 1rem); }
+.horizon-lane {
+  display: grid;
+  grid-template-columns: var(--horizon-label-width) minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.horizon-lane-label {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  padding: .35rem .55rem;
+  color: var(--text);
+  background: var(--layer);
+  border-right: 1px solid var(--line);
+  font-size: .8rem;
+  font-weight: 750;
+}
+.horizon-track { position: relative; margin-inline: .5rem 1rem; }
+.horizon-axis { background: var(--layer2); min-height: 42px; }
+.horizon-axis .horizon-lane-label { background: var(--layer2); }
+.horizon-tick, .horizon-now {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: .72rem;
+  padding-inline-start: .25rem;
+}
+.horizon-now { border-left: 2px solid var(--highlight); color: var(--highlight); }
+.horizon-axis .horizon-now { padding-top: 1.15rem; }
+.horizon-marker { position: absolute; height: 44px; z-index: 1; }
+.horizon-marker::before {
+  content: '';
+  position: absolute;
+  inset: 16px 0;
+  background: var(--event-color);
+  border-radius: .3rem;
+  pointer-events: none;
+}
+.horizon-point::before { width: 12px; transform: translateX(-50%); border-radius: 50%; }
+.horizon-marker-trigger {
+  position: absolute;
+  inset: 0;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.horizon-point .horizon-marker-trigger { transform: translateX(-50%); }
+.horizon-marker-trigger:is(:focus-visible, :hover) { outline: 2px solid var(--highlight); border-radius: .25rem; }
+.horizon-milestone-dialog {
+  max-width: min(34rem, calc(100% - 2rem));
+  max-height: 85vh;
+  padding: 1rem;
+  color: var(--text);
+  background: var(--layer);
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+}
+.horizon-milestone-dialog::backdrop { background: #0008; }
+.horizon-timeline-ready .horizon-lanes { display: block; max-height: none; }
+.horizon-timeline-ready .horizon-lanes .horizon-milestones { display: none; }
+.horizon-lanes > section { scroll-margin-top: 100px; }
+
+@media (max-width: 620px) {
+  .horizon-scroll { --horizon-label-width: 5.9rem; }
+  .horizon-lane-label { padding-inline: .35rem; font-size: .74rem; }
+  .horizon-timeline-ready .horizon-mobile:not([hidden]) { display: block; }
+}
