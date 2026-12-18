@@ -91,12 +91,15 @@ def horizon(conferences, editions, papers, today=None):
     def key(milestone):
         return timing(milestone["timing"]).isoformat()
 
+    def official_time(milestone):
+        when = milestone["timing"]
+        return when.get("date") or f'{when["local"].replace("T", " ")} ({when["zone"]})'
+
     def edition_card(edition):
         evidence = {row["id"]: row for row in edition["evidence"]}
         milestones = []
         for row in sorted(edition["milestones"], key=key):
-            when = row["timing"]
-            official = when.get("date") or f'{when.get("local")} ({when.get("zone")})'
+            official = official_time(row)
             status = " · Cancelled" if row["status"] == "cancelled" else ""
             url = escape(evidence[row["evidence"]]["url"], quote=True)
             milestones.append(f'<li data-order="{key(row)}"><a href="{url}">{escape(row["title"])}</a>'
@@ -121,8 +124,10 @@ def horizon(conferences, editions, papers, today=None):
                 f'<p><a href="{escape(edition.get("url", source), quote=True)}">Official conference site</a>'
                 f'{(" · " + escape(edition["location"])) if edition.get("location") else ""}</p>'
                 + (f'<ol class="horizon-milestones">{"".join(milestones)}</ol>' if milestones else '<p>Official milestones pending.</p>')
-                + (f'<ul class="horizon-facts">{"".join(facts)}</ul>' if facts else '')
-                + (f'<h4>Related publications</h4><ul>{"".join(related)}</ul>' if related else '')
+                + (f'<details><summary>Edition details</summary>'
+                   + (f'<ul class="horizon-facts">{"".join(facts)}</ul>' if facts else '')
+                   + (f'<h4>Related publications</h4><ul>{"".join(related)}</ul>' if related else '')
+                   + '</details>' if facts or related else '')
                 + '</section>')
 
     upcoming = sorted((row for edition in active for row in edition["milestones"]
@@ -130,7 +135,7 @@ def horizon(conferences, editions, papers, today=None):
                        and (timing(row["timing"]) >= datetime.now(timezone.utc)
                             if isinstance(timing(row["timing"]), datetime)
                             else timing(row["timing"]) >= today)), key=key)
-    summary = (f'Next · {escape(upcoming[0]["title"])} · {escape(key(upcoming[0]))}'
+    summary = (f'Next · {escape(upcoming[0]["title"])} · {escape(official_time(upcoming[0]))}'
                if upcoming else ('Official milestones pending' if active else 'No editions selected for schedule tracking'))
     controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="official">Official</option>'
                 '<option value="kst">KST</option></select></label>') if active else ''
@@ -138,7 +143,7 @@ def horizon(conferences, editions, papers, today=None):
     history = "".join(map(edition_card, sorted(archive, key=lambda row: -row["year"])))
     return (f'<details id="academic-horizon"><summary><strong>Academic Horizon</strong> · {summary}</summary>'
             '<p>Public conference information and deadlines.</p>' + controls
-            + (f'<div class="horizon-lanes">{lanes}</div><ol class="horizon-mobile" hidden></ol>'
+            + (f'<ol class="horizon-mobile" hidden></ol><div class="horizon-lanes">{lanes}</div>'
                if lanes else '<p>Schedules appear here when a tracking edition and its official dates are confirmed.</p>')
             + policy_comparisons(conferences, editions)
             + (f'<details><summary>Conference archive</summary>{history}</details>' if history else '')
