@@ -121,3 +121,34 @@
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
+
+.news-metric, .news-metric-fallback {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-start: .35em;
+  vertical-align: baseline;
+}
+.news-metric-badge.journal-metric-badge {
+  display: inline-flex;
+  min-height: 25px;
+  margin-block: .1rem;
+  padding: .18rem .45rem;
+  font-size: .73rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.news-metric-fallback > summary { list-style: none; }
+.news-metric-fallback > summary::-webkit-details-marker { display: none; }
+.news-metric-fallback > .journal-metric-popover {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-block: .25rem;
+}
+.news-metric-fallback[open] { display: block; }
+.news-headline { min-width: 0; overflow-wrap: anywhere; line-height: 1.75; }
+@media (pointer: coarse) {
+  .news-metric-badge.journal-metric-badge { min-height: 32px; }
+}

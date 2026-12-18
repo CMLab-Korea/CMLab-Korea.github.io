@@ -153,6 +153,78 @@ def localized_feature_card(paper):
     )
 
 
+def news_metric_key(part):
+    if ref := part.get("conference_metric"):
+        return f'c:{ref["edition_id"]}:{ref["track_id"]}:{ref.get("selection", "")}'
+    return "j:" + part["journal_metric"]
+
+
+def news_metric_markup(part, registry, journal_edition, editions):
+    tier = ""
+    if ref := part.get("conference_metric"):
+        rate = conference_rate(editions, ref)
+        if not rate:
+            return ""
+        edition = editions[ref["edition_id"]]
+        stats = [stat for stat in edition["statistics"] if stat["track"] == ref["track_id"]]
+        evidence = {source["id"]: source for source in edition["evidence"]}
+        label = f'Acceptance {rate["numerator"] / rate["denominator"]:.1%}'
+        selection = next((stat for stat in stats if stat["id"] == ref.get("selection")), None)
+        if selection:
+            label += (f' · {selection["label"].removesuffix(" selection")} · '
+                      f'Top {selection["numerator"] / selection["denominator"]:.2%}')
+        details = [f'<h3>{escape(edition["id"].upper().replace("-", " "))} · {escape(ref["track_id"])}</h3>',
+                   '<p>Track-specific results and their denominators</p><ul>']
+        for stat in stats:
+            source = evidence[stat["evidence"]]
+            precision = 1 if stat["id"] == "acceptance" else 2
+            details.append(f'<li><strong>{escape(stat["label"])}</strong> · '
+                           f'{stat["numerator"]:,}/{stat["denominator"]:,} '
+                           f'({stat["numerator"] / stat["denominator"]:.{precision}%})'
+                           f'<span>{escape(stat["definition"])} · {escape(stat["method"])}</span>'
+                           f'<a href="{href(source["url"])}">Official source</a> · checked {escape(source["checked_on"])}</li>')
+        details.append("</ul>")
+    else:
+        journal = registry.get(part["journal_metric"])
+        metric = journal and select_metric(journal, journal_edition)
+        if not metric:
+            return ""
+        record, category = metric
+        label = f'JCR {category["quartile"]} · IF {record["jif"]:g} · Top {category["s2_if_percent"]:g}%'
+        color = next((level for level in (1, 5, 10) if category["s2_if_percent"] <= level), None)
+        tier = f' data-tier="{color}"' if color else ""
+        details = [f'<h3>{escape(journal["official_name"])}</h3>',
+                   f'<p class="journal-metric-edition">Current common edition · {record["data_year"]} JCR Data · '
+                   f'{record["release_year"]} Release</p><p>Impact Factor · {record["jif"]:g}</p>',
+                   '<h4>JCR Subject Categories</h4><ul>']
+        for subject in record["categories"]:
+            best = " · Best-ranked category" if subject is category else ""
+            details.append(f'<li><strong>{escape(subject["name"])}</strong>'
+                           f'<span>{subject["quartile"]} · Top {subject["s2_if_percent"]:g}%{best}</span></li>')
+        details.extend(['</ul><p class="journal-metric-note">Top % uses the verified S2Journal IF(%) value directly. '
+                        'The badge selects the category with the lowest verified S2Journal IF(%).</p>',
+                        f'<p class="journal-metric-note"><a href="{href(record["source_url"])}">'
+                        f'{escape(record["source"])}</a> · Last verified {escape(record["last_verified"])}</p>'])
+    return ('<details class="news-metric-fallback"><summary class="journal-metric-badge news-metric-badge"'
+            f'{tier}>{escape(label)}</summary><section class="journal-metric-popover">'
+            + "".join(details) + '</section></details>')
+
+
+def news_metric_templates(items, journals, editions):
+    registry = {journal["journal_id"]: journal for journal in journals["journals"]}
+    templates = {}
+    for item in items:
+        headline = item.get("headline")
+        for part in headline if isinstance(headline, list) else ():
+            if isinstance(part, dict) and ("journal_metric" in part or "conference_metric" in part):
+                key = news_metric_key(part)
+                if key not in templates:
+                    markup = news_metric_markup(part, registry, journals["public_edition"], editions)
+                    if markup:
+                        templates[key] = f'<template data-news-metric="{escape(key, quote=True)}">{markup}</template>'
+    return "".join(templates.values())
+
+
 def recent_updates(items, journals, *, language, editions=None):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
@@ -164,19 +236,8 @@ def recent_updates(items, journals, *, language, editions=None):
         for part in parts:
             if isinstance(part, str):
                 headline.append(escape(part))
-            elif ref := part.get("conference_metric"):
-                rate = conference_rate(editions or {}, ref)
-                if rate:
-                    headline.append(f' ({rate["numerator"]/rate["denominator"]:.1%} · {escape(rate["track"])})')
-            elif identifier := part.get("journal_metric"):
-                journal = registry.get(identifier)
-                metric = journal and select_metric(journal, journals["public_edition"])
-                if metric:
-                    record, category = metric
-                    headline.append(f' (JCR {category["quartile"]} · IF {record["jif"]:g}'
-                                    f' · Top {category["s2_if_percent"]:g}% · '
-                                    f'{record["data_year"]} data / {record["release_year"]} release · Top % uses '
-                                    f'<a href="{href(record["source_url"])}">S2Journal IF(%)</a>)')
+            elif "conference_metric" in part or "journal_metric" in part:
+                headline.append(news_metric_markup(part, registry, journals.get("public_edition"), editions or {}))
             else:
                 label = escape(part["text"])
                 link = href(part.get("url"))
@@ -187,7 +248,7 @@ def recent_updates(items, journals, *, language, editions=None):
         display_date = f"{month}/{year}"
         rows.append(f'<li class="news-item"><time datetime="{date}">{display_date}</time>'
                     f'<span class="news-category">{category}</span>'
-                    f'<p class="news-headline">{"".join(headline)}</p></li>')
+                    f'<div class="news-headline">{"".join(headline)}</div></li>')
         if len(rows) == 10:
             break
     return '<ul class="news-year-list">' + "".join(rows) + '</ul>' if rows else ""
@@ -369,6 +430,7 @@ def stage(site, root=ROOT):
             placeholder = '<p class="muted">Loading research news…</p>'
             updates = recent_updates(news, journals, language="en", editions=venues[1])
             html = html.replace(placeholder, updates or placeholder, 1)
+            html = html.replace("</main>", news_metric_templates(news, journals, venues[1]) + "</main>", 1)
         if name == "publications.html":
             html = html.replace('<!-- academic-horizon -->', horizon(*venues, papers), 1)
         if name in fallback:

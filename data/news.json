@@ -770,7 +770,8 @@
       {
         "conference_metric": {
           "edition_id": "iccv-2025",
-          "track_id": "main"
+          "track_id": "main",
+          "selection": "highlight-submitted"
         }
       },
       " and selected as a Highlight Paper."
@@ -795,7 +796,8 @@
       {
         "conference_metric": {
           "edition_id": "iccv-2025",
-          "track_id": "main"
+          "track_id": "main",
+          "selection": "highlight-submitted"
         }
       },
       "에 채택되어 Highlight Paper로 선정되었습니다."
@@ -1068,7 +1070,8 @@
       {
         "conference_metric": {
           "edition_id": "cvpr-2024",
-          "track_id": "main"
+          "track_id": "main",
+          "selection": "oral-submitted"
         }
       },
       "."
@@ -1093,7 +1096,8 @@
       {
         "conference_metric": {
           "edition_id": "cvpr-2024",
-          "track_id": "main"
+          "track_id": "main",
+          "selection": "oral-submitted"
         }
       },
       "에 채택되었습니다."

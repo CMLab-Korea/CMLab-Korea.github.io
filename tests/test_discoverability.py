@@ -18,6 +18,25 @@ from sync_publications import update_catalog
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_compact_news_metrics_preserve_verified_detail_and_scope(self):
+        journals = read_json(ROOT, "journals.json")
+        editions = {row["id"]: row for row in read_json(ROOT, "conference-editions.json")["records"]}
+        items = read_json(ROOT, "news.json")
+        for language in ("en", "ko"):
+            markup = recent_updates(items, journals, language=language, editions=editions)
+            self.assertIn("JCR Q1 · IF 6.7 · Top 20.2%</summary>", markup)
+            self.assertIn("Current common edition · 2025 JCR Data · 2026 Release", markup)
+            self.assertIn("S2Journal IF(%)", markup)
+        ref = {"conference_metric": {"edition_id": "iccv-2025", "track_id": "main",
+                                      "selection": "highlight-submitted"}}
+        row = {"date": "2026-12-01", "category": "Publication", "headline": ["Report ", ref]}
+        markup = recent_updates([row], journals, language="en", editions=editions)
+        self.assertIn("Acceptance 24.0% · Highlight · Top 2.34%</summary>", markup)
+        self.assertIn("263/11,239", markup)
+        self.assertIn("263/2,701", markup)
+        ref["conference_metric"] = {"edition_id": "cvpr-2026", "track_id": "findings"}
+        self.assertNotIn("news-metric-badge", recent_updates([row], journals, language="en", editions=editions))
+
     def test_recent_updates_uses_month_label_and_exact_date_order_in_both_languages(self):
         dates = ["2026-12", "2026-12-03", "2026-12-17", "2026-11-30"]
         entries = [{"date": date, "category": "Publication", "headline": date,
