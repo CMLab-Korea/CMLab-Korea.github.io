@@ -31,7 +31,7 @@ PAGES = {
 DEPENDENCIES = {
     "ko/index.html": ["data/publications.json", "data/news.json", "data/journals.json"],
     "index.html": ["data/publications.json", "data/news.json", "data/journals.json", "data/institutions.json", "data/collaborators.json"],
-    "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json"],
+    "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json", "data/conferences.json", "data/conference-editions.json"],
     "projects.html": ["data/projects.json"],
     "people.html": ["data/people.json", "data/collaborators.json", "data/institutions.json", "data/publications.json"],
     "life.html": ["data/gallery.json"], "teaching.html": ["data/courses.json"],
@@ -142,7 +142,14 @@ def recent_updates(items, journals, *, language):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     rows = []
-    entries = sorted(items, key=lambda entry: entry["date"], reverse=True)
+    entries = sorted(items, key=lambda entry:
+    from .academic_horizon import horizon
+    from .academic_registry import load as academic_registry
+except ImportError:
+    from academic_horizon import horizon
+    from academic_registry import load as academic_registry
+
+try: entry["date"], reverse=True)
     for entry in (entry for entry in entries if entry.get(field)):
         parts = entry[field] if isinstance(entry[field], list) else [entry[field]]
         headline = []
@@ -345,6 +352,10 @@ def stage(site, root=ROOT):
             placeholder = '<p class="muted">Loading research news…</p>'
             updates = recent_updates(news, journals, language="en")
             html = html.replace(placeholder, updates or placeholder, 1)
+        if name == "publications.html":
+            data = site / "data"
+            if (data / "conferences.json").exists() or (data / "conference-editions.json").exists():
+                html = html.replace('<!-- academic-horizon -->', horizon(*academic_registry(data, papers), papers), 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)

@@ -486,6 +486,37 @@
     }
   }
   if (page === 'publications') {
+    const horizon = $('#academic-horizon');
+    const zone = horizon?.querySelector('.horizon-zone');
+    if (zone) {
+      const mobile = horizon.querySelector('.horizon-mobile');
+      const lanes = [...horizon.querySelectorAll('.horizon-lanes li[data-order]')];
+      const formatKst = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short'
+      });
+      const options = zone.querySelector('select');
+      const rows = lanes.sort((a, b) => a.dataset.order.localeCompare(b.dataset.order))
+        .flatMap(row => {
+          const copy = row.cloneNode(true);
+          const heading = row.closest('section').querySelector('h3').textContent;
+          copy.prepend(heading + ' · ');
+          mobile.append(copy);
+          return [row, copy];
+        });
+      const times = rows.map(row => row.querySelector('time'))
+        .filter(item => item.dateTime.includes('T'))
+        .map(item => [item, item.textContent]);
+      options.addEventListener('change', () => {
+        for (const [time, original] of times) {
+          time.textContent = options.value === 'kst'
+            ? formatKst.format(new Date(time.dateTime)) + ' KST' : original;
+        }
+      });
+      mobile.hidden = false;
+      zone.hidden = false;
+      horizon.classList.add('horizon-mobile-ready');
+    }
+
     const search = $('#paper-search');
     const type = $('#paper-type');
     const year = $('#paper-year');

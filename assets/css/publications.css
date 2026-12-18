@@ -274,3 +274,23 @@
 @media (max-width: 700px) {
   .paper-teaser { width: min(100%, 225px); }
 }
+
+#academic-horizon {
+  margin-block: 0 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .75rem;
+}
+
+#academic-horizon summary { cursor: pointer; }
+.horizon-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.horizon-mobile { display: none; }
+
+@media (max-width: 620px) {
+  .horizon-mobile:not([hidden]) { display: block; }
+  .horizon-mobile-ready .horizon-lanes .horizon-milestones { display: none; }
+}
