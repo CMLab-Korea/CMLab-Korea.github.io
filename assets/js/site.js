@@ -226,8 +226,8 @@
           card.append(media || placeholder);
         }
         const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
-        if (paper.distinction && paper.distinction_percent) {
-          venue.append(' · ', node('strong', 'feature-distinction', paper.distinction + ' · ' + paper.distinction_percent));
+        if (paper.distinction) {
+          venue.append(' · ', node('strong', 'feature-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · ')));
         }
         const {title} = paperTitleParts(paper);
         const heading = node('h3', 'feature-name', paper.short || title);
@@ -386,6 +386,9 @@
       const hasJournalMetrics = items.some(item => Array.isArray(item.headline)
         && item.headline.some(part => part.journal_metric));
       const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
+      const conferenceMetrics = items.some(item => Array.isArray(item.headline)
+        && item.headline.some(part => part.conference_metric));
+      const editions = conferenceMetrics ? await getData('conference-editions.json').catch(() => null) : null;
       const categories = ['All', 'Publication', 'Award', 'People', 'Event', 'Service'];
       const entries = items.filter(item => categories.includes(item.category))
         .sort((a, b) => b.date.localeCompare(a.date));
@@ -407,10 +410,21 @@
         for (const part of Array.isArray(parts) ? parts : [parts]) {
           if (typeof part === 'string') {
             headline.append(part);
+          } else if (part.conference_metric) {
+            const {edition_id, track_id} = part.conference_metric;
+            const edition = editions?.records.find(row => row.id === edition_id);
+            const rate = edition?.statistics.find(row => row.track === track_id && row.label === 'Acceptance rate');
+            if (rate) headline.append(` (${(100 * rate.numerator / rate.denominator).toFixed(1)}% · ${track_id})`);
           } else if (part.journal_metric) {
             const journal = registry?.journals.find(row => row.journal_id === part.journal_metric);
             const selected = journal && globalThis.CMLabJournalMetrics?.select(journal, registry.public_edition);
-            if (selected) headline.append(` (IF: ${selected.record.jif})`);
+            if (selected) {
+              const {record, category} = selected;
+              headline.append(` (JCR ${category.quartile} · IF ${record.jif} · Top ${category.s2_if_percent}% · ${record.data_year} data / ${record.release_year} release · Top % uses `);
+              const source = node('a', '', 'S2Journal IF(%)');
+              source.href = safeURL(record.source_url);
+              headline.append(source, ')');
+            }
           } else if (part.url) {
             const link = node('a', '', part.text);
             link.href = safeURL(part.url);
@@ -632,6 +646,7 @@
 
     const journalMetrics = globalThis.CMLabJournalMetrics;
     let journalMetricsByPaper = new Map();
+    let conferenceEditions = new Map();
     const displayMetric = value => Number.isInteger(value) ? value.toFixed(1) : String(value);
     const displayTop = value => displayMetric(value) + '%';
 
@@ -684,53 +699,11 @@
     window.addEventListener('resize', positionJournalPopover);
     window.addEventListener('scroll', positionJournalPopover, {passive: true});
 
-    function journalMetricBadge(metric, paperId) {
-      const {record, category} = metric;
-      const journalName = journalNamesByMetric.get(metric);
-      const button = node('button', 'journal-metric-badge');
-      button.type = 'button';
-      const tier = [1, 5, 10].find(threshold => category.s2_if_percent <= threshold);
-      if (tier) button.dataset.tier = String(tier);
-      const top = `JCR Top ${displayTop(category.s2_if_percent)}`;
-      const values = `${category.quartile} · IF ${displayMetric(record.jif)}`;
-      button.setAttribute('aria-label', `Journal metrics for ${journalName}. ${top} · ${values}`);
-      button.setAttribute('aria-expanded', 'false');
-      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13V8m5 5V5m5 8V2"/></svg>';
-      const label = node('span', 'journal-metric-label');
-      label.append(node('span', '', top), node('span', '', values));
-      button.append(label);
-      button.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7v4m0-6v.25"/></svg>');
-
-      const panel = node('section', 'journal-metric-popover');
-      panel.id = 'journal-metric-' + paperId;
+    function bindVenuePopover(button, panel) {
       if (supportsJournalPopover) panel.setAttribute('popover', 'manual');
       else panel.hidden = true;
       button.setAttribute('aria-controls', panel.id);
-      const title = node('h3', '', journalName);
-      title.id = panel.id + '-title';
-      panel.setAttribute('aria-labelledby', title.id);
-      panel.append(title, node('p', 'journal-metric-edition', `${record.data_year} JCR Data · ${record.release_year} Release`),
-        node('p', '', `Journal Impact Factor · ${displayMetric(record.jif)}`), node('h4', '', 'JCR Subject Categories'));
-      const categories = node('ul');
-      for (const subject of record.categories) {
-        const item = node('li');
-        const fields = [`Top ${displayTop(subject.s2_if_percent)}`, subject.quartile];
-        if (subject === category) fields.push('Best-ranked category');
-        if (Number.isFinite(subject.rank)) fields.push(`Rank ${subject.rank}`);
-        if (Number.isFinite(subject.total)) fields.push(`Category size ${subject.total}`);
-        if (Number.isFinite(subject.jif_percentile)) fields.push(`Official JIF percentile ${subject.jif_percentile}`);
-        item.append(node('strong', '', subject.name), node('span', '', fields.join(' · ')));
-        categories.append(item);
-      }
-      panel.append(categories, node('p', 'journal-metric-note', 'The best-ranked category has the lowest verified S2Journal IF(%) in the common JCR edition. Top % uses the S2Journal IF(%) directly.'));
-      const provenance = node('p', 'journal-metric-note', 'Source · ');
-      provenance.append(/^https:\/\//.test(record.source_url) ? externalLink(record.source, record.source_url, '') : record.source);
-      if (record.last_verified) {
-        const date = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(record.last_verified));
-        provenance.append(` · Last verified ${date}`);
-      }
-      panel.append(provenance);
-
+      button.setAttribute('aria-expanded', 'false');
       let closeTimer;
       let hovered = false;
       function openPopover() {
@@ -772,6 +745,53 @@
           if (activeJournalPopover) activeJournalPopover.pinned = true;
         }
       });
+    }
+
+    function journalMetricBadge(metric, paperId) {
+      const {record, category} = metric;
+      const journalName = journalNamesByMetric.get(metric);
+      const button = node('button', 'journal-metric-badge');
+      button.type = 'button';
+      const tier = [1, 5, 10].find(threshold => category.s2_if_percent <= threshold);
+      if (tier) button.dataset.tier = String(tier);
+      const top = `JCR Top ${displayTop(category.s2_if_percent)}`;
+      const values = `${category.quartile} · IF ${displayMetric(record.jif)}`;
+      button.setAttribute('aria-label', `Journal metrics for ${journalName}. ${top} · ${values}`);
+      button.setAttribute('aria-expanded', 'false');
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13V8m5 5V5m5 8V2"/></svg>';
+      const label = node('span', 'journal-metric-label');
+      label.append(node('span', '', top), node('span', '', values));
+      button.append(label);
+      button.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7v4m0-6v.25"/></svg>');
+
+      const panel = node('section', 'journal-metric-popover');
+      panel.id = 'journal-metric-' + paperId;
+      const title = node('h3', '', journalName);
+      title.id = panel.id + '-title';
+      panel.setAttribute('aria-labelledby', title.id);
+      panel.append(title, node('p', 'journal-metric-edition', `${record.data_year} JCR Data · ${record.release_year} Release`),
+        node('p', '', `Journal Impact Factor · ${displayMetric(record.jif)}`), node('h4', '', 'JCR Subject Categories'));
+      const categories = node('ul');
+      for (const subject of record.categories) {
+        const item = node('li');
+        const fields = [`Top ${displayTop(subject.s2_if_percent)}`, subject.quartile];
+        if (subject === category) fields.push('Best-ranked category');
+        if (Number.isFinite(subject.rank)) fields.push(`Rank ${subject.rank}`);
+        if (Number.isFinite(subject.total)) fields.push(`Category size ${subject.total}`);
+        if (Number.isFinite(subject.jif_percentile)) fields.push(`Official JIF percentile ${subject.jif_percentile}`);
+        item.append(node('strong', '', subject.name), node('span', '', fields.join(' · ')));
+        categories.append(item);
+      }
+      panel.append(categories, node('p', 'journal-metric-note', 'The best-ranked category has the lowest verified S2Journal IF(%) in the common JCR edition. Top % uses the S2Journal IF(%) directly.'));
+      const provenance = node('p', 'journal-metric-note', 'Source · ');
+      provenance.append(/^https:\/\//.test(record.source_url) ? externalLink(record.source, record.source_url, '') : record.source);
+      if (record.last_verified) {
+        const date = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(record.last_verified));
+        provenance.append(` · Last verified ${date}`);
+      }
+      panel.append(provenance);
+
+      bindVenuePopover(button, panel);
       const fragment = document.createDocumentFragment();
       fragment.append(button, panel);
       return fragment;
@@ -803,16 +823,41 @@
     function paperRow(paper) {
       const row = node('article', 'paper-row rich-paper');
       row.id = 'paper-' + paper.id;
-      if (paper.distinction_percent) row.classList.add('distinguished-paper');
+      if (paper.distinction) row.classList.add('distinguished-paper');
       const badge = node('div', 'venue-column');
       if (paper.catalog_number) {
         badge.append(node('span', `record-number record-${paper.type.toLowerCase()}`, paper.catalog_number));
       }
-      badge.append(node('span', 'venue-abbr', venueBadge(paper)));
+      const edition = conferenceEditions.get(paper.conference_edition_id);
+      const stats = edition?.statistics.filter(row => row.track === paper.conference_track_id);
+      if (stats?.length) {
+        const button = node('button', 'venue-abbr conference-metric', venueBadge(paper));
+        button.type = 'button';
+        button.setAttribute('aria-label', `Conference statistics for ${venueBadge(paper)}`);
+        const panel = node('section', 'journal-metric-popover conference-metric-panel');
+        panel.id = 'conference-metric-' + paper.id;
+        const heading = node('h3', '', venueBadge(paper) + ' statistics');
+        heading.id = panel.id + '-title';
+        panel.setAttribute('aria-labelledby', heading.id);
+        const list = node('ul');
+        for (const stat of stats) {
+          const source = edition.evidence.find(row => row.id === stat.evidence);
+          const evidence = externalLink(stat.label, source.url);
+          const measurement = ` · ${stat.numerator}/${stat.denominator} (${(100 * stat.numerator / stat.denominator).toFixed(stat.id === "acceptance" ? 1 : 2)}%) · ${stat.track} · ${stat.method} · ${stat.definition}`;
+          const item = node('li');
+          item.append(evidence, measurement);
+          list.append(item);
+        }
+        panel.append(heading, list);
+        bindVenuePopover(button, panel);
+        badge.append(button, panel);
+      } else {
+        badge.append(node('span', 'venue-abbr', venueBadge(paper)));
+      }
       const kind = paper.type === 'Preprint' ? String(paper.year) : paper.type;
       badge.append(node('span', 'venue-kind', kind));
-      if (paper.distinction && paper.distinction_percent) {
-        const distinction = node('span', 'paper-distinction', paper.distinction + ' · ' + paper.distinction_percent);
+      if (paper.distinction) {
+        const distinction = node('span', 'paper-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · '));
         distinction.dataset.distinction = paper.distinction.toLowerCase();
         const iconId = {Oral: 'oral', Highlight: 'award'}[paper.distinction];
         if (iconId) {
@@ -857,6 +902,17 @@
         }
       }
       const organizations = new Map([...organizationIds].filter(id => institutions[id]).map(id => [id, institutions[id]]));
+      const horizonEdition = paper.conference_edition_id && document.getElementById('edition-' + paper.conference_edition_id);
+      if (horizonEdition) {
+        const editionLink = node('a', 'small-link', 'Academic Horizon edition');
+        editionLink.href = '#' + horizonEdition.id;
+        editionLink.addEventListener('click', () => {
+          for (let parent = horizonEdition.parentElement; parent; parent = parent.parentElement) {
+            if (parent.tagName === 'DETAILS') parent.open = true;
+          }
+        });
+        body.append(editionLink);
+      }
       if (paper.authors) body.append(authorLine(paper.authors, organizations, authorOrganizations));
       const organizationsByName = new Map([...organizations.values()].map(org => [org.name, org]));
       const affiliationLabels = [...new Set([...(paper.affiliations || []), ...organizationsByName.keys()])];
@@ -959,6 +1015,13 @@
           journalNamesByMetric = new Map(report.rows.map(({journal, metric}) => [metric, journal.official_name]));
           if (journalMetricsByPaper.size) render();
         }).catch(error => console.warn('Journal Registry could not be loaded or evaluated', error));
+      }
+
+      if (items.some(paper => paper.conference_track_id)) {
+        getData('conference-editions.json').then(({records}) => {
+          conferenceEditions = new Map(records.filter(row => row.statistics.length).map(row => [row.id, row]));
+          if (conferenceEditions.size) render();
+        }).catch(error => console.warn('Conference Registry could not be loaded', error));
       }
 
       search.addEventListener('input', render);

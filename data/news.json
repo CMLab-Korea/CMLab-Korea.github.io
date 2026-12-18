@@ -107,6 +107,9 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
+      {
+        "journal_metric": "neurocomputing"
+      },
       " 게재가 승인되었습니다."
     ],
     "publication_updates": [
@@ -213,7 +216,10 @@
         "text": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       },
-      " (IF: 20.4)."
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -225,6 +231,17 @@
         "label": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       }
+    ],
+    "headline_ko": [
+      "PRIMEdit 논문의 게재가 ",
+      {
+        "text": "IEEE TPAMI",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
+      },
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -332,12 +349,7 @@
         "text": "Highlights",
         "highlight": true
       },
-      " (",
-      {
-        "text": "3.6%",
-        "highlight": true
-      },
-      " ≈ 578/16,092)."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -381,7 +393,10 @@
         "text": "IEEE TCSVT",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=76"
       },
-      " (IF: 11.1)."
+      {
+        "journal_metric": "ieee-tcsvt"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -389,6 +404,17 @@
         "label": "🂡 AceVFI",
         "url": "https://github.com/CMLab-Korea/Awesome-Video-Frame-Interpolation/tree/main"
       }
+    ],
+    "headline_ko": [
+      "AceVFI 논문의 게재가 ",
+      {
+        "text": "IEEE TCSVT",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=76"
+      },
+      {
+        "journal_metric": "ieee-tcsvt"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -492,7 +518,10 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5)."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -511,6 +540,17 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/science/article/pii/S0925231225026165"
       }
+    ],
+    "headline_ko": [
+      "MoCHA-former 논문의 게재가 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -560,7 +600,10 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5)."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -572,6 +615,17 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/science/article/pii/S0925231225026165"
       }
+    ],
+    "headline_ko": [
+      "SoFoNO 논문의 게재가 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -713,12 +767,13 @@
         "text": "ICCV 2025",
         "url": "https://iccv.thecvf.com/"
       },
-      " and selected as aHighlight Paper (",
       {
-        "text": "2.35%",
-        "highlight": true
+        "conference_metric": {
+          "edition_id": "iccv-2025",
+          "track_id": "main"
+        }
       },
-      " ≈ 263/11,152)."
+      " and selected as a Highlight Paper."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -726,6 +781,24 @@
         "label": "DiffPS",
         "url": "https://github.com/PerceptualAI-Lab/DiffPS"
       }
+    ],
+    "headline_ko": [
+      {
+        "text": "DiffPS",
+        "url": "https://perceptualai-lab.github.io/DiffPS/"
+      },
+      " 논문이 ",
+      {
+        "text": "ICCV 2025",
+        "url": "https://iccv.thecvf.com/"
+      },
+      {
+        "conference_metric": {
+          "edition_id": "iccv-2025",
+          "track_id": "main"
+        }
+      },
+      "에 채택되어 Highlight Paper로 선정되었습니다."
     ]
   },
   {
@@ -747,12 +820,18 @@
         "text": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       },
-      " (IF: 18.6) and ",
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      " and ",
       {
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5), respectively."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      ", respectively."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -772,6 +851,25 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       }
+    ],
+    "headline_ko": [
+      "MoBluRF와 DG-ReID 논문의 게재가 각각 ",
+      {
+        "text": "IEEE TPAMI",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
+      },
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      " 및 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -967,6 +1065,12 @@
         "text": "CVPR 2024",
         "url": "https://cvpr.thecvf.com/"
       },
+      {
+        "conference_metric": {
+          "edition_id": "cvpr-2024",
+          "track_id": "main"
+        }
+      },
       "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
@@ -975,6 +1079,24 @@
         "label": "🍎 FMA-Net",
         "url": "https://kaist-viclab.github.io/fmanet-site/"
       }
+    ],
+    "headline_ko": [
+      {
+        "text": "FMA-Net",
+        "url": "https://kaist-viclab.github.io/fmanet-site/"
+      },
+      " 논문이 ",
+      {
+        "text": "CVPR 2024",
+        "url": "https://cvpr.thecvf.com/"
+      },
+      {
+        "conference_metric": {
+          "edition_id": "cvpr-2024",
+          "track_id": "main"
+        }
+      },
+      "에 채택되었습니다."
     ]
   },
   {

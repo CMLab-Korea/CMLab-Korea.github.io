@@ -11,8 +11,12 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 if __package__:
+    from .academic_horizon import conference_rate, horizon, statistics
+    from .academic_registry import load as academic_registry
     from .validate_journal_metrics import journal_match, select_metric
 else:
+    from academic_horizon import conference_rate, horizon, statistics
+    from academic_registry import load as academic_registry
     from validate_journal_metrics import journal_match, select_metric
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,9 +33,9 @@ PAGES = {
     "teaching.html": ("Computer Vision & AI Teaching | CMLab", "Explore publicly listed courses and teaching activities by Prof. Jihyong Oh at Chung-Ang University."),
 }
 DEPENDENCIES = {
-    "ko/index.html": ["data/publications.json", "data/news.json"],
+    "ko/index.html": ["data/publications.json", "data/news.json", "data/journals.json"],
     "index.html": ["data/publications.json", "data/news.json", "data/journals.json", "data/institutions.json", "data/collaborators.json"],
-    "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json"],
+    "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json", "data/conferences.json", "data/conference-editions.json"],
     "projects.html": ["data/projects.json"],
     "people.html": ["data/people.json", "data/collaborators.json", "data/institutions.json", "data/publications.json"],
     "life.html": ["data/gallery.json"], "teaching.html": ["data/courses.json"],
@@ -75,7 +79,7 @@ def selected_work_pools(papers):
             [paper for paper in papers if paper["type"] != "Preprint"][:10])
 
 
-def publication_list(papers, registry=None):
+def publication_list(papers, registry=None, editions=None):
     rows = []
     for paper in papers:
         links = []
@@ -92,6 +96,17 @@ def publication_list(papers, registry=None):
                 metric_label = (f' · {record["data_year"]} JCR Data / {record["release_year"]} Release'
                                 f' · IF {record["jif"]:g} · {escape(category["quartile"])}'
                                 f' · Top {category["s2_if_percent"]:g}%')
+        edition = (editions or {}).get(paper.get("conference_edition_id"))
+        if edition and (edition["tracking"] or edition["archive"]):
+            links.append(f'<a href="#edition-{escape(edition["id"])}">Academic Horizon edition</a>')
+        if edition and paper.get("conference_track_id"):
+            evidence = {source["id"]: source["url"] for source in edition["evidence"]}
+            for stat in statistics(edition, paper["conference_track_id"]):
+                url = href(evidence[stat["evidence"]])
+                metric_label += (f' · <a href="{url}">{escape(stat["label"])}</a> · '
+                                 f'{stat["numerator"]}/{stat["denominator"]} '
+                                 f'({stat["numerator"]/stat["denominator"]:.{1 if stat["id"] == "acceptance" else 2}%}) · '
+                                 f'{escape(stat["track"])} · {stat["method"]} · {escape(stat["definition"])}')
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
@@ -120,8 +135,8 @@ def localized_feature_card(paper):
     venue = escape(paper.get("venue_short") or paper["venue"])
     distinction = paper.get("distinction")
     percentile = paper.get("distinction_percent")
-    if distinction and percentile:
-        award = escape(f"{distinction} · {percentile}")
+    if distinction:
+        award = escape(" · ".join(filter(None, (distinction, percentile))))
         venue += f' · <strong class="feature-distinction">{award}</strong>'
     summary = paper.get("summary_ko")
     description = f'<p class="feature-summary">{escape(summary)}</p>' if summary else ""
@@ -138,7 +153,7 @@ def localized_feature_card(paper):
     )
 
 
-def recent_updates(items, journals, *, language):
+def recent_updates(items, journals, *, language, editions=None):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     rows = []
@@ -149,11 +164,19 @@ def recent_updates(items, journals, *, language):
         for part in parts:
             if isinstance(part, str):
                 headline.append(escape(part))
+            elif ref := part.get("conference_metric"):
+                rate = conference_rate(editions or {}, ref)
+                if rate:
+                    headline.append(f' ({rate["numerator"]/rate["denominator"]:.1%} · {escape(rate["track"])})')
             elif identifier := part.get("journal_metric"):
                 journal = registry.get(identifier)
                 metric = journal and select_metric(journal, journals["public_edition"])
                 if metric:
-                    headline.append(f' (IF: {metric[0]["jif"]:g})')
+                    record, category = metric
+                    headline.append(f' (JCR {category["quartile"]} · IF {record["jif"]:g}'
+                                    f' · Top {category["s2_if_percent"]:g}% · '
+                                    f'{record["data_year"]} data / {record["release_year"]} release · Top % uses '
+                                    f'<a href="{href(record["source_url"])}">S2Journal IF(%)</a>)')
             else:
                 label = escape(part["text"])
                 link = href(part.get("url"))
@@ -309,13 +332,17 @@ def stage(site, root=ROOT):
     projects = read_json(site, "projects.json")
     news = read_json(site, "news.json")
     journals = read_json(site, "journals.json")
+    data = site / "data"
+    venues = academic_registry(data, papers) if any(
+        (data / name).exists() for name in ("conferences.json", "conference-editions.json")
+    ) else ({}, {})
     conferences = sum(p["type"] == "Conference" for p in papers)
     journal_count = sum(p["type"] == "Journal" for p in papers)
     counts = {"conference": conferences, "journal": journal_count, "total": conferences + journal_count,
               "preprint": sum(p["type"] == "Preprint" and p["venue_short"] != "Manuscript" for p in papers),
               "manuscripts": read_json(site, "research-output.json")["manuscripts_in_preparation"]}
     fallback = {
-        "publications.html": ("Publication catalog", publication_list(papers, journals)),
+        "publications.html": ("Publication catalog", publication_list(papers, journals, venues[1])),
         "projects.html": ("Public project records", project_list(projects)),
     }
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -331,7 +358,7 @@ def stage(site, root=ROOT):
             initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
             marker = '<div class="feature-grid" id="featured-work"></div>'
             html = html.replace(marker, marker[:-6] + '\n'.join(map(localized_feature_card, initial)) + '</div>', 1)
-            updates = recent_updates(news, journals, language="ko")
+            updates = recent_updates(news, journals, language="ko", editions=venues[1])
             if updates:
                 html = html.replace('<!-- localized-recent-updates -->',
                     '<section class="section-wrap large-section" aria-labelledby="ko-updates">'
@@ -340,8 +367,10 @@ def stage(site, root=ROOT):
             html = html.replace('<!-- common-footer -->', shared_footer(site), 1)
         if name == "index.html":
             placeholder = '<p class="muted">Loading research news…</p>'
-            updates = recent_updates(news, journals, language="en")
+            updates = recent_updates(news, journals, language="en", editions=venues[1])
             html = html.replace(placeholder, updates or placeholder, 1)
+        if name == "publications.html":
+            html = html.replace('<!-- academic-horizon -->', horizon(*venues, papers), 1)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)

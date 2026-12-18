@@ -1,6 +1,6 @@
 # SCIE evidence and JCR disclosure review
 
-Publication-year SCIE evidence and the site's common JCR edition are independent. The summary counts all Journal records as general journal papers. It uses **SCIE-INDEXED JOURNAL PAPERS** only when every journal paper in that total is published and has verified, publicly approved indexed status for its own publication year. When the catalog changes, the label is evaluated again. Accepted papers remain in the catalog and its general totals, and are excluded from the published JCR overview, badge and metrics counts.
+Publication-year SCIE evidence and the site's common JCR edition are independent. The summary counts all Journal records as general journal papers. It uses **SCIE-INDEXED JOURNAL PAPERS** only when every journal paper in that total is published and has verified, publicly approved indexed status for its own publication year. When the catalog changes, the label is evaluated again. Accepted and Published journal papers are eligible for the common-edition Overview and badges. Publication-year SCIE requires Published status and separately verified evidence for that publication year.
 
 ## Publication-year evidence checklist
 

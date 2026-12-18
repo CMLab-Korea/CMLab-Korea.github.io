@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "cvpr",
+      "name": "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "url": "https://cvpr.thecvf.com/",
+      "abbreviation": "CVPR"
+    },
+    {
+      "id": "iccv",
+      "name": "IEEE/CVF International Conference on Computer Vision",
+      "url": "https://iccv.thecvf.com/",
+      "abbreviation": "ICCV"
+    },
+    {
+      "id": "eccv",
+      "name": "European Conference on Computer Vision",
+      "url": "https://eccv.ecva.net/",
+      "abbreviation": "ECCV"
+    },
+    {
+      "id": "iclr",
+      "name": "International Conference on Learning Representations",
+      "url": "https://iclr.cc/",
+      "abbreviation": "ICLR"
+    },
+    {
+      "id": "neurips",
+      "name": "Conference on Neural Information Processing Systems",
+      "url": "https://neurips.cc/",
+      "abbreviation": "NEURIPS"
+    },
+    {
+      "id": "aaai",
+      "name": "AAAI Conference on Artificial Intelligence",
+      "url": "https://aaai.org/conference/aaai/",
+      "abbreviation": "AAAI"
+    },
+    {
+      "id": "siggraph",
+      "name": "ACM SIGGRAPH",
+      "url": "https://www.siggraph.org/",
+      "abbreviation": "SIGGRAPH"
+    }
+  ]
+}

@@ -620,6 +620,7 @@
   },
   {
     "id": 32,
+    "conference_edition_id": "iclr-2027",
     "short": "Chameleon",
     "title": "Chameleon: Style-Content Disentangled Framework for Cross-Domain Object Compositing",
     "year": 2027,
@@ -683,6 +684,7 @@
   },
   {
     "id": 33,
+    "conference_edition_id": "iclr-2027",
     "short": "RefGC-SR²",
     "title": "RefGC-SR²: Reference-guided Super-Resolution and Refinement of AI Generated Content",
     "year": 2027,
@@ -787,6 +789,7 @@
   },
   {
     "id": 1,
+    "conference_edition_id": "neurips-2026",
     "short": "MotionGrounder",
     "title": "MotionGrounder: Grounded Multi-Object Motion Transfer via Diffusion Transformer",
     "year": 2026,
@@ -907,6 +910,7 @@
   },
   {
     "id": 3,
+    "conference_edition_id": "eccv-2026",
     "short": "FMA-Net++",
     "title": "FMA-Net++: Motion- and Exposure-Aware Joint Video Super-Resolution and Deblurring",
     "year": 2026,
@@ -973,6 +977,7 @@
   },
   {
     "id": 4,
+    "conference_edition_id": "eccv-2026",
     "short": "AVSR-Diff",
     "title": "AVSR-Diff: Scale-Agnostic Diffusion Priors for Temporally Consistent Arbitrary-Scale Video Super-Resolution",
     "year": 2026,
@@ -1093,6 +1098,7 @@
   },
   {
     "id": 6,
+    "conference_edition_id": "cvpr-2026",
     "short": "MoRel",
     "title": "MoRel: Long-Range Flicker-Free 4D Motion Modeling via Anchor Relay-based Bidirectional Blending with Hierarchical Densification",
     "year": 2026,
@@ -1115,7 +1121,6 @@
     ],
     "metadata_source": "https://github.com/CMLab-Korea/MoRel",
     "distinction": "Highlight",
-    "distinction_percent": "3.6%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling",
@@ -1173,6 +1178,7 @@
   },
   {
     "id": 7,
+    "conference_edition_id": "cvpr-2026",
     "short": "FRAMER",
     "title": "FRAMER: Frequency-Aligned Self-Distillation with Adaptive Modulation Leveraging Diffusion Priors for Real-World Image Super-Resolution",
     "year": 2026,
@@ -1241,6 +1247,7 @@
   },
   {
     "id": 8,
+    "conference_edition_id": "cvpr-2026",
     "short": "EcoSplat",
     "title": "EcoSplat: Efficiency-controllable Feed-forward 3D Gaussian Splatting from Multi-view Images",
     "year": 2026,
@@ -1258,7 +1265,6 @@
     "metadata_reviewed": true,
     "metadata_source": "https://github.com/KAIST-VICLab/EcoSplat",
     "distinction": "Highlight",
-    "distinction_percent": "3.6%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling"
@@ -1304,6 +1310,8 @@
   },
   {
     "id": 9,
+    "conference_edition_id": "cvpr-2026",
+    "conference_track_id": "findings",
     "short": "FLAIR",
     "title": "FLAIR: Frequency- and Locality-Aware Implicit Neural Representations",
     "year": 2026,
@@ -1374,6 +1382,7 @@
   },
   {
     "id": 10,
+    "conference_edition_id": "iclr-2026",
     "short": "OmniText",
     "title": "OmniText: A Training-Free Generalist for Controllable Text-Image Manipulation",
     "year": 2026,
@@ -1485,6 +1494,7 @@
   },
   {
     "id": 12,
+    "conference_edition_id": "aaai-2026",
     "short": "MoBGS",
     "title": "MoBGS: Motion Deblurring Dynamic 3D Gaussian Splatting for Blurry Monocular Video",
     "year": 2026,
@@ -1546,6 +1556,7 @@
   },
   {
     "id": 13,
+    "conference_edition_id": "aaai-2026",
     "short": "I-INR",
     "title": "I-INR: Iterative Implicit Neural Representations",
     "year": 2026,
@@ -1655,6 +1666,7 @@
   },
   {
     "id": 15,
+    "conference_edition_id": "iccv-2025",
     "short": "DiffPS",
     "title": "Leveraging Prior Knowledge of Diffusion Model for Person Search",
     "year": 2025,
@@ -1669,7 +1681,6 @@
     "affiliations": [],
     "metadata_reviewed": false,
     "distinction": "Highlight",
-    "distinction_percent": "2.35%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "Generative & Agentic Visual AI"
@@ -1709,7 +1720,8 @@
     "author_organizations": {
       "Sooyoung Yang": "snu",
       "Myungjoo Kang": "snu"
-    }
+    },
+    "conference_track_id": "main"
   },
   {
     "id": 16,
@@ -1832,6 +1844,7 @@
   },
   {
     "id": 18,
+    "conference_edition_id": "cvpr-2025",
     "short": "SplineGS",
     "title": "SplineGS: Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video",
     "year": 2025,
@@ -1883,10 +1896,12 @@
     ],
     "teaser_alt": "SplineGS architecture diagram",
     "catalog_number": "C9",
-    "media_folder": "02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video"
+    "media_folder": "02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video",
+    "conference_track_id": "main"
   },
   {
     "id": 19,
+    "conference_edition_id": "cvpr-2025",
     "short": "MoDec-GS",
     "title": "MoDec-GS: Global-to-Local Motion Decomposition and Temporal Interval Adjustment for Compact Dynamic 3D Gaussian Splatting",
     "year": 2025,
@@ -1940,6 +1955,7 @@
   },
   {
     "id": 20,
+    "conference_edition_id": "cvpr-2025",
     "short": "BiM-VFI",
     "title": "BiM-VFI: Bidirectional Motion Field-Guided Frame Interpolation for Video with Non-uniform Motions",
     "year": 2025,
@@ -1994,6 +2010,7 @@
   },
   {
     "id": 21,
+    "conference_edition_id": "cvpr-2024",
     "short": "FMA-Net",
     "title": "FMA-Net: Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring",
     "year": 2024,
@@ -2009,7 +2026,6 @@
     "metadata_reviewed": true,
     "metadata_source": "https://github.com/KAIST-VICLab/FMA-Net",
     "distinction": "Oral",
-    "distinction_percent": "0.78%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "Video & Motion Intelligence",
@@ -2066,10 +2082,12 @@
     "teaser_alt": "FMA-Net joint video super-resolution and deblurring results",
     "catalog_number": "C6",
     "media_folder": "02 Peer-reviewed Publications/024 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring",
-    "summary_ko": "저해상도이면서 움직임에 의해 흐려진 동영상의 화질을 동시에 개선하는 영상 복원 연구입니다."
+    "summary_ko": "저해상도이면서 움직임에 의해 흐려진 동영상의 화질을 동시에 개선하는 영상 복원 연구입니다.",
+    "conference_track_id": "main"
   },
   {
     "id": 22,
+    "conference_edition_id": "eccv-2022",
     "short": "DeMFI",
     "title": "DeMFI: Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting",
     "year": 2022,
@@ -2145,10 +2163,12 @@
     ],
     "source_venue": "ECCV 2022 (Acceptance Rate: 28% ≈ 1,650/5,803 )",
     "catalog_number": "C5",
-    "media_folder": "02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting"
+    "media_folder": "02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting",
+    "conference_track_id": "main"
   },
   {
     "id": 23,
+    "conference_edition_id": "iccv-2021",
     "short": "XVFI",
     "title": "XVFI: eXtreme Video Frame Interpolation",
     "year": 2021,
@@ -2245,10 +2265,10 @@
     ],
     "source_venue": "ICCV 2021 (🏅Oral Paper Rate: 3%, Acceptance Rate: 25.9% ≈ 1,617/6,236)",
     "distinction": "Oral",
-    "distinction_percent": "3%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "catalog_number": "C4",
-    "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation"
+    "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation",
+    "conference_track_id": "main"
   },
   {
     "id": 24,
@@ -2336,6 +2356,7 @@
   },
   {
     "id": 26,
+    "conference_edition_id": "aaai-2020",
     "short": "FISR",
     "title": "FISR: Deep Joint Frame Interpolation and Super-Resolution with a Multi-Scale Temporal Loss",
     "year": 2020,
@@ -2399,6 +2420,7 @@
   },
   {
     "id": 27,
+    "conference_edition_id": "aaai-2020",
     "short": "JSI-GAN",
     "title": "JSI-GAN: GAN-Based Joint Super-Resolution and Inverse Tone-Mapping with Pixel-Wise Task-Specific Filters for UHD HDR Video",
     "year": 2020,
@@ -2462,6 +2484,7 @@
   },
   {
     "id": 28,
+    "conference_edition_id": "iccv-2019",
     "short": "Deep SR-ITM",
     "title": "Deep SR-ITM: Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications",
     "year": 2019,
@@ -2520,12 +2543,12 @@
     ],
     "source_venue": "ICCV 2019 (🏅Oral Paper Rate: 4 %, Acceptance Rate: 25% ≈ 1,077/4,303)",
     "distinction": "Oral",
-    "distinction_percent": "4%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "unavailable_urls": [
       "http://openaccess.thecvf.com/content_ICCV_2019/papers/Kim_Deep_SR-ITM_Joint_Learning_of_Super-Resolution_and_Inverse_Tone-Mapping_for_ICCV_2019_paper.pdf"
     ],
     "catalog_number": "C1",
-    "media_folder": "02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications"
+    "media_folder": "02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications",
+    "conference_track_id": "main"
   }
 ]
