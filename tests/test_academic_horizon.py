@@ -1,12 +1,13 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from copy import deepcopy
+from datetime import date, datetime
 from pathlib import Path
 
 from scripts.academic_horizon import horizon, policy_comparisons
 from scripts.academic_registry import load, timing
-from scripts.export_academic_calendar import ics, project, reconcile
+from scripts.export_academic_calendar import ics, is_current, project, reconcile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,7 +38,9 @@ class AcademicHorizonTests(unittest.TestCase):
         key = "test-2027/main/abstract"
         original = {"title": "Test", "start": "2027-01-02", "timed": False,
                     "source": "https://example.invalid/", "revision": 0, "revised_at": "2026-12-17T09:00:00+09:00", "cancelled": False}
-        manual = {"manual-id": {"title": "Personal appointment"}}
+        now = datetime.fromisoformat("2027-01-01T12:00:00+09:00")
+        manual = [{"title": "Personal appointment", "start": "2027-01-02", "timed": False}]
+        original_manual = deepcopy(manual)
         managed = {}
 
         def apply(plan):
@@ -52,13 +55,78 @@ class AcademicHorizonTests(unittest.TestCase):
             ("update", dict(original, start="2027-01-03", revision=1)),
             ("delete", dict(original, cancelled=True, revision=2)),
         ]:
-            plan = list(reconcile({key: desired}, managed))
+            plan = list(reconcile({key: desired}, managed, manual=manual, now=now))
             self.assertEqual([item["action"] for item in plan], [expected])
             apply(plan)
-            self.assertEqual(list(reconcile({key: desired}, managed)), [])
-        self.assertEqual(manual, {"manual-id": {"title": "Personal appointment"}})
-        self.assertEqual(list(reconcile({}, {key: original})), [])
+            self.assertEqual(list(reconcile({key: desired}, managed, manual=manual, now=now)), [])
+        self.assertEqual(manual, original_manual)
+        self.assertEqual(list(reconcile({}, {key: original}, now=now)), [])
         self.assertIn("DTEND;VALUE=DATE:20270103\r\n", ics({key: original}))
+
+    def test_future_only_point_and_interval_boundaries(self):
+        now = datetime.fromisoformat("2027-02-02T20:59:00+09:00")
+        point = dict(title="Event", timed=True, cancelled=False)
+        desired = {
+            "past": dict(point, start="2027-02-02T11:58:59Z"),
+            "exact": dict(point, start="2027-02-02T11:59:00Z"),
+            "future": dict(point, start="2027-02-02T11:59:01Z"),
+            "ongoing": dict(point, start="2027-02-01T11:00:00Z", end="2027-02-02T12:00:00Z"),
+            "ended": dict(point, start="2027-02-01T11:00:00Z", end="2027-02-02T11:59:00Z"),
+        }
+        self.assertEqual([row["id"] for row in reconcile(desired, {}, now=now)],
+                         ["exact", "future", "ongoing"])
+        aoe = timing({"local": "2027-02-01T23:59", "zone": "AoE"})
+        self.assertTrue(is_current(dict(point, start=aoe.isoformat()), now))
+        with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
+            list(reconcile(desired, {}, now=now.replace(tzinfo=None)))
+
+    def test_date_only_expires_at_exclusive_seoul_midnight(self):
+        single = dict(start="2027-02-01", timed=False, cancelled=False)
+        span = dict(single, end="2027-02-03")
+        midnight = datetime.fromisoformat("2027-02-01T15:00:00Z")
+        self.assertTrue(is_current(single, datetime.fromisoformat("2027-02-01T14:59:59Z")))
+        self.assertFalse(is_current(single, midnight))
+        self.assertTrue(is_current(span, midnight))
+        self.assertFalse(is_current(span, datetime.fromisoformat("2027-02-02T15:00:00Z")))
+
+    def test_past_managed_events_stay_untouched_even_on_cancel_or_reschedule(self):
+        past = dict(title="Previous", start="2027-02-01", timed=False, cancelled=False)
+        now = datetime.fromisoformat("2027-02-02T00:00:00+09:00")
+        desired = {"old": dict(past, cancelled=True),
+                   "moved": dict(past, start="2027-03-01"),
+                   "backfill": past}
+        managed = {"old": past, "moved": past, "unlisted": past}
+        original_managed = deepcopy(managed)
+        self.assertEqual(list(reconcile(desired, managed, now=now)), [])
+        self.assertEqual(managed, original_managed)
+
+    def test_future_manual_overlap_is_conflict_and_repeatable(self):
+        target = dict(title="CVPR 2027 · Paper submission", start="2027-02-02T11:00:00Z",
+                      timed=True, cancelled=False)
+        manual = [dict(title="[CVPR 2027] Paper submission", start="2027-02-02", timed=False)]
+        manual.extend(dict(title=f"Manual entry {i}", start="2027-02-02", timed=False) for i in range(64))
+        original_manual = deepcopy(manual)
+        inputs = dict(manual=manual, now=datetime.fromisoformat("2027-02-01T00:00:00+09:00"))
+        desired = {"candidate": target}
+        expected = [{"action": "conflict", "id": "candidate", "reason": "potential manual duplicate"}]
+        self.assertEqual(list(reconcile(desired, {}, **inputs)), expected)
+        self.assertEqual(list(reconcile(desired, {}, **inputs)), expected)
+        self.assertEqual(list(reconcile(desired, desired, **inputs)), [])
+        self.assertEqual(manual, original_manual)
+
+    def test_project_requires_approved_milestone_and_verified_scoped_source(self):
+        source = dict(id="source", status="verified", url="https://example.invalid/", track="main")
+        milestone = dict(id="paper", title="Submission", track="main", calendar=True, evidence="source",
+                         timing={"date": "2027-02-01"}, revision=0, revised_at="2027-01-01T00:00:00Z",
+                         status="scheduled")
+        venue = {"test": {"abbreviation": "Test"}}
+        edition = dict(id="test-2027", conference_id="test", year=2027, tracking=True,
+                       evidence=[source], milestones=[milestone])
+        self.assertEqual(list(project(venue, {"test-2027": edition})), ["test-2027/main/paper"])
+        for change in ({"tracking": False}, {"milestones": [dict(milestone, calendar=False)]},
+                       {"evidence": [dict(source, status="unverified")]},
+                       {"evidence": [dict(source, track="workshop")]}):
+            self.assertEqual(project(venue, {"test-2027": dict(edition, **change)}), {})
 
     def test_ics_timed_offset_revision_and_end_are_independent(self):
         event = dict(title="Test", start="2027-02-02T20:59:00+09:00",
