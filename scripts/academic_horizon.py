@@ -43,7 +43,9 @@ def track_name(edition, track):
 
 def source_link(url, label):
     return (f'<a class="horizon-link" href="{escape(url, quote=True)}">'
-            f'<span aria-hidden="true">↗</span> {escape(label)}</a>')
+            '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+            '<path d="M4 2.5h5.5V8M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+            f'</svg>{escape(label)}</a>')
 
 
 def evidence_label(source, fallback):
@@ -192,7 +194,9 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         if programme:
             first = min(civil(row["timing"])[:10] for row in programme)
             last = max(civil(window_parts(row)[-1])[:10] for row in programme)
-            date_range = first if first == last else f'{first} – {last}'
+            date_range = f'<time datetime="{first}">{first}</time>'
+            if first != last:
+                date_range += f' – <time datetime="{last}">{last}</time>'
         sites = [row["title"] for row in programme if row["id"].startswith("program-")]
         location = edition.get("location") or " · ".join(sites)
         related = [related_paper(p) for p in papers if p.get("conference_edition_id") == edition["id"]]
@@ -200,7 +204,7 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         for row in edition["statistics"]:
             source = evidence[row["evidence"]]
             percent = f'{row["numerator"]/row["denominator"]:.{1 if row["id"] == "acceptance" else 2}%}'
-            facts.append(f'<li><details><summary><span class="journal-metric-badge">{escape(row["label"])} · {percent}</span></summary>'
+            facts.append(f'<li class="horizon-stat"><details><summary><span class="journal-metric-badge">{escape(row["label"])} · {percent}</span></summary>'
                          f'<div>{escape(track_name(edition, row["track"]))} · {row["numerator"]:,}/{row["denominator"]:,} · '
                          f'{escape(row["method"])} · {escape(row["definition"])} '
                          f'{source_link(source["url"], "Official statistics")}</div></details></li>')
@@ -221,7 +225,7 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         name = escape(edition_name(conferences, edition))
         return (f'<section class="horizon-edition" id="edition-{edition_id}"><details>'
                 f'<summary><span class="horizon-edition-title">{name}</span><span class="horizon-edition-meta">{escape(location)}'
-                f'{" · " if location and date_range else ""}{escape(date_range)}</span>'
+                f'{" · " if location and date_range else ""}{date_range}</span>'
                 '<span class="horizon-edition-action">Edition details</span></summary>'
                 f'<div class="horizon-edition-body"><p class="horizon-place">{resources}</p>'
                 + (f'<p class="horizon-venue">{escape(location)}</p>' if location else '')

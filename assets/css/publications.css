@@ -350,6 +350,7 @@
 .horizon-edition > details > summary { padding: .55rem .7rem; gap: .25rem .65rem; }
 .horizon-edition-title { font-weight: 750; font-family: "Space Grotesk", system-ui, sans-serif; white-space: nowrap; }
 .horizon-edition-meta { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); font-size: .75rem; }
+.horizon-edition-meta time { white-space: nowrap; }
 .horizon-edition-action { color: var(--highlight); font-size: .72rem; }
 .horizon-edition-body,
 .horizon-policy-list {
@@ -377,10 +378,12 @@
   font-size: .72rem;
   font-weight: 700;
 }
+.horizon-link svg { flex: none; }
 .horizon-link:hover, .horizon-back:hover { text-decoration: underline; }
 .horizon-back { display: none; color: var(--highlight); font-size: .75rem; }
 .horizon-timeline-ready .horizon-back { display: inline-block; margin-bottom: .5rem; }
 .horizon-venue { color: var(--muted); }
+.horizon-edition-body .horizon-facts { list-style: none; padding-inline-start: 0; }
 .horizon-facts > li, .horizon-milestones > li { margin-block-end: .35rem; }
 .horizon-milestone-date { color: var(--muted); }
 .horizon-milestones .horizon-milestone-date::before { content: ' · '; }
