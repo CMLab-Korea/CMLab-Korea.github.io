@@ -1,6 +1,7 @@
 """Render the static baseline of the Publications academic section."""
 from datetime import date, datetime, timedelta, timezone
 from html import escape
+from zoneinfo import ZoneInfo
 
 try:
     from .academic_registry import timing
@@ -75,7 +76,8 @@ def policy_comparisons(conferences, editions):
 
 
 def horizon(conferences, editions, papers, today=None):
-    today = today or date.today()
+    now = datetime.now(timezone.utc)
+    today = today or now.astimezone(ZoneInfo("Asia/Seoul")).date()
     active = []
     archive = []
     for edition in editions.values():
@@ -92,7 +94,7 @@ def horizon(conferences, editions, papers, today=None):
         return timing(milestone["timing"]).isoformat()
 
     def official_time(when):
-        return when.get("date") or f'{when["local"].replace("T", " ")} ({when["zone"]})'
+        return ((when["date"] + " (AoE date label)" if when.get("basis") else when["date"]) if "date" in when else f'{when["local"].replace("T", " ")} ({when["zone"]})')
 
     def window_parts(row):
         start = row["timing"]
@@ -101,7 +103,7 @@ def horizon(conferences, editions, papers, today=None):
         end = row["end"]
         if "date" in end:
             # Registry and ICS use an exclusive date-only end.
-            end = {"date": (timing(end) - timedelta(days=1)).isoformat()}
+            end = dict(end, date=(timing(end) - timedelta(days=1)).isoformat())
             if end == start:
                 return [start]
         return [start, end]
@@ -110,14 +112,16 @@ def horizon(conferences, editions, papers, today=None):
         return " – ".join(f'<time datetime="{timing(when).isoformat()}">{escape(official_time(when))}</time>'
                           for when in window_parts(row))
 
-    def edition_card(edition):
+    def edition_card(edition, past=False):
         evidence = {row["id"]: row for row in edition["evidence"]}
         milestones = []
         for row in sorted(edition["milestones"], key=key):
+            if not past and not current(row):
+                continue
             status = " · Cancelled" if row["status"] == "cancelled" else ""
             url = escape(evidence[row["evidence"]]["url"], quote=True)
             milestones.append(f'<li data-order="{key(row)}"><a href="{url}">{escape(row["title"])}</a>'
-                              f' · {window_markup(row)}{status}</li>')
+                              f' · {window_markup(row)}{status} · <small>Source checked {evidence[row["evidence"]]["checked_on"]}</small></li>')
         source = conferences[edition["conference_id"]]["url"]
         related = [
             f'<li><a href="#paper-{int(p["id"])}">{escape(p["title"])}</a></li>'
@@ -128,7 +132,7 @@ def horizon(conferences, editions, papers, today=None):
             url = escape(evidence[row["evidence"]]["url"], quote=True)
             facts.append(f'<li><a href="{url}">{escape(row["label"])}</a> ({escape(row["track"])})'
                          f' · {row["numerator"]}/{row["denominator"]} · '
-                         f'{row["numerator"]/row["denominator"]:.1%} ({row["method"]})'
+                         f'{row["numerator"]/row["denominator"]:.{1 if row["id"] == "acceptance" else 2}%} ({row["method"]})'
                          f' · {escape(row["definition"])}</li>')
         for row in edition["policies"]:
             url = escape(evidence[row["evidence"]]["url"], quote=True)
@@ -144,17 +148,22 @@ def horizon(conferences, editions, papers, today=None):
                    + '</details>' if facts or related else '')
                 + '</section>')
 
+    def current(row):
+        point = timing(row["timing"])
+        end = timing(row["end"]) if "end" in row else None
+        if isinstance(point, datetime):
+            return end > now if end is not None else point >= now
+        day = (now - timedelta(hours=12)).date() if row["timing"].get("basis") else today
+        return end > day if end is not None else point >= day
+
     upcoming = sorted((row for edition in active for row in edition["milestones"]
-                       if row["status"] == "scheduled"
-                       and (timing(row["timing"]) >= datetime.now(timezone.utc)
-                            if isinstance(timing(row["timing"]), datetime)
-                            else timing(row["timing"]) >= today)), key=key)
+                       if row["status"] == "scheduled" and current(row)), key=key)
     summary = (f'Next · {escape(upcoming[0]["title"])} · {window_markup(upcoming[0])}'
                if upcoming else ('Official milestones pending' if active else 'No editions selected for schedule tracking'))
     controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="official">Official</option>'
-                '<option value="kst">KST</option></select></label>') if active else ''
+                '<option value="kst">KST</option></select></label><button type="button" class="horizon-today" hidden>Today</button>') if active else ''
     lanes = "".join(map(edition_card, active))
-    history = "".join(map(edition_card, sorted(archive, key=lambda row: -row["year"])))
+    history = "".join(edition_card(edition, past=True) for edition in sorted(archive, key=lambda row: -row["year"]))
     return (f'<details id="academic-horizon"><summary><strong>Academic Horizon</strong> · {summary}</summary>'
             '<p>Public conference information and deadlines.</p>' + controls
             + (f'<ol class="horizon-mobile" hidden></ol><div class="horizon-lanes">{lanes}</div>'

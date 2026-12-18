@@ -31,11 +31,13 @@ def public_url(value):
 
 
 def timing(row):
-    fields(row, "date local zone fold")
+    fields(row, "date local zone fold basis")
     if "date" in row:
-        if set(row) != {"date"}:
+        if row.keys() - {"date", "basis"} or ("basis" in row and row["basis"] != "AoE"):
             raise ValueError("Date-only milestones cannot carry time metadata")
         return date.fromisoformat(row["date"])
+    if "basis" in row:
+        raise ValueError("Date basis applies only to date labels")
     local = datetime.fromisoformat(row["local"])
     if local.tzinfo:
         raise ValueError("Specify local wall time and zone separately")
@@ -88,7 +90,7 @@ def load(data, papers=()):
             if source.get("supersedes") is not None and source["supersedes"] not in evidence:
                 raise ValueError("Unknown evidence revision")
         for group, keys in (
-            ("milestones", "id title track evidence timing end status calendar revision revised_at"),
+            ("milestones", "id title track evidence timing end status calendar preview_calendar revision revised_at"),
             ("policies", "id topic track evidence summary comparisons"),
             ("statistics", "id label track evidence numerator denominator definition method"),
         ):
@@ -103,9 +105,11 @@ def load(data, papers=()):
                     start = timing(row["timing"])
                     if "end" in row:
                         end = timing(row["end"])
-                        if type(end) is not type(start) or end <= start:
+                        if type(end) is not type(start) or end <= start or row["timing"].get("basis") != row["end"].get("basis"):
                             raise ValueError("Milestone end must follow start at the same precision")
-                    if row.get("calendar") or "revised_at" in row:
+                    if "preview_calendar" in row and type(row["preview_calendar"]) is not bool:
+                        raise ValueError("Calendar preview requires a boolean")
+                    if row.get("calendar") or row.get("preview_calendar") or "revised_at" in row:
                         if datetime.fromisoformat(row["revised_at"]).utcoffset() is None:
                             raise ValueError("Calendar approval requires an offset-aware revision timestamp")
                     if row["status"] not in {"scheduled", "cancelled"} or type(row["calendar"]) is not bool or type(row["revision"]) is not int or row["revision"] < 0:

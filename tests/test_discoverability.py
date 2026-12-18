@@ -54,7 +54,7 @@ class DiscoverabilityTest(unittest.TestCase):
              "CVPR&#x27;26 · <strong class=\"feature-distinction\">Highlight · 3.6%</strong>"),
             ({"venue_short": "ICCV'26", "distinction": "Oral", "distinction_percent": "3%"},
              "ICCV&#x27;26 · <strong class=\"feature-distinction\">Oral · 3%</strong>"),
-            ({"distinction": "Oral"}, "Conference"),
+            ({"distinction": "Oral"}, 'Conference · <strong class="feature-distinction">Oral</strong>'),
         )
         for overrides, credit in cases:
             with self.subTest(overrides=overrides):

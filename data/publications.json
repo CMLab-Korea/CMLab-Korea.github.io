@@ -1121,7 +1121,6 @@
     ],
     "metadata_source": "https://github.com/CMLab-Korea/MoRel",
     "distinction": "Highlight",
-    "distinction_percent": "3.6%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling",
@@ -1266,7 +1265,6 @@
     "metadata_reviewed": true,
     "metadata_source": "https://github.com/KAIST-VICLab/EcoSplat",
     "distinction": "Highlight",
-    "distinction_percent": "3.6%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling"
@@ -1683,7 +1681,6 @@
     "affiliations": [],
     "metadata_reviewed": false,
     "distinction": "Highlight",
-    "distinction_percent": "2.35%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "Generative & Agentic Visual AI"
@@ -1723,7 +1720,8 @@
     "author_organizations": {
       "Sooyoung Yang": "snu",
       "Myungjoo Kang": "snu"
-    }
+    },
+    "conference_track_id": "main"
   },
   {
     "id": 16,
@@ -1898,7 +1896,8 @@
     ],
     "teaser_alt": "SplineGS architecture diagram",
     "catalog_number": "C9",
-    "media_folder": "02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video"
+    "media_folder": "02 Peer-reviewed Publications/021 [C9] SplineGS - Robust Motion-Adaptive Spline for Real-Time Dynamic 3D Gaussians from Monocular Video",
+    "conference_track_id": "main"
   },
   {
     "id": 19,
@@ -2027,7 +2026,6 @@
     "metadata_reviewed": true,
     "metadata_source": "https://github.com/KAIST-VICLab/FMA-Net",
     "distinction": "Oral",
-    "distinction_percent": "0.78%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "Video & Motion Intelligence",
@@ -2084,7 +2082,8 @@
     "teaser_alt": "FMA-Net joint video super-resolution and deblurring results",
     "catalog_number": "C6",
     "media_folder": "02 Peer-reviewed Publications/024 [C6] FMA-Net - Flow-Guided Dynamic Filtering and Iterative Feature Refinement with Multi-Attention for Joint Video Super-Resolution and Deblurring",
-    "summary_ko": "저해상도이면서 움직임에 의해 흐려진 동영상의 화질을 동시에 개선하는 영상 복원 연구입니다."
+    "summary_ko": "저해상도이면서 움직임에 의해 흐려진 동영상의 화질을 동시에 개선하는 영상 복원 연구입니다.",
+    "conference_track_id": "main"
   },
   {
     "id": 22,
@@ -2164,7 +2163,8 @@
     ],
     "source_venue": "ECCV 2022 (Acceptance Rate: 28% ≈ 1,650/5,803 )",
     "catalog_number": "C5",
-    "media_folder": "02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting"
+    "media_folder": "02 Peer-reviewed Publications/025 [C5] DeMFI - Deep Joint Deblurring and Multi-Frame Interpolation with Flow-Guided Attentive Correlation and Recursive Boosting",
+    "conference_track_id": "main"
   },
   {
     "id": 23,
@@ -2265,10 +2265,10 @@
     ],
     "source_venue": "ICCV 2021 (🏅Oral Paper Rate: 3%, Acceptance Rate: 25.9% ≈ 1,617/6,236)",
     "distinction": "Oral",
-    "distinction_percent": "3%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "catalog_number": "C4",
-    "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation"
+    "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation",
+    "conference_track_id": "main"
   },
   {
     "id": 24,
@@ -2543,12 +2543,12 @@
     ],
     "source_venue": "ICCV 2019 (🏅Oral Paper Rate: 4 %, Acceptance Rate: 25% ≈ 1,077/4,303)",
     "distinction": "Oral",
-    "distinction_percent": "4%",
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "unavailable_urls": [
       "http://openaccess.thecvf.com/content_ICCV_2019/papers/Kim_Deep_SR-ITM_Joint_Learning_of_Super-Resolution_and_Inverse_Tone-Mapping_for_ICCV_2019_paper.pdf"
     ],
     "catalog_number": "C1",
-    "media_folder": "02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications"
+    "media_folder": "02 Peer-reviewed Publications/031 [C1] Deep SR-ITM - Joint Learning of Super-Resolution and Inverse Tone-Mapping for 4K UHD HDR Applications",
+    "conference_track_id": "main"
   }
 ]

@@ -103,3 +103,5 @@ Tracking and Archive inclusion are separately configured. Timed milestones requi
 Policies can carry an editorial `comparisons` list referring to another verified edition and policy of the same topic and track scope. Each entry has `edition_id`, `policy_id` and an evidence-backed `result` of `changed` or `unchanged`. Horizon shows the official links and verification dates for the compared summaries. Without an editorial comparison the UI leaves the assessment pending.
 
 For range milestones, timed `end` retains its explicit zone and date-only `end` is an exclusive civil date. Horizon displays the last included civil date. The Official/KST switch converts only timed endpoints.
+
+`timing.basis: "AoE"` is a date label, with no inferred clock time. It is allowed on date-only ranges with matching endpoints. `preview_calendar` adds a milestone to the offline candidate plan; only `calendar` permits write consideration after separate approval. Organizer excerpts supplied by PI and directly observed Codex responses have distinct provenance in the RC evidence notes.

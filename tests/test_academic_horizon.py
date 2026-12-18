@@ -22,6 +22,19 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertEqual(findings["conference_track_id"], "findings")
         self.assertIn('<details id="academic-horizon">', horizon(conferences, editions, papers))
         self.assertEqual(project(conferences, editions), {})
+        self.assertEqual({e["id"] for e in editions.values() if e["tracking"]},
+                         {"siggraph-2027", "cvpr-2027", "iccv-2027", "iclr-2027"})
+        self.assertEqual(sum(e["archive"] for e in editions.values()), 12)
+        candidates = project(conferences, editions, preview=True)
+        self.assertEqual(len(candidates), 20)
+        deadline = candidates["siggraph-2027/technical-papers/form"]
+        self.assertEqual(deadline["start"], "2027-01-21T22:00:00+00:00")
+        rebuttal = candidates["cvpr-2027/main/rebuttal"]
+        self.assertEqual((rebuttal["start"], rebuttal["end"], rebuttal["basis"]),
+                         ("2027-01-25", "2027-02-02", "AoE"))
+        self.assertFalse(rebuttal["timed"])
+        popover = editions[findings["conference_edition_id"]]["statistics"]
+        self.assertFalse(any(stat["track"] == "findings" for stat in popover))
 
     def test_timezone_and_date_precision(self):
         self.assertEqual(timing({"local": "2027-02-01T23:59", "zone": "AoE"}).isoformat(),
@@ -166,7 +179,7 @@ class AcademicHorizonTests(unittest.TestCase):
                          timing={"date": "2027-04-26"}, end={"date": "2027-04-29"})
         edition = dict(id="test-2027", conference_id="test", year=2027, tracking=True,
                        archive=False, end="2027-04-28", milestones=[milestone], statistics=[],
-                       policies=[], evidence=[dict(id="source", url="https://example.invalid/")])
+                       policies=[], evidence=[dict(id="source", url="https://example.invalid/", checked_on="2026-12-18")])
         active = horizon(conferences, {"test-2027": edition}, [], today=date(2027, 4, 25))
         self.assertIn('<time datetime="2027-04-26">2027-04-26</time> – '
                       '<time datetime="2027-04-28">2027-04-28</time>', active)

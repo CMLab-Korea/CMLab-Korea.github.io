@@ -226,8 +226,8 @@
           card.append(media || placeholder);
         }
         const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
-        if (paper.distinction && paper.distinction_percent) {
-          venue.append(' · ', node('strong', 'feature-distinction', paper.distinction + ' · ' + paper.distinction_percent));
+        if (paper.distinction) {
+          venue.append(' · ', node('strong', 'feature-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · ')));
         }
         const {title} = paperTitleParts(paper);
         const heading = node('h3', 'feature-name', paper.short || title);
@@ -522,6 +522,12 @@
           time.textContent = options.value === 'kst'
             ? formatKst.format(new Date(time.dateTime)) + ' KST' : original;
         }
+      });
+      const today = horizon.querySelector('.horizon-today');
+      today.hidden = !lanes.length;
+      today.addEventListener('click', () => {
+        const first = mobile.getClientRects().length ? mobile.firstElementChild : lanes[0];
+        first?.querySelector('a')?.focus();
       });
       mobile.hidden = false;
       zone.hidden = false;
@@ -854,7 +860,7 @@
     function paperRow(paper) {
       const row = node('article', 'paper-row rich-paper');
       row.id = 'paper-' + paper.id;
-      if (paper.distinction_percent) row.classList.add('distinguished-paper');
+      if (paper.distinction) row.classList.add('distinguished-paper');
       const badge = node('div', 'venue-column');
       if (paper.catalog_number) {
         badge.append(node('span', `record-number record-${paper.type.toLowerCase()}`, paper.catalog_number));
@@ -874,7 +880,7 @@
         for (const stat of stats) {
           const source = edition.evidence.find(row => row.id === stat.evidence);
           const evidence = externalLink(stat.label, source.url);
-          const measurement = ` · ${stat.numerator}/${stat.denominator} (${(100 * stat.numerator / stat.denominator).toFixed(1)}%) · ${stat.track} · ${stat.method} · ${stat.definition}`;
+          const measurement = ` · ${stat.numerator}/${stat.denominator} (${(100 * stat.numerator / stat.denominator).toFixed(stat.id === "acceptance" ? 1 : 2)}%) · ${stat.track} · ${stat.method} · ${stat.definition}`;
           const item = node('li');
           item.append(evidence, measurement);
           list.append(item);
@@ -887,8 +893,8 @@
       }
       const kind = paper.type === 'Preprint' ? String(paper.year) : paper.type;
       badge.append(node('span', 'venue-kind', kind));
-      if (paper.distinction && paper.distinction_percent) {
-        const distinction = node('span', 'paper-distinction', paper.distinction + ' · ' + paper.distinction_percent);
+      if (paper.distinction) {
+        const distinction = node('span', 'paper-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · '));
         distinction.dataset.distinction = paper.distinction.toLowerCase();
         const iconId = {Oral: 'oral', Highlight: 'award'}[paper.distinction];
         if (iconId) {

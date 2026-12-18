@@ -15,14 +15,14 @@ except ImportError:
 CALENDAR_ZONE = ZoneInfo("Asia/Seoul")
 
 
-def project(conferences, editions):
+def project(conferences, editions, *, preview=False):
     events = {}
     for edition in editions.values():
         if not edition["tracking"]:
             continue
         sources = {row["id"]: row for row in edition["evidence"]}
         for row in edition["milestones"]:
-            if not row["calendar"]:
+            if not (row["calendar"] or (preview and row.get("preview_calendar"))):
                 continue
             source = sources.get(row["evidence"])
             if not source or source["status"] != "verified" or source.get("track") != row.get("track"):
@@ -31,9 +31,10 @@ def project(conferences, editions):
             start = timing(row["timing"])
             timed = isinstance(start, datetime)
             events[identifier] = {
-                "title": f'{conferences[edition["conference_id"]]["abbreviation"]} {edition["year"]} · {row["title"]}',
+                "title": f'[{conferences[edition["conference_id"]]["abbreviation"]} {edition["year"]}] {row["title"]}',
                 "start": start.isoformat(), "timed": timed, "source": source["url"],
                 "revision": row["revision"], "revised_at": row["revised_at"],
+                **({"basis": row["timing"]["basis"]} if "basis" in row["timing"] else {}),
                 **({"end": timing(row["end"]).isoformat()} if "end" in row else {}), "cancelled": row["status"] == "cancelled",
             }
     return events
@@ -53,8 +54,9 @@ def event_window(event):
         return start, end
     day = date.fromisoformat(event["start"])
     end_day = date.fromisoformat(event["end"]) if "end" in event else day + timedelta(days=1)
-    return (datetime.combine(day, time.min, CALENDAR_ZONE).astimezone(timezone.utc),
-            datetime.combine(end_day, time.min, CALENDAR_ZONE).astimezone(timezone.utc))
+    zone = timezone(-timedelta(hours=12)) if event.get("basis") == "AoE" else CALENDAR_ZONE
+    return (datetime.combine(day, time.min, zone).astimezone(timezone.utc),
+            datetime.combine(end_day, time.min, zone).astimezone(timezone.utc))
 
 
 def is_current(event, now):
@@ -67,17 +69,22 @@ def calendar_title(event):
 
 
 def calendar_days(event):
-    start, end = event_window(event)
+    start, end = event_window({**event, "basis": None} if not event["timed"] else event)
     last = end - timedelta(microseconds=1) if end is not None else start
     return start.astimezone(CALENDAR_ZONE).date(), last.astimezone(CALENDAR_ZONE).date()
 
 
 def manual_conflict(target, manual):
-    """Flag same-title candidates with overlapping Seoul calendar dates."""
+    """Flag matching titles or venue-labeled legacy events on overlapping dates."""
     start, end = calendar_days(target)
     title = calendar_title(target)
+    venue = re.match(r"^\[([a-z]+) [0-9]{4}\]", target["title"], re.IGNORECASE)
     for event in manual:
-        if calendar_title(event) == title:
+        other_title = calendar_title(event)
+        same_venue = venue and re.search(
+            rf"(?<![a-z]){re.escape(venue[1])}(?:['’]?[0-9]{{2,4}})?(?![a-z0-9])",
+            event["title"], re.IGNORECASE)
+        if other_title == title or same_venue:
             other_start, other_end = calendar_days(event)
             if start <= other_end and other_start <= end:
                 return True
@@ -149,9 +156,12 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parents[1] / "data")
     parser.add_argument("--managed", type=Path, help="Local mock snapshot of verified managed events only")
     parser.add_argument("--manual", type=Path, help="Private mock snapshot of unowned events for conflict detection")
+    parser.add_argument("--preview", action="store_true", help="Include PI review candidates in the offline plan only")
     parser.add_argument("--format", choices=["ics", "plan"], default="plan")
     args = parser.parse_args()
-    desired = project(*load(args.data))
+    if args.preview and args.format != "plan":
+        parser.error("Preview candidates are for dry-run plans only")
+    desired = project(*load(args.data), preview=args.preview)
     now = datetime.now(timezone.utc)
     if args.format == "ics":
         if args.managed or args.manual:

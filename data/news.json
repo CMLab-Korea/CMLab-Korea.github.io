@@ -349,12 +349,7 @@
         "text": "Highlights",
         "highlight": true
       },
-      " (",
-      {
-        "text": "3.6%",
-        "highlight": true
-      },
-      " ≈ 578/16,092)."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -772,12 +767,13 @@
         "text": "ICCV 2025",
         "url": "https://iccv.thecvf.com/"
       },
-      " and selected as aHighlight Paper (",
       {
-        "text": "2.35%",
-        "highlight": true
+        "conference_metric": {
+          "edition_id": "iccv-2025",
+          "track_id": "main"
+        }
       },
-      " ≈ 263/11,152)."
+      " and selected as a Highlight Paper."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -785,6 +781,24 @@
         "label": "DiffPS",
         "url": "https://github.com/PerceptualAI-Lab/DiffPS"
       }
+    ],
+    "headline_ko": [
+      {
+        "text": "DiffPS",
+        "url": "https://perceptualai-lab.github.io/DiffPS/"
+      },
+      " 논문이 ",
+      {
+        "text": "ICCV 2025",
+        "url": "https://iccv.thecvf.com/"
+      },
+      {
+        "conference_metric": {
+          "edition_id": "iccv-2025",
+          "track_id": "main"
+        }
+      },
+      "에 채택되어 Highlight Paper로 선정되었습니다."
     ]
   },
   {
@@ -1051,6 +1065,12 @@
         "text": "CVPR 2024",
         "url": "https://cvpr.thecvf.com/"
       },
+      {
+        "conference_metric": {
+          "edition_id": "cvpr-2024",
+          "track_id": "main"
+        }
+      },
       "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
@@ -1059,6 +1079,24 @@
         "label": "🍎 FMA-Net",
         "url": "https://kaist-viclab.github.io/fmanet-site/"
       }
+    ],
+    "headline_ko": [
+      {
+        "text": "FMA-Net",
+        "url": "https://kaist-viclab.github.io/fmanet-site/"
+      },
+      " 논문이 ",
+      {
+        "text": "CVPR 2024",
+        "url": "https://cvpr.thecvf.com/"
+      },
+      {
+        "conference_metric": {
+          "edition_id": "cvpr-2024",
+          "track_id": "main"
+        }
+      },
+      "에 채택되었습니다."
     ]
   },
   {

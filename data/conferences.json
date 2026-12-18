@@ -36,6 +36,12 @@
       "name": "AAAI Conference on Artificial Intelligence",
       "url": "https://aaai.org/conference/aaai/",
       "abbreviation": "AAAI"
+    },
+    {
+      "id": "siggraph",
+      "name": "ACM SIGGRAPH",
+      "url": "https://www.siggraph.org/",
+      "abbreviation": "SIGGRAPH"
     }
   ]
 }

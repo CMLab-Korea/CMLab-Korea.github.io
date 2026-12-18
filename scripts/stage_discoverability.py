@@ -103,7 +103,7 @@ def publication_list(papers, registry=None, editions=None):
                 url = href(evidence[stat["evidence"]])
                 metric_label += (f' · <a href="{url}">{escape(stat["label"])}</a> · '
                                  f'{stat["numerator"]}/{stat["denominator"]} '
-                                 f'({stat["numerator"]/stat["denominator"]:.1%}) · '
+                                 f'({stat["numerator"]/stat["denominator"]:.{1 if stat["id"] == "acceptance" else 2}%}) · '
                                  f'{escape(stat["track"])} · {stat["method"]} · {escape(stat["definition"])}')
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
@@ -133,8 +133,8 @@ def localized_feature_card(paper):
     venue = escape(paper.get("venue_short") or paper["venue"])
     distinction = paper.get("distinction")
     percentile = paper.get("distinction_percent")
-    if distinction and percentile:
-        award = escape(f"{distinction} · {percentile}")
+    if distinction:
+        award = escape(" · ".join(filter(None, (distinction, percentile))))
         venue += f' · <strong class="feature-distinction">{award}</strong>'
     summary = paper.get("summary_ko")
     description = f'<p class="feature-summary">{escape(summary)}</p>' if summary else ""

@@ -5,162 +5,1662 @@
       "id": "iclr-2027",
       "conference_id": "iclr",
       "year": 2027,
-      "tracking": false,
+      "tracking": true,
       "archive": false,
-      "tracks": [],
-      "milestones": [],
-      "policies": [],
-      "evidence": [],
-      "statistics": []
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main Conference"
+        },
+        {
+          "id": "workshops",
+          "name": "Workshops"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "abstract",
+          "title": "Abstract Deadline",
+          "evidence": "main",
+          "timing": {
+            "date": "2026-09-18",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "paper",
+          "title": "Paper Deadline",
+          "evidence": "main",
+          "timing": {
+            "date": "2026-09-25",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "reviews",
+          "title": "Reviews Released",
+          "evidence": "main",
+          "timing": {
+            "date": "2026-11-05"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "decisions",
+          "title": "Scheduled Final Decisions",
+          "evidence": "main",
+          "timing": {
+            "date": "2026-12-16"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "discussion",
+          "title": "Author–Reviewer Discussion",
+          "evidence": "main",
+          "timing": {
+            "date": "2026-11-05"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "end": {
+            "date": "2026-11-19"
+          }
+        },
+        {
+          "id": "conference",
+          "title": "Main Conference",
+          "evidence": "main",
+          "timing": {
+            "date": "2027-04-26"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "end": {
+            "date": "2027-04-29"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "workshops",
+          "title": "Workshops",
+          "evidence": "workshops",
+          "timing": {
+            "date": "2027-04-29"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "workshops",
+          "end": {
+            "date": "2027-05-01"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        }
+      ],
+      "policies": [
+        {
+          "id": "author-rules",
+          "topic": "Submission",
+          "summary": "Maximum 20 coauthored submissions; at most one without a qualified reciprocal reviewer. See guidelines for review commitments, eligibility, exemptions, double-anonymous review and preprint requirements.",
+          "evidence": "guidelines",
+          "track": "main"
+        },
+        {
+          "id": "ai-disclosure",
+          "topic": "AI disclosure",
+          "summary": "Disclose AI use in the paper and submission form as required by the organizer.",
+          "evidence": "ai",
+          "track": "main"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "main",
+          "url": "https://iclr.cc/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B4 L1 · meeting dates and submission schedule; notification precision limited to date",
+          "track": "main"
+        },
+        {
+          "id": "workshops",
+          "url": "https://iclr.cc/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B4 L1 · meeting dates and submission schedule; notification precision limited to date",
+          "track": "workshops"
+        },
+        {
+          "id": "guidelines",
+          "url": "https://iclr.cc/Conferences/2027/AuthorGuidelines",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B4 L4 / E · author and reciprocal reviewing policy",
+          "track": "main"
+        },
+        {
+          "id": "ai",
+          "url": "https://iclr.cc/Conferences/2027/AIPolicyForAuthors",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B4 L5 / E · AI use disclosure",
+          "track": "main"
+        }
+      ],
+      "statistics": [],
+      "url": "https://iclr.cc/Conferences/2027",
+      "location": "California, USA (venue pending)",
+      "end": "2027-04-30"
     },
     {
       "id": "neurips-2026",
       "conference_id": "neurips",
       "year": 2026,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Sydney main site",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-12-06"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-12-13"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Paris and Atlanta satellites",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-12-09"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-12-14"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://neurips.cc/Conferences/2026",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://blog.neurips.cc/2026/12/04/reflections-on-the-neurips-2026-main-track-review-process/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Dec 4 programme chair recap, Main Track submissions",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 7899,
+          "denominator": 30709,
+          "definition": "Dec 4 programme chair recap, Main Track submissions",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 112,
+          "denominator": 30709,
+          "definition": "Dec 4 programme chair recap, Main Track submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "spotlight-submitted",
+          "label": "Spotlight selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 292,
+          "denominator": 30709,
+          "definition": "Dec 4 programme chair recap, Main Track submissions; denominator is submissions.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://neurips.cc/Conferences/2026",
+      "end": "2026-12-13"
     },
     {
       "id": "eccv-2026",
       "conference_id": "eccv",
       "year": 2026,
       "tracking": false,
-      "archive": false,
+      "archive": true,
       "tracks": [],
-      "milestones": [],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-09-08"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-09-13"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://eccv.ecva.net/Conferences/2026",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        }
+      ],
+      "statistics": [],
+      "url": "https://eccv.ecva.net/Conferences/2026",
+      "end": "2026-09-12"
     },
     {
       "id": "cvpr-2026",
       "conference_id": "cvpr",
       "year": 2026,
       "tracking": false,
-      "archive": false,
+      "archive": true,
       "tracks": [
         {
           "id": "findings",
           "name": "Findings"
         }
       ],
-      "milestones": [],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-06-03"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-06-05"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-06-05"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-06-08"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://cvpr.thecvf.com/Conferences/2026/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        }
+      ],
+      "statistics": [],
+      "url": "https://cvpr.thecvf.com/Conferences/2026/Dates",
+      "end": "2026-06-07"
     },
     {
       "id": "iclr-2026",
       "conference_id": "iclr",
       "year": 2026,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-04-23"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-04-26"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Workshops",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-04-26"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-04-28"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://iclr.cc/Conferences/2026/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://blog.iclr.cc/2026/03/31/a-retrospective-on-the-iclr-2026-review-process/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · March 31 retrospective snapshot, valid format-compliant submissions; later fact sheet reports 5,357",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 5355,
+          "denominator": 19525,
+          "definition": "March 31 retrospective snapshot, valid format-compliant submissions; later fact sheet reports 5,357",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://iclr.cc/Conferences/2026/Dates",
+      "end": "2026-04-27"
     },
     {
       "id": "aaai-2026",
       "conference_id": "aaai",
       "year": 2026,
       "tracking": false,
-      "archive": false,
+      "archive": true,
       "tracks": [],
-      "milestones": [],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2026-01-20"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2026-01-28"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://aaai.org/conference/aaai/aaai-26/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        }
+      ],
+      "statistics": [],
+      "url": "https://aaai.org/conference/aaai/aaai-26/",
+      "end": "2026-01-27"
     },
     {
       "id": "iccv-2025",
       "conference_id": "iccv",
       "year": 2025,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops",
+          "evidence": "program",
+          "timing": {
+            "date": "2025-10-19"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2025-10-21"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2025-10-21"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2025-10-24"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://iccv.thecvf.com/Conferences/2025/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf#page=3",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Chairs’ guide p.3, valid main-programme submissions",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 2701,
+          "denominator": 11239,
+          "definition": "Chairs’ guide p.3, valid main-programme submissions",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-submitted",
+          "label": "Highlight selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 263,
+          "denominator": 11239,
+          "definition": "Chairs’ guide p.3, valid main-programme submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-accepted",
+          "label": "Highlight share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 263,
+          "denominator": 2701,
+          "definition": "Chairs’ guide p.3, valid main-programme submissions; denominator is accepted papers.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 64,
+          "denominator": 11239,
+          "definition": "Chairs’ guide p.3, valid main-programme submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-accepted",
+          "label": "Oral share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 64,
+          "denominator": 2701,
+          "definition": "Chairs’ guide p.3, valid main-programme submissions; denominator is accepted papers.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://iccv.thecvf.com/Conferences/2025/Dates",
+      "end": "2025-10-23"
     },
     {
       "id": "cvpr-2025",
       "conference_id": "cvpr",
       "year": 2025,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2025-06-11"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2025-06-13"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2025-06-13"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2025-06-16"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://cvpr.thecvf.com/Conferences/2025/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://media.eventhosts.cc/Conferences/CVPR2025/CVPR_main_conf_2025.pdf#page=3",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Chairs’ guide p.3 snapshot, valid submissions",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 2878,
+          "denominator": 13008,
+          "definition": "Chairs’ guide p.3 snapshot, valid submissions",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-submitted",
+          "label": "Highlight selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 387,
+          "denominator": 13008,
+          "definition": "Chairs’ guide p.3 snapshot, valid submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-accepted",
+          "label": "Highlight share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 387,
+          "denominator": 2878,
+          "definition": "Chairs’ guide p.3 snapshot, valid submissions; denominator is accepted papers.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 96,
+          "denominator": 13008,
+          "definition": "Chairs’ guide p.3 snapshot, valid submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-accepted",
+          "label": "Oral share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 96,
+          "denominator": 2878,
+          "definition": "Chairs’ guide p.3 snapshot, valid submissions; denominator is accepted papers.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://cvpr.thecvf.com/Conferences/2025/Dates",
+      "end": "2025-06-15"
     },
     {
       "id": "cvpr-2024",
       "conference_id": "cvpr",
       "year": 2024,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2024-06-17"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2024-06-19"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2024-06-19"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2024-06-22"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://cvpr.thecvf.com/Conferences/2024/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://cvpr.thecvf.com/media/cvpr-2024/Slides/32147.pdf#page=26",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Opening plenary technical programme submissions",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 2719,
+          "denominator": 11532,
+          "definition": "Opening plenary technical programme submissions",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-submitted",
+          "label": "Highlight selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 324,
+          "denominator": 11532,
+          "definition": "Opening plenary technical programme submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "highlight-accepted",
+          "label": "Highlight share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 324,
+          "denominator": 2719,
+          "definition": "Opening plenary technical programme submissions; denominator is accepted papers.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 90,
+          "denominator": 11532,
+          "definition": "Opening plenary technical programme submissions; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-accepted",
+          "label": "Oral share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 90,
+          "denominator": 2719,
+          "definition": "Opening plenary technical programme submissions; denominator is accepted papers.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://cvpr.thecvf.com/Conferences/2024/Dates",
+      "end": "2024-06-21"
     },
     {
       "id": "eccv-2022",
       "conference_id": "eccv",
       "year": 2022,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops",
+          "evidence": "program",
+          "timing": {
+            "date": "2022-10-23"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2022-10-25"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2022-10-25"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2022-10-28"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://eccv2022.ecva.net/program/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://eccv2022.ecva.net/files/2021/12/ECCV_2022_MainConference_ProgramGuide_Final_full.pdf#page=3",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Chairs’ guide, valid submissions (6,773 originally received)",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 1645,
+          "denominator": 5804,
+          "definition": "Chairs’ guide, valid submissions (6,773 originally received)",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 157,
+          "denominator": 5804,
+          "definition": "Chairs’ guide, valid submissions (6,773 originally received); denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-accepted",
+          "label": "Oral share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 157,
+          "denominator": 1645,
+          "definition": "Chairs’ guide, valid submissions (6,773 originally received); denominator is accepted papers.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://eccv2022.ecva.net/program/",
+      "end": "2022-10-27"
     },
     {
       "id": "iccv-2021",
       "conference_id": "iccv",
       "year": 2021,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2021-10-11"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2021-10-12"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2021-10-16"
+          }
+        },
+        {
+          "id": "program-3",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2021-10-16"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2021-10-18"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://iccv2021.thecvf.com/overview",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://iccv2023.thecvf.com/iccv2023.opening.slides-38--MTI.php#page=19",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · ICCV 2023 opening slides p.19, historical 2021 conference cohort",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 1612,
+          "denominator": 6152,
+          "definition": "ICCV 2023 opening slides p.19, historical 2021 conference cohort",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://iccv2021.thecvf.com/overview",
+      "end": "2021-10-17"
     },
     {
       "id": "aaai-2020",
       "conference_id": "aaai",
       "year": 2020,
       "tracking": false,
-      "archive": false,
+      "archive": true,
       "tracks": [],
-      "milestones": [],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2020-02-07"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2020-02-13"
+          }
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://aaai.org/conference/aaai/aaai-20/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        }
+      ],
+      "statistics": [],
+      "url": "https://aaai.org/conference/aaai/aaai-20/",
+      "end": "2020-02-12"
     },
     {
       "id": "iccv-2019",
       "conference_id": "iccv",
       "year": 2019,
       "tracking": false,
-      "archive": false,
-      "tracks": [],
-      "milestones": [],
+      "archive": true,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main programme"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "program-1",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2019-10-27"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2019-10-29"
+          }
+        },
+        {
+          "id": "program-2",
+          "title": "Main Conference",
+          "evidence": "program",
+          "timing": {
+            "date": "2019-10-29"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2019-11-02"
+          }
+        },
+        {
+          "id": "program-3",
+          "title": "Workshops and Tutorials",
+          "evidence": "program",
+          "timing": {
+            "date": "2019-11-02"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0
+        }
+      ],
       "policies": [],
-      "evidence": [],
-      "statistics": []
+      "evidence": [
+        {
+          "id": "program",
+          "url": "https://iccv2019.thecvf.com/program/overview",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "C · official programme scope and civil dates"
+        },
+        {
+          "id": "counts",
+          "url": "https://iccv2019.thecvf.com/files/guides/ICCV_2019_Main_Conference.pdf#page=4",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "D · Pocket guide p.4 valid submissions; opening slides use a different submission count",
+          "track": "main"
+        }
+      ],
+      "statistics": [
+        {
+          "id": "acceptance",
+          "label": "Acceptance rate",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 1075,
+          "denominator": 4323,
+          "definition": "Pocket guide p.4 valid submissions; opening slides use a different submission count",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-submitted",
+          "label": "Oral selection",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 200,
+          "denominator": 4323,
+          "definition": "Pocket guide p.4 valid submissions; opening slides use a different submission count; denominator is submissions.",
+          "method": "calculated"
+        },
+        {
+          "id": "oral-accepted",
+          "label": "Oral share of acceptances",
+          "track": "main",
+          "evidence": "counts",
+          "numerator": 200,
+          "denominator": 1075,
+          "definition": "Pocket guide p.4 valid submissions; opening slides use a different submission count; denominator is accepted papers.",
+          "method": "calculated"
+        }
+      ],
+      "url": "https://iccv2019.thecvf.com/program/overview",
+      "end": "2019-11-02"
+    },
+    {
+      "id": "siggraph-2027",
+      "conference_id": "siggraph",
+      "year": 2027,
+      "archive": false,
+      "tracks": [
+        {
+          "id": "technical-papers",
+          "name": "Technical Papers"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "form",
+          "title": "Technical Papers Submission Form Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-01-21T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "submission",
+          "title": "Paper and Supplement Submission Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-01-28T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "upload",
+          "title": "Upload, COI and Reviewing Commitment Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-01-29T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "rebuttal",
+          "title": "Rebuttal Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-03-15T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "revision",
+          "title": "Revised Paper Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-05-04T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "final",
+          "title": "Final Version Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-05-11T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "video",
+          "title": "Fast Forward Video Deadline",
+          "evidence": "papers",
+          "timing": {
+            "local": "2027-06-25T22:00",
+            "zone": "UTC"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "reviews",
+          "title": "Reviews Released and Rebuttal Opens",
+          "evidence": "papers",
+          "timing": {
+            "date": "2027-03-08"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "decisions",
+          "title": "Conditional Decisions",
+          "evidence": "papers",
+          "timing": {
+            "date": "2027-04-05"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "publication",
+          "title": "Proceedings and TOG Publication",
+          "evidence": "papers",
+          "timing": {
+            "date": "2027-07-23"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "technical-papers",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "conference",
+          "title": "Conference",
+          "evidence": "home",
+          "timing": {
+            "date": "2027-08-08"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "end": {
+            "date": "2027-08-13"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        }
+      ],
+      "policies": [
+        {
+          "id": "submission",
+          "topic": "Submission",
+          "summary": "One Technical Papers submission route; the review outcome determines proceedings or TOG. Conference outcome eligibility uses a nine-page limit excluding references. Authors must commit to reviewing by the upload deadline. Double submission is prohibited.",
+          "evidence": "papers",
+          "track": "technical-papers"
+        },
+        {
+          "id": "anonymity",
+          "topic": "Anonymity and preprints",
+          "summary": "From January 14 until conditional decision, the policy restricts lab/personal/project-page listings, identified repositories and promotion. Timestamping preprints is permitted under the organizer’s anonymity conditions, including no disclosure of the submission relationship.",
+          "evidence": "anonymity",
+          "track": "technical-papers"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "papers",
+          "url": "https://s2027.siggraph.org/program/technical-papers/",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B1 S1 · How to Submit, Review Process, and Timeline; UTC 22:00 default applies to deadlines.",
+          "track": "technical-papers"
+        },
+        {
+          "id": "home",
+          "url": "https://s2027.siggraph.org/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B1 S2 · conference headline dates"
+        },
+        {
+          "id": "anonymity",
+          "url": "https://s2027.siggraph.org/anonymity-policy/",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B1 S3 / E · official policy; direct open challenged",
+          "track": "technical-papers"
+        }
+      ],
+      "statistics": [],
+      "tracking": true,
+      "url": "https://s2027.siggraph.org/",
+      "location": "Anaheim Convention Center, Anaheim, California, USA",
+      "end": "2027-08-12"
+    },
+    {
+      "id": "cvpr-2027",
+      "conference_id": "cvpr",
+      "year": 2027,
+      "archive": false,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main Technical Program"
+        },
+        {
+          "id": "workshops",
+          "name": "Workshops and Tutorials"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "enrollment",
+          "title": "Enrollment Closes",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2026-11-10",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "submission",
+          "title": "Paper Deadline",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2026-11-16",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "supplement",
+          "title": "Supplement Deadline",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2026-11-23",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main"
+        },
+        {
+          "id": "reviews",
+          "title": "Reviews Released",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2027-01-25",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "decisions",
+          "title": "Final Decisions",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2027-02-25",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "rebuttal",
+          "title": "Author Rebuttal",
+          "evidence": "paper-dates",
+          "timing": {
+            "date": "2027-01-25",
+            "basis": "AoE"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "end": {
+            "date": "2027-02-02",
+            "basis": "AoE"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "workshops",
+          "title": "Workshops and Tutorials",
+          "evidence": "workshop-dates",
+          "timing": {
+            "date": "2027-06-20"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "workshops",
+          "end": {
+            "date": "2027-06-22"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "main",
+          "title": "Main Conference",
+          "evidence": "main-dates",
+          "timing": {
+            "date": "2027-06-22"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "end": {
+            "date": "2027-06-25"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        }
+      ],
+      "policies": [
+        {
+          "id": "author-rules",
+          "topic": "Submission",
+          "summary": "The 25-submission cap continues. The guide adds at most one submission without an eligible reciprocal reviewer among its authors. LLM disclosure is mandatory; see the guide for approved procedures and confidential review restrictions.",
+          "evidence": "guidelines",
+          "track": "main"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "paper-dates",
+          "url": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B2 C1 / C2 · Paper Submissions, source publishes AoE date labels",
+          "track": "main"
+        },
+        {
+          "id": "main-dates",
+          "url": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B2 C1 · detailed programme civil dates",
+          "track": "main"
+        },
+        {
+          "id": "workshop-dates",
+          "url": "https://cvpr.thecvf.com/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B2 C1 · detailed programme civil dates",
+          "track": "workshops"
+        },
+        {
+          "id": "guidelines",
+          "url": "https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines",
+          "kind": "pi-package-indexed",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B2 C3 / E · What’s New and LLM policy",
+          "track": "main"
+        }
+      ],
+      "statistics": [],
+      "tracking": true,
+      "url": "https://cvpr.thecvf.com/Conferences/2027",
+      "location": "Seattle, Washington, USA",
+      "end": "2027-06-24"
+    },
+    {
+      "id": "iccv-2027",
+      "conference_id": "iccv",
+      "year": 2027,
+      "archive": false,
+      "tracks": [
+        {
+          "id": "main",
+          "name": "Main Conference"
+        },
+        {
+          "id": "workshops",
+          "name": "Workshops and Tutorials"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "main",
+          "title": "Main Conference",
+          "evidence": "main",
+          "timing": {
+            "date": "2027-10-05"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "main",
+          "end": {
+            "date": "2027-10-08"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        },
+        {
+          "id": "workshops",
+          "title": "Workshops and Tutorials",
+          "evidence": "workshops",
+          "timing": {
+            "date": "2027-10-03"
+          },
+          "status": "scheduled",
+          "calendar": false,
+          "revision": 0,
+          "track": "workshops",
+          "end": {
+            "date": "2027-10-05"
+          },
+          "preview_calendar": true,
+          "revised_at": "2026-12-18T05:03:25Z"
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "main",
+          "url": "https://iccv.thecvf.com/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B3 I1 · scope of detailed programme dates; wider venue paragraph withheld",
+          "track": "main"
+        },
+        {
+          "id": "workshops",
+          "url": "https://iccv.thecvf.com/Conferences/2027/Dates",
+          "kind": "pi-package-opened",
+          "status": "verified",
+          "checked_on": "2026-12-18",
+          "definition": "B3 I1 · scope of detailed programme dates; wider venue paragraph withheld",
+          "track": "workshops"
+        }
+      ],
+      "statistics": [],
+      "tracking": true,
+      "url": "https://iccv.thecvf.com/Conferences/2027",
+      "location": "Hong Kong Convention and Exhibition Centre, Hong Kong",
+      "end": "2027-10-07"
     }
   ]
 }
