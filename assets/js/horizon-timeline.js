@@ -2,6 +2,7 @@
    scale, shared monthly ticks, and a sticky label beside each scrolling lane. */
 (() => {
   const DAY = 86400000;
+  const markerRowHeight = 28;
   const korea = 'Asia/Seoul';
   const kstClock = new Intl.DateTimeFormat('sv-SE', {
     timeZone: korea, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -223,6 +224,7 @@
     grid.replaceChildren(heading.row);
     const minimumTrack = months === 3 ? 720 : Math.max(560, months * 72);
     grid.style.setProperty('--horizon-track-min', minimumTrack + 'px');
+    grid.style.setProperty('--horizon-marker-row', markerRowHeight + 'px');
     for (const edition of editions) {
       const {row, track} = lane(edition);
       grid.append(row);
@@ -245,7 +247,7 @@
         if (end !== null) marker.dataset.end = end;
         marker.style.left = left + '%';
         marker.style.width = (right - left) + '%';
-        marker.style.top = (level * 28) + 'px';
+        marker.style.top = (6 + level * markerRowHeight) + 'px';
         const trigger = button('', 'horizon-marker-trigger');
         const title = event.querySelector('a');
         const times = [...event.querySelectorAll('time')];
@@ -253,6 +255,7 @@
           times.map(time => time.textContent).join(' – '));
         trigger.setAttribute('aria-describedby', tooltip.id);
         if (labelled) {
+          marker.dataset.labelled = '';
           const date = markerLabel.format(Math.floor(start) * DAY);
           const tag = make('span', 'horizon-point-date', date);
           tag.setAttribute('aria-hidden', 'true');
@@ -280,7 +283,7 @@
         marker.append(trigger);
         track.append(marker);
       }
-      track.style.minHeight = (48 + Math.max(0, ends.length - 1) * 28) + 'px';
+      track.style.minHeight = (48 + Math.max(0, ends.length - 1) * markerRowHeight) + 'px';
     }
     list.replaceChildren(...[...all].sort((a, b) => readPosition(a.row) - readPosition(b.row))
       .filter(({row}) => clip(readPosition(row), row.dataset.end ? readPosition(row, true) : null, first, last))

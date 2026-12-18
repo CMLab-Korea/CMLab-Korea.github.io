@@ -517,25 +517,27 @@ button.conference-metric {
 .horizon-now { border-left: 2px solid var(--highlight); color: var(--highlight); }
 .horizon-axis .horizon-now { padding-top: 1.85rem; }
 .horizon-week { padding-top: 1.15rem; border-left-style: dotted; font-size: .66rem; }
-.horizon-marker { position: absolute; height: 44px; z-index: 1; }
+.horizon-marker { position: absolute; height: var(--horizon-marker-row); z-index: 1; }
 .horizon-marker::before {
   content: '';
   position: absolute;
-  inset: 16px 0;
+  inset: 8px 0;
   background: var(--event-color);
   border-radius: .3rem;
   pointer-events: none;
 }
 .horizon-point::before { width: 12px; transform: translateX(-50%); border-radius: 50%; }
+.horizon-point[data-labelled]::before { inset-block: 1px auto; height: 11px; }
 .horizon-marker-trigger {
   position: absolute;
-  inset: 0;
-  min-width: 44px;
+  inset-block: 0;
+  left: 50%;
+  width: max(100%, 44px);
+  transform: translateX(-50%);
   border: 0;
   background: transparent;
   cursor: pointer;
 }
-.horizon-point .horizon-marker-trigger { transform: translateX(-50%); }
 .horizon-marker-trigger:is(:focus-visible, :hover) { outline: 2px solid var(--highlight); border-radius: .25rem; }
 .horizon-milestone-dialog {
   max-width: min(34rem, calc(100% - 2rem));
@@ -549,7 +551,7 @@ button.conference-metric {
 .horizon-milestone-dialog::backdrop { background: #0008; }
 .horizon-point-date {
   position: absolute;
-  top: 28px;
+  top: 13px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
