@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "iclr-2027",
+      "conference_id": "iclr",
+      "year": 2027,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "neurips-2026",
+      "conference_id": "neurips",
+      "year": 2026,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "eccv-2026",
+      "conference_id": "eccv",
+      "year": 2026,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "cvpr-2026",
+      "conference_id": "cvpr",
+      "year": 2026,
+      "tracking": false,
+      "archive": false,
+      "tracks": [
+        {
+          "id": "findings",
+          "name": "Findings"
+        }
+      ],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "iclr-2026",
+      "conference_id": "iclr",
+      "year": 2026,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "aaai-2026",
+      "conference_id": "aaai",
+      "year": 2026,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "iccv-2025",
+      "conference_id": "iccv",
+      "year": 2025,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "cvpr-2025",
+      "conference_id": "cvpr",
+      "year": 2025,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "cvpr-2024",
+      "conference_id": "cvpr",
+      "year": 2024,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "eccv-2022",
+      "conference_id": "eccv",
+      "year": 2022,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "iccv-2021",
+      "conference_id": "iccv",
+      "year": 2021,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "aaai-2020",
+      "conference_id": "aaai",
+      "year": 2020,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    },
+    {
+      "id": "iccv-2019",
+      "conference_id": "iccv",
+      "year": 2019,
+      "tracking": false,
+      "archive": false,
+      "tracks": [],
+      "milestones": [],
+      "policies": [],
+      "evidence": [],
+      "statistics": []
+    }
+  ]
+}
