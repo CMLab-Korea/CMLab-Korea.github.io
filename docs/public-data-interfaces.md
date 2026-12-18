@@ -101,3 +101,5 @@ See the [Phase 0 architecture](academic-intelligence-framework.md) and [calendar
 Tracking and Archive inclusion are separately configured. Timed milestones require the organizer's local time and zone. A date-only entry stays date-only. Only verified milestones approved for Calendar projection are included. An edition can exist for paper linkage while its timeline, statistics and policy are pending.
 
 Policies can carry an editorial `comparisons` list referring to another verified edition and policy of the same topic and track scope. Each entry has `edition_id`, `policy_id` and an evidence-backed `result` of `changed` or `unchanged`. Horizon shows the official links and verification dates for the compared summaries. Without an editorial comparison the UI leaves the assessment pending.
+
+For range milestones, timed `end` retains its explicit zone and date-only `end` is an exclusive civil date. Horizon displays the last included civil date. The Official/KST switch converts only timed endpoints.

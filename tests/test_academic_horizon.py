@@ -92,6 +92,20 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertIn("Previous Edition · Unchanged", policy_comparisons(conferences, editions))
         self.assertIn("Comparison unavailable", policy_comparisons(conferences, {}))
 
+    def test_ranges_keep_civil_precision_and_archive_expired_editions(self):
+        conferences = {"test": {"abbreviation": "Test", "url": "https://example.invalid/"}}
+        milestone = dict(id="conference", title="Fixture dates", status="scheduled", evidence="source",
+                         timing={"date": "2027-04-26"}, end={"date": "2027-04-29"})
+        edition = dict(id="test-2027", conference_id="test", year=2027, tracking=True,
+                       archive=False, end="2027-04-28", milestones=[milestone], statistics=[],
+                       policies=[], evidence=[dict(id="source", url="https://example.invalid/")])
+        active = horizon(conferences, {"test-2027": edition}, [], today=date(2027, 4, 25))
+        self.assertIn('<time datetime="2027-04-26">2027-04-26</time> – '
+                      '<time datetime="2027-04-28">2027-04-28</time>', active)
+        archived = horizon(conferences, {"test-2027": edition}, [], today=date(2027, 4, 30))
+        self.assertIn("Conference archive", archived)
+        self.assertNotIn('class="horizon-lanes"', archived)
+
     def test_public_schema_rejects_private_fields(self):
         with tempfile.TemporaryDirectory() as folder:
             data = Path(folder)

@@ -1,5 +1,5 @@
 """Render the static baseline of the Publications academic section."""
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 
 try:
@@ -91,19 +91,33 @@ def horizon(conferences, editions, papers, today=None):
     def key(milestone):
         return timing(milestone["timing"]).isoformat()
 
-    def official_time(milestone):
-        when = milestone["timing"]
+    def official_time(when):
         return when.get("date") or f'{when["local"].replace("T", " ")} ({when["zone"]})'
+
+    def window_parts(row):
+        start = row["timing"]
+        if "end" not in row:
+            return [start]
+        end = row["end"]
+        if "date" in end:
+            # Registry and ICS use an exclusive date-only end.
+            end = {"date": (timing(end) - timedelta(days=1)).isoformat()}
+            if end == start:
+                return [start]
+        return [start, end]
+
+    def window_markup(row):
+        return " – ".join(f'<time datetime="{timing(when).isoformat()}">{escape(official_time(when))}</time>'
+                          for when in window_parts(row))
 
     def edition_card(edition):
         evidence = {row["id"]: row for row in edition["evidence"]}
         milestones = []
         for row in sorted(edition["milestones"], key=key):
-            official = official_time(row)
             status = " · Cancelled" if row["status"] == "cancelled" else ""
             url = escape(evidence[row["evidence"]]["url"], quote=True)
             milestones.append(f'<li data-order="{key(row)}"><a href="{url}">{escape(row["title"])}</a>'
-                              f' · <time datetime="{key(row)}">{escape(official)}</time>{status}</li>')
+                              f' · {window_markup(row)}{status}</li>')
         source = conferences[edition["conference_id"]]["url"]
         related = [
             f'<li><a href="#paper-{int(p["id"])}">{escape(p["title"])}</a></li>'
@@ -135,7 +149,7 @@ def horizon(conferences, editions, papers, today=None):
                        and (timing(row["timing"]) >= datetime.now(timezone.utc)
                             if isinstance(timing(row["timing"]), datetime)
                             else timing(row["timing"]) >= today)), key=key)
-    summary = (f'Next · {escape(upcoming[0]["title"])} · {escape(official_time(upcoming[0]))}'
+    summary = (f'Next · {escape(upcoming[0]["title"])} · {window_markup(upcoming[0])}'
                if upcoming else ('Official milestones pending' if active else 'No editions selected for schedule tracking'))
     controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="official">Official</option>'
                 '<option value="kst">KST</option></select></label>') if active else ''

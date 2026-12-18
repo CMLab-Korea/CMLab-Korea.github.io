@@ -514,7 +514,7 @@
           mobile.append(copy);
           return [row, copy];
         });
-      const times = rows.map(row => row.querySelector('time'))
+      const times = [...rows, horizon.querySelector('summary')].flatMap(row => [...row.querySelectorAll('time')])
         .filter(item => item.dateTime.includes('T'))
         .map(item => [item, item.textContent]);
       options.addEventListener('change', () => {

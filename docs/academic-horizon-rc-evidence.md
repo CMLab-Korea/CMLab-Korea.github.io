@@ -14,3 +14,16 @@ The branch deliberately leaves current edition statistics, policies, tracking an
 ## UI reference
 
 [Desktop, website light theme](academic-horizon-review/desktop.png) · [Mobile, website dark theme](academic-horizon-review/mobile.png). Fixture values are for inspection only. Pages copies HTML, assets and public data while these captures live under docs.
+
+## 2027 source handoff and approval candidates
+
+The requester reviewed the public pages in a separate search environment and supplied the following candidates. An independent Cloud fetch of all six exact URLs failed at the restricted proxy with HTTP 403, before the official content was returned. These candidates are recorded here outside Pages inputs. No candidate has been promoted to verified Registry data.
+
+| Candidate for PI tracking approval | Reported value | Independent verification needed |
+|---|---|---|
+| SIGGRAPH 2027 | Technical Papers submission form January 21 and paper submission January 28, both at 22:00 UTC | Confirm the exact Technical Papers scope and the distinction between mandatory form and full paper deadlines. [Technical Papers](https://s2027.siggraph.org/program/technical-papers/) |
+| CVPR 2027 | Rebuttal January 25–February 1, AoE. Final decisions February 25, AoE. | Confirm the applicable track, inclusive boundaries and any explicit cutoff times. Preserve the official precision. [Dates](https://cvpr.thecvf.com/Conferences/2027/Dates) · [Call for Papers](https://cvpr.thecvf.com/Conferences/2027/CallForPapers) |
+| ICCV 2027 | October 3–7 and October 2–8 were both reported from the official page. | Confirm the label and scope of each window before treating either as conference dates. [Edition](https://iccv.thecvf.com/Conferences/2027) |
+| ICLR 2027 | Main conference April 26–28, workshops April 29–30. | Confirm the labels independently. Keep the two civil date windows distinct and leave times absent. [Dates](https://iclr.cc/Conferences/2027/Dates) · [Call for Papers](https://iclr.cc/Conferences/2027/CallForPapers) |
+
+Author policy details and historic acceptance statistics remain unverified. There is no new News metric or Publication venue statistic backed by these candidates. The existing paper-linked archive candidates are CVPR 2024–2026, ICCV 2019/2021/2025, ECCV 2022/2026, ICLR 2026/2027, AAAI 2020/2026, and NeurIPS 2026. Confirm completion, labels and public archive scope before activation. For initial review, prioritize editions with verified facts and existing paper links. All tracking and archive flags remain as before. Calendar additionally needs an approved target, authorized write access and explicit milestone approval.
