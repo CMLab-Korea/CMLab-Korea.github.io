@@ -410,7 +410,10 @@
           } else if (part.journal_metric) {
             const journal = registry?.journals.find(row => row.journal_id === part.journal_metric);
             const selected = journal && globalThis.CMLabJournalMetrics?.select(journal, registry.public_edition);
-            if (selected) headline.append(` (IF: ${selected.record.jif})`);
+            if (selected) {
+              const {record, category} = selected;
+              headline.append(` (JCR ${category.quartile} · IF ${record.jif} · Top ${category.s2_if_percent}% · ${record.data_year} data / ${record.release_year} release · S2Journal IF(%))`);
+            }
           } else if (part.url) {
             const link = node('a', '', part.text);
             link.href = safeURL(part.url);

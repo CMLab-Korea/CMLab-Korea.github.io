@@ -29,7 +29,7 @@ PAGES = {
     "teaching.html": ("Computer Vision & AI Teaching | CMLab", "Explore publicly listed courses and teaching activities by Prof. Jihyong Oh at Chung-Ang University."),
 }
 DEPENDENCIES = {
-    "ko/index.html": ["data/publications.json", "data/news.json"],
+    "ko/index.html": ["data/publications.json", "data/news.json", "data/journals.json"],
     "index.html": ["data/publications.json", "data/news.json", "data/journals.json", "data/institutions.json", "data/collaborators.json"],
     "publications.html": ["data/publications.json", "data/publication-archive.json", "data/journals.json"],
     "projects.html": ["data/projects.json"],
@@ -153,7 +153,10 @@ def recent_updates(items, journals, *, language):
                 journal = registry.get(identifier)
                 metric = journal and select_metric(journal, journals["public_edition"])
                 if metric:
-                    headline.append(f' (IF: {metric[0]["jif"]:g})')
+                    record, category = metric
+                    headline.append(f' (JCR {category["quartile"]} · IF {record["jif"]:g}'
+                                    f' · Top {category["s2_if_percent"]:g}% · '
+                                    f'{record["data_year"]} data / {record["release_year"]} release · S2Journal IF(%))')
             else:
                 label = escape(part["text"])
                 link = href(part.get("url"))

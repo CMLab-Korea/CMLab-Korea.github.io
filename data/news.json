@@ -107,6 +107,9 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
+      {
+        "journal_metric": "neurocomputing"
+      },
       " 게재가 승인되었습니다."
     ],
     "publication_updates": [
@@ -213,7 +216,10 @@
         "text": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       },
-      " (IF: 20.4)."
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -225,6 +231,17 @@
         "label": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       }
+    ],
+    "headline_ko": [
+      "PRIMEdit 논문의 게재가 ",
+      {
+        "text": "IEEE TPAMI",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
+      },
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -381,7 +398,10 @@
         "text": "IEEE TCSVT",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=76"
       },
-      " (IF: 11.1)."
+      {
+        "journal_metric": "ieee-tcsvt"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -389,6 +409,17 @@
         "label": "🂡 AceVFI",
         "url": "https://github.com/CMLab-Korea/Awesome-Video-Frame-Interpolation/tree/main"
       }
+    ],
+    "headline_ko": [
+      "AceVFI 논문의 게재가 ",
+      {
+        "text": "IEEE TCSVT",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=76"
+      },
+      {
+        "journal_metric": "ieee-tcsvt"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -492,7 +523,10 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5)."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -511,6 +545,17 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/science/article/pii/S0925231225026165"
       }
+    ],
+    "headline_ko": [
+      "MoCHA-former 논문의 게재가 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -560,7 +605,10 @@
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5)."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -572,6 +620,17 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/science/article/pii/S0925231225026165"
       }
+    ],
+    "headline_ko": [
+      "SoFoNO 논문의 게재가 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
@@ -747,12 +806,18 @@
         "text": "IEEE TPAMI",
         "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
       },
-      " (IF: 18.6) and ",
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      " and ",
       {
         "text": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       },
-      " (IF: 6.5), respectively."
+      {
+        "journal_metric": "neurocomputing"
+      },
+      ", respectively."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -772,6 +837,25 @@
         "label": "Neurocomputing",
         "url": "https://www.sciencedirect.com/journal/neurocomputing"
       }
+    ],
+    "headline_ko": [
+      "MoBluRF와 DG-ReID 논문의 게재가 각각 ",
+      {
+        "text": "IEEE TPAMI",
+        "url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34"
+      },
+      {
+        "journal_metric": "ieee-tpami"
+      },
+      " 및 ",
+      {
+        "text": "Neurocomputing",
+        "url": "https://www.sciencedirect.com/journal/neurocomputing"
+      },
+      {
+        "journal_metric": "neurocomputing"
+      },
+      "에 승인되었습니다."
     ]
   },
   {
