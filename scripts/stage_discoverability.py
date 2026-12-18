@@ -11,11 +11,11 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 if __package__:
-    from .academic_horizon import conference_rate, horizon
+    from .academic_horizon import conference_rate, horizon, statistics
     from .academic_registry import load as academic_registry
     from .validate_journal_metrics import journal_match, select_metric
 else:
-    from academic_horizon import conference_rate, horizon
+    from academic_horizon import conference_rate, horizon, statistics
     from academic_registry import load as academic_registry
     from validate_journal_metrics import journal_match, select_metric
 
@@ -79,7 +79,7 @@ def selected_work_pools(papers):
             [paper for paper in papers if paper["type"] != "Preprint"][:10])
 
 
-def publication_list(papers, registry=None):
+def publication_list(papers, registry=None, editions=None):
     rows = []
     for paper in papers:
         links = []
@@ -96,6 +96,15 @@ def publication_list(papers, registry=None):
                 metric_label = (f' · {record["data_year"]} JCR Data / {record["release_year"]} Release'
                                 f' · IF {record["jif"]:g} · {escape(category["quartile"])}'
                                 f' · Top {category["s2_if_percent"]:g}%')
+        edition = (editions or {}).get(paper.get("conference_edition_id"))
+        if edition and paper.get("conference_track_id"):
+            evidence = {source["id"]: source["url"] for source in edition["evidence"]}
+            for stat in statistics(edition, paper["conference_track_id"]):
+                url = href(evidence[stat["evidence"]])
+                metric_label += (f' · <a href="{url}">{escape(stat["label"])}</a> · '
+                                 f'{stat["numerator"]}/{stat["denominator"]} '
+                                 f'({stat["numerator"]/stat["denominator"]:.1%}) · '
+                                 f'{escape(stat["track"])} · {stat["method"]} · {escape(stat["definition"])}')
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
             f'<br>{escape(paper.get("authors", ""))}<br>'
@@ -330,7 +339,7 @@ def stage(site, root=ROOT):
               "preprint": sum(p["type"] == "Preprint" and p["venue_short"] != "Manuscript" for p in papers),
               "manuscripts": read_json(site, "research-output.json")["manuscripts_in_preparation"]}
     fallback = {
-        "publications.html": ("Publication catalog", publication_list(papers, journals)),
+        "publications.html": ("Publication catalog", publication_list(papers, journals, venues[1])),
         "projects.html": ("Public project records", project_list(projects)),
     }
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
