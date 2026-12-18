@@ -173,6 +173,7 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
     def edition_card(edition, past=False):
         evidence = {row["id"]: row for row in edition["evidence"]}
         milestones = []
+        preview = []
         for row in sorted(edition["milestones"], key=key):
             if not past and not current(row):
                 continue
@@ -184,6 +185,9 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
                         "meeting" if end else
                         "decision" if any(word in row["id"] for word in ("review", "decision", "publication")) else "submission")
             endpoints = (f' data-end="{timing(end).isoformat()}" data-end-day="{civil(end)}"' if end else "")
+            if not past and row["status"] == "scheduled" and len(preview) < 3:
+                preview.append(f'<li><a href="{url}">{escape(row["title"])}</a>'
+                               f'<span class="horizon-milestone-date">{window_markup(row, use_kst=True)}</span></li>')
             milestones.append(f'<li data-order="{key(row)}" data-day="{civil(start)}" data-kind="{category}"'
                               f'{endpoints} data-status="{row["status"]}" data-basis="{start.get("basis", "")}"><a href="{url}">{escape(row["title"])}</a>'
                               f'<span class="horizon-milestone-date">{window_markup(row, use_kst=True)}{status}</span>'
@@ -208,10 +212,11 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
                          f'<div>{escape(track_name(edition, row["track"]))} · {row["numerator"]:,}/{row["denominator"]:,} · '
                          f'{escape(row["method"])} · {escape(row["definition"])} '
                          f'{source_link(source["url"], "Official statistics")}</div></details></li>')
+        policies = []
         for row in edition["policies"]:
             source = evidence[row["evidence"]]
             link = source_link(source["url"], evidence_label(source, "Policy"))
-            facts.append(f'<li class="horizon-policy-fact"><strong>{escape(row["topic"])}</strong> · '
+            policies.append(f'<li class="horizon-policy-fact"><strong>{escape(row["topic"])}</strong> · '
                          f'{escape(track_name(edition, row.get("track")))}<p>{escape(row["summary"])} {link}</p></li>')
         source = edition.get("url") or conferences[edition["conference_id"]]["url"]
         links = {source: "Official Site"}
@@ -223,14 +228,26 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         resources = "".join(source_link(url, name) for url, name in links.items())
         edition_id = escape(edition["id"])
         name = escape(edition_name(conferences, edition))
-        return (f'<section class="horizon-edition" id="edition-{edition_id}"><details>'
+        group = ' name="horizon-active-edition"' if not past else ""
+        schedule = f'<ol class="horizon-milestones">{"".join(milestones)}</ol>' if milestones else ""
+        if not past and schedule:
+            schedule = (f'<ol class="horizon-milestones horizon-preview">{"".join(preview)}</ol>' if preview else "") + (
+                f'<details class="horizon-more"><summary>Full schedule and sources</summary>{schedule}</details>')
+        policy_details = ""
+        if policies:
+            topic = escape(edition["policies"][0]["topic"])
+            lead = escape(edition["policies"][0]["summary"])
+            policy_details = (f'<div class="horizon-policy-preview"><p><strong>{topic}</strong> · {lead}</p>'
+                              f'<details class="horizon-more"><summary>Author policy details</summary>'
+                              f'<ul class="horizon-facts">{"".join(policies)}</ul></details></div>')
+        return (f'<section class="horizon-edition" id="edition-{edition_id}"><details{group}>'
                 f'<summary><span class="horizon-edition-title">{name}</span><span class="horizon-edition-meta">{escape(location)}'
                 f'{" · " if location and date_range else ""}{date_range}</span>'
                 '<span class="horizon-edition-action">Edition details</span></summary>'
                 f'<div class="horizon-edition-body"><p class="horizon-place">{resources}</p>'
                 + (f'<p class="horizon-venue">{escape(location)}</p>' if location else '')
                 + (f'<a class="horizon-back" href="#horizon-chart">↑ Timeline</a>' if not past else '')
-                + (f'<ol class="horizon-milestones">{"".join(milestones)}</ol>' if milestones else '')
+                + schedule + policy_details
                 + (f'<ul class="horizon-facts">{"".join(facts)}</ul>' if facts else '')
                 + (f'<h4>Related publications</h4><ul class="horizon-papers">{"".join(related)}</ul>' if related else '')
                 + '</div></details></section>')

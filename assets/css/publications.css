@@ -588,3 +588,26 @@ button.conference-metric {
   .horizon-mobile .horizon-milestone-date { display: block; font-size: .77rem; }
   .horizon-mobile small { display: none; }
 }
+
+/* Keep the selected edition full-width while the other cards stay compact. */
+@media (min-width: 821px) {
+  .horizon-lanes:has(> .horizon-edition > details[open]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .horizon-lanes > .horizon-edition:has(> details[open]) {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+  .horizon-lanes .horizon-preview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+  }
+}
+.horizon-more { margin-block: .4rem; border-top: 1px solid var(--line); padding-block: .4rem; }
+.horizon-more > summary { color: var(--highlight); font-weight: 700; }
+@media (max-width: 620px) {
+  #academic-horizon:has(.horizon-lanes > .horizon-edition > details[open]) .horizon-mobile { display: none; }
+}
+
+.horizon-policy-preview:has(> details[open]) > p { display: none; }
