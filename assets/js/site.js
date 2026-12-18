@@ -916,6 +916,7 @@
         const editionLink = node('a', 'small-link', 'Academic Horizon edition');
         editionLink.href = '#' + horizonEdition.id;
         editionLink.addEventListener('click', () => {
+          horizonEdition.querySelector('details')?.setAttribute('open', '');
           for (let parent = horizonEdition.parentElement; parent; parent = parent.parentElement) {
             if (parent.tagName === 'DETAILS') parent.open = true;
           }
@@ -1061,6 +1062,30 @@
       });
       document.addEventListener('click', event => {
         if (!area.contains(event.target)) area.open = false;
+      });
+      document.querySelector('#academic-horizon')?.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="#paper-"]');
+        if (!link || !items.some(paper => link.hash === '#paper-' + paper.id)) return;
+        if (!document.getElementById(link.hash.slice(1))) {
+          search.value = '';
+          type.value = year.value = venue.value = 'all';
+          selectedArea = 'all';
+          summary.textContent = 'All areas';
+          for (const choice of choices.children) {
+            choice.setAttribute('aria-pressed', String(choice.textContent === 'All areas'));
+          }
+          const url = new URL(location.href);
+          url.searchParams.delete('area');
+          history.replaceState(history.state, '', url);
+          render();
+        }
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
+        target.setAttribute('tabindex', '-1');
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'start'});
       });
       render();
       $('#catalog-static')?.remove();

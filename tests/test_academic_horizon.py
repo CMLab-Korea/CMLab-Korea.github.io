@@ -22,7 +22,14 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertEqual(findings["conference_track_id"], "findings")
         markup = horizon(conferences, editions, papers, now=datetime.fromisoformat("2026-12-18T00:00:00Z"))
         self.assertIn('<details id="academic-horizon">', markup)
-        self.assertIn("Next · SIGGRAPH 2027 · Technical Papers Submission Form Deadline", markup)
+        self.assertIn('2027-01-22 07:00 KST</time>', markup)
+        self.assertIn('class="horizon-next-label">SIGGRAPH 2027 · Technical Papers Submission Form Deadline', markup)
+        self.assertIn('value="kst" selected', markup)
+        self.assertNotIn("Tracking does not indicate", markup)
+        self.assertIn("Sydney main site · Paris and Atlanta satellites", markup)
+        paper = next(row for row in papers if row["short"] == "MotionGrounder")
+        self.assertIn(f'href="#paper-{paper["id"]}"><span class="record-number record-conference">'
+                      f'{paper["catalog_number"]}</span><span><span class="paper-nickname">MotionGrounder</span>', markup)
         self.assertIn('data-order="2027-04-26" data-day="2027-04-26" data-kind="meeting" '
                       'data-end="2027-04-29" data-end-day="2027-04-29"', markup)
         self.assertEqual(project(conferences, editions), {})
@@ -169,8 +176,8 @@ class AcademicHorizonTests(unittest.TestCase):
         }
         output = policy_comparisons(conferences, editions)
         self.assertIn("Previous Edition · Comparison pending", output)
-        self.assertIn("b-2026 · Comparison pending", output)
-        self.assertIn("checked <time>2026-12-17</time>", output)
+        self.assertIn("B 2026 · Comparison pending", output)
+        self.assertIn("Source checked <time>2026-12-17</time>", output)
         editions["a-2026"]["policies"][0]["comparisons"] = [
             {"edition_id": "a-2025", "policy_id": "blind", "result": "unchanged"}
         ]
