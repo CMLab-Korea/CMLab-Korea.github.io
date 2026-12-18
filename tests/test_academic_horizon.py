@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from scripts.academic_horizon import horizon
+from scripts.academic_horizon import horizon, policy_comparisons
 from scripts.academic_registry import load, timing
 from scripts.export_academic_calendar import ics, project, reconcile
 
@@ -72,6 +72,25 @@ class AcademicHorizonTests(unittest.TestCase):
             self.assertIn(line + "\r\n", output)
         with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
             ics({"event": dict(event, start="2027-02-02T20:59:00")})
+
+    def test_policy_comparison_needs_editorial_evidence(self):
+        conferences = {"a": {"abbreviation": "A"}, "b": {"abbreviation": "B"}}
+        evidence = {"id": "source", "url": "https://example.invalid/", "checked_on": "2026-12-17"}
+        policy = {"id": "blind", "topic": "Anonymity", "summary": "Double-blind", "evidence": "source"}
+        editions = {
+            f"{venue}-{year}": dict(id=f"{venue}-{year}", conference_id=venue, year=year,
+                                    policies=[dict(policy)], evidence=[evidence])
+            for venue, year in (("a", 2026), ("a", 2025), ("b", 2026))
+        }
+        output = policy_comparisons(conferences, editions)
+        self.assertIn("Previous Edition · Comparison pending", output)
+        self.assertIn("b-2026 · Comparison pending", output)
+        self.assertIn("checked <time>2026-12-17</time>", output)
+        editions["a-2026"]["policies"][0]["comparisons"] = [
+            {"edition_id": "a-2025", "policy_id": "blind", "result": "unchanged"}
+        ]
+        self.assertIn("Previous Edition · Unchanged", policy_comparisons(conferences, editions))
+        self.assertIn("Comparison unavailable", policy_comparisons(conferences, {}))
 
     def test_public_schema_rejects_private_fields(self):
         with tempfile.TemporaryDirectory() as folder:
