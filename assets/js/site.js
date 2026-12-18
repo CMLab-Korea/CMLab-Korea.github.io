@@ -308,6 +308,123 @@
     });
   }
 
+  const supportsJournalPopover = typeof HTMLElement.prototype.showPopover === 'function' &&
+    typeof HTMLElement.prototype.hidePopover === 'function';
+  let activeJournalPopover;
+
+  function closeJournalPopover(restoreFocus = false) {
+    const current = activeJournalPopover;
+    if (!current) return;
+    current.button.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) current.button.focus({preventScroll: true});
+    if (supportsJournalPopover) current.panel.hidePopover();
+    else current.panel.hidden = true;
+    activeJournalPopover = null;
+  }
+
+  function positionJournalPopover() {
+    if (!activeJournalPopover) return;
+    const {button, panel} = activeJournalPopover;
+    const anchor = button.getBoundingClientRect();
+    const {clientWidth: width, clientHeight: height} = document.documentElement;
+    if (anchor.bottom < 0 || anchor.top > height) {
+      closeJournalPopover();
+      return;
+    }
+    const margin = 12;
+    const below = height - anchor.bottom - margin;
+    const above = anchor.top - margin;
+    panel.style.maxHeight = '';
+    const openBelow = panel.offsetHeight <= below || below >= above;
+    panel.style.maxHeight = Math.max(0, openBelow ? below : above) + 'px';
+    panel.style.left = Math.max(margin, Math.min(anchor.left, width - panel.offsetWidth - margin)) + 'px';
+    panel.style.top = (openBelow ? anchor.bottom : anchor.top - panel.offsetHeight) + 'px';
+  }
+
+  document.addEventListener('pointerdown', event => {
+    if (!activeJournalPopover) return;
+    const {button, panel} = activeJournalPopover;
+    if (!button.contains(event.target) && !panel.contains(event.target)) closeJournalPopover();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && activeJournalPopover) {
+      const {panel} = activeJournalPopover;
+      closeJournalPopover(panel.contains(document.activeElement));
+      event.preventDefault();
+    }
+  });
+  window.addEventListener('resize', positionJournalPopover);
+  window.addEventListener('scroll', positionJournalPopover, {passive: true});
+
+  function bindVenuePopover(button, panel) {
+    if (supportsJournalPopover) panel.setAttribute('popover', 'manual');
+    else panel.hidden = true;
+    button.setAttribute('aria-controls', panel.id);
+    button.setAttribute('aria-expanded', 'false');
+    let closeTimer;
+    let hovered = false;
+    function openPopover() {
+      clearTimeout(closeTimer);
+      if (activeJournalPopover?.button === button) return;
+      closeJournalPopover();
+      if (supportsJournalPopover) panel.showPopover();
+      else panel.hidden = false;
+      activeJournalPopover = {button, panel, pinned: false};
+      button.setAttribute('aria-expanded', 'true');
+      positionJournalPopover();
+    }
+    function closeAfterLeaving() {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (activeJournalPopover?.button === button && !activeJournalPopover.pinned && !hovered &&
+            !panel.contains(document.activeElement) && document.activeElement !== button) closeJournalPopover();
+      }, 150);
+    }
+    for (const element of [button, panel]) {
+      element.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return;
+        hovered = true;
+        if (element === button || activeJournalPopover?.button === button) openPopover();
+      });
+      element.addEventListener('pointerleave', () => {
+        hovered = false;
+        closeAfterLeaving();
+      });
+      element.addEventListener('focusout', closeAfterLeaving);
+    }
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible') && activeJournalPopover?.button !== button) openPopover();
+    });
+    button.addEventListener('click', () => {
+      if (activeJournalPopover?.button === button && activeJournalPopover.pinned) closeJournalPopover();
+      else {
+        openPopover();
+        if (activeJournalPopover) activeJournalPopover.pinned = true;
+      }
+    });
+  }
+
+  let newsMetricSequence = 0;
+  function enhanceNewsMetrics(root) {
+    for (const details of $$('.news-metric-fallback', root)) {
+      const summary = $('summary', details);
+      const panel = $('.journal-metric-popover', details);
+      const trigger = node('button', summary.className, summary.textContent);
+      trigger.type = 'button';
+      if (summary.dataset.tier) trigger.dataset.tier = summary.dataset.tier;
+      panel.id = 'news-metric-' + ++newsMetricSequence;
+      const heading = $('h3', panel);
+      heading.id = panel.id + '-title';
+      panel.setAttribute('aria-labelledby', heading.id);
+      bindVenuePopover(trigger, panel);
+      const wrapper = node('div', 'news-metric');
+      wrapper.append(trigger, panel);
+      details.replaceWith(wrapper);
+    }
+  }
+
+  if (page === 'home' || page === 'ko') enhanceNewsMetrics(document);
+
   if (page === 'ko') mountSelectedWork(true);
 
   if (page==='home') {
@@ -382,13 +499,8 @@
     const filters = $('#news-filters');
     const more = $('#news-more');
     const initialNewsCount = 10;
-    getData('news.json').then(async items => {
-      const hasJournalMetrics = items.some(item => Array.isArray(item.headline)
-        && item.headline.some(part => part.journal_metric));
-      const registry = hasJournalMetrics ? await getData('journals.json').catch(() => null) : null;
-      const conferenceMetrics = items.some(item => Array.isArray(item.headline)
-        && item.headline.some(part => part.conference_metric));
-      const editions = conferenceMetrics ? await getData('conference-editions.json').catch(() => null) : null;
+    getData('news.json').then(items => {
+      const metricTemplates = new Map($$('template[data-news-metric]').map(t => [t.dataset.newsMetric, t]));
       const categories = ['All', 'Publication', 'Award', 'People', 'Event', 'Service'];
       const entries = items.filter(item => categories.includes(item.category))
         .sort((a, b) => b.date.localeCompare(a.date));
@@ -406,25 +518,15 @@
 
       function renderHeadline(entry) {
         const parts = entry.headline;
-        const headline = node('p', 'news-headline');
+        const headline = node('div', 'news-headline');
         for (const part of Array.isArray(parts) ? parts : [parts]) {
           if (typeof part === 'string') {
             headline.append(part);
-          } else if (part.conference_metric) {
-            const {edition_id, track_id} = part.conference_metric;
-            const edition = editions?.records.find(row => row.id === edition_id);
-            const rate = edition?.statistics.find(row => row.track === track_id && row.label === 'Acceptance rate');
-            if (rate) headline.append(` (${(100 * rate.numerator / rate.denominator).toFixed(1)}% · ${track_id})`);
-          } else if (part.journal_metric) {
-            const journal = registry?.journals.find(row => row.journal_id === part.journal_metric);
-            const selected = journal && globalThis.CMLabJournalMetrics?.select(journal, registry.public_edition);
-            if (selected) {
-              const {record, category} = selected;
-              headline.append(` (JCR ${category.quartile} · IF ${record.jif} · Top ${category.s2_if_percent}% · ${record.data_year} data / ${record.release_year} release · Top % uses `);
-              const source = node('a', '', 'S2Journal IF(%)');
-              source.href = safeURL(record.source_url);
-              headline.append(source, ')');
-            }
+          } else if (part.conference_metric || part.journal_metric) {
+            const ref = part.conference_metric;
+            const key = ref ? ['c', ref.edition_id, ref.track_id, ref.selection || ''].join(':') : 'j:' + part.journal_metric;
+            const metric = metricTemplates.get(key);
+            if (metric) headline.append(metric.content.cloneNode(true));
           } else if (part.url) {
             const link = node('a', '', part.text);
             link.href = safeURL(part.url);
@@ -433,6 +535,7 @@
             headline.append(node('strong', '', part.text));
           }
         }
+        enhanceNewsMetrics(headline);
         return headline;
       }
 
@@ -442,6 +545,7 @@
       function renderNews() {
         const matches = entries.filter(item => selection === 'All' || item.category === selection);
         const visible = expanded ? matches : matches.slice(0, initialNewsCount);
+        closeJournalPopover();
         news.replaceChildren();
         let currentYear;
         let list;
@@ -650,102 +754,7 @@
     const displayMetric = value => Number.isInteger(value) ? value.toFixed(1) : String(value);
     const displayTop = value => displayMetric(value) + '%';
 
-    const supportsJournalPopover = typeof HTMLElement.prototype.showPopover === 'function' &&
-      typeof HTMLElement.prototype.hidePopover === 'function';
-    let activeJournalPopover;
     let journalNamesByMetric = new Map();
-
-    function closeJournalPopover(restoreFocus = false) {
-      const current = activeJournalPopover;
-      if (!current) return;
-      current.button.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) current.button.focus({preventScroll: true});
-      if (supportsJournalPopover) current.panel.hidePopover();
-      else current.panel.hidden = true;
-      activeJournalPopover = null;
-    }
-
-    function positionJournalPopover() {
-      if (!activeJournalPopover) return;
-      const {button, panel} = activeJournalPopover;
-      const anchor = button.getBoundingClientRect();
-      const {clientWidth: width, clientHeight: height} = document.documentElement;
-      if (anchor.bottom < 0 || anchor.top > height) {
-        closeJournalPopover();
-        return;
-      }
-      const margin = 12;
-      const below = height - anchor.bottom - margin;
-      const above = anchor.top - margin;
-      panel.style.maxHeight = '';
-      const openBelow = panel.offsetHeight <= below || below >= above;
-      panel.style.maxHeight = Math.max(0, openBelow ? below : above) + 'px';
-      panel.style.left = Math.max(margin, Math.min(anchor.left, width - panel.offsetWidth - margin)) + 'px';
-      panel.style.top = (openBelow ? anchor.bottom : anchor.top - panel.offsetHeight) + 'px';
-    }
-
-    document.addEventListener('pointerdown', event => {
-      if (!activeJournalPopover) return;
-      const {button, panel} = activeJournalPopover;
-      if (!button.contains(event.target) && !panel.contains(event.target)) closeJournalPopover();
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && activeJournalPopover) {
-        const {panel} = activeJournalPopover;
-        closeJournalPopover(panel.contains(document.activeElement));
-        event.preventDefault();
-      }
-    });
-    window.addEventListener('resize', positionJournalPopover);
-    window.addEventListener('scroll', positionJournalPopover, {passive: true});
-
-    function bindVenuePopover(button, panel) {
-      if (supportsJournalPopover) panel.setAttribute('popover', 'manual');
-      else panel.hidden = true;
-      button.setAttribute('aria-controls', panel.id);
-      button.setAttribute('aria-expanded', 'false');
-      let closeTimer;
-      let hovered = false;
-      function openPopover() {
-        clearTimeout(closeTimer);
-        if (activeJournalPopover?.button === button) return;
-        closeJournalPopover();
-        if (supportsJournalPopover) panel.showPopover();
-        else panel.hidden = false;
-        activeJournalPopover = {button, panel, pinned: false};
-        button.setAttribute('aria-expanded', 'true');
-        positionJournalPopover();
-      }
-      function closeAfterLeaving() {
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(() => {
-          if (activeJournalPopover?.button === button && !activeJournalPopover.pinned && !hovered &&
-              !panel.contains(document.activeElement) && document.activeElement !== button) closeJournalPopover();
-        }, 150);
-      }
-      for (const element of [button, panel]) {
-        element.addEventListener('pointerenter', event => {
-          if (event.pointerType !== 'mouse') return;
-          hovered = true;
-          if (element === button || activeJournalPopover?.button === button) openPopover();
-        });
-        element.addEventListener('pointerleave', () => {
-          hovered = false;
-          closeAfterLeaving();
-        });
-        element.addEventListener('focusout', closeAfterLeaving);
-      }
-      button.addEventListener('focus', () => {
-        if (button.matches(':focus-visible') && activeJournalPopover?.button !== button) openPopover();
-      });
-      button.addEventListener('click', () => {
-        if (activeJournalPopover?.button === button && activeJournalPopover.pinned) closeJournalPopover();
-        else {
-          openPopover();
-          if (activeJournalPopover) activeJournalPopover.pinned = true;
-        }
-      });
-    }
 
     function journalMetricBadge(metric, paperId) {
       const {record, category} = metric;
