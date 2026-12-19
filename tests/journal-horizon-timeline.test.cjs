@@ -24,3 +24,48 @@ test('Horizon switches timed points to KST and preserves civil date labels', () 
   const aoe = civilPosition('2027-02-01', '2027-02-01', false);
   assert.equal(civilPosition('2027-02-01', '2027-02-01', true), aoe);
 });
+
+test('Horizon hit targets stay separate for adjacent dates and a same-date point and bar', async () => {
+  const {spawnSync} = require('node:child_process');
+  const {readFileSync} = require('node:fs');
+  const {join} = require('node:path');
+  const {withChromium} = require('./chromium-fixture.cjs');
+  const root = join(__dirname, '..');
+  const fixture = spawnSync('python3', ['-B', '-c', `
+from datetime import datetime
+from pathlib import Path
+import json
+from scripts.academic_horizon import horizon
+from scripts.academic_registry import load
+
+data = Path("data")
+papers = json.loads((data / "publications.json").read_text())
+print(horizon(*load(data, papers), papers, now=datetime.fromisoformat("2026-12-19T03:00:00+00:00")))
+`], {cwd: root, encoding: 'utf8'});
+  assert.equal(fixture.status, 0, fixture.stderr);
+  const css = readFileSync(join(root, 'assets/css/publications.css'), 'utf8');
+  const js = readFileSync(join(root, 'assets/js/horizon-timeline.js'), 'utf8');
+  await withChromium(async evaluate => {
+    const overlaps = await evaluate(`<style>${css}</style>${fixture.stdout}`, `(() => {
+      const RealDate = Date;
+      const fixed = RealDate.parse('2026-12-19T03:00:00Z');
+      window.Date = class extends RealDate {
+        constructor(...args) { super(...(args.length ? args : [fixed])); }
+        static now() { return fixed; }
+      };
+      document.getElementById('academic-horizon').open = true;
+      ${js}
+      const targets = [...document.querySelectorAll('.horizon-marker-trigger')];
+      const box = (name) => targets.find(target => target.getAttribute('aria-label').startsWith(name)).getBoundingClientRect();
+      return [
+        ['SIGGRAPH 2027: Paper and Supplement Submission', 'SIGGRAPH 2027: Upload, COI'],
+        ['CVPR 2027: Reviews Released', 'CVPR 2027: Author Rebuttal']
+      ].map(([first, second]) => {
+        const a = box(first), b = box(second);
+        return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0
+          && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+      });
+    })()`);
+    assert.deepEqual(overlaps, [false, false]);
+  });
+});

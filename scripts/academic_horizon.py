@@ -1,6 +1,8 @@
 """Render the static baseline of the Publications academic section."""
 from datetime import date, datetime, timedelta, timezone
 from html import escape
+from unicodedata import normalize
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 try:
@@ -25,6 +27,52 @@ def conference_rate(editions, reference):
     return next((row for row in statistics(edition, track) if row["label"] == "Acceptance rate"), None)
 
 
+KST = ZoneInfo("Asia/Seoul")
+
+
+def edition_name(conferences, edition):
+    return f'{conferences[edition["conference_id"]]["abbreviation"]} {edition["year"]}'
+
+
+def track_name(edition, track):
+    if not track:
+        return "Edition-wide"
+    return next((row["name"] for row in edition.get("tracks", []) if row["id"] == track),
+                track.replace("-", " ").title())
+
+
+def source_link(url, label):
+    return (f'<a class="horizon-link" href="{escape(url, quote=True)}">'
+            '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+            '<path d="M4 2.5h5.5V8M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+            f'</svg>{escape(label)}</a>')
+
+
+def evidence_label(source, fallback):
+    path = urlsplit(source["url"]).path.lower().replace("-", "")
+    for suffix, label in (("authorguidelines", "Author Guidelines"), ("callforpapers", "CFP"),
+                          ("dates", "Dates"), ("policy", "Policy")):
+        if suffix in path:
+            return label
+    return fallback
+
+
+def related_paper(paper):
+    title = paper["title"]
+    prefix, colon, suffix = title.partition(":")
+
+    def identity(value):
+        return "".join(char for char in normalize("NFKC", value).lower() if char.isalnum())
+
+    number = paper.get("catalog_number")
+    badge = (f'<span class="record-number record-{escape(paper["type"].lower())}">{escape(number)}</span>'
+             if number else "")
+    title_html = (f'<span class="paper-nickname">{escape(prefix.strip())}</span>: {escape(suffix.strip())}'
+                  if colon and identity(prefix) == identity(paper.get("short") or "") else escape(title))
+    return (f'<li><a class="paper-title" href="#paper-{int(paper["id"])}">'
+            f'{badge}<span>{title_html}</span></a></li>')
+
+
 def policy_comparisons(conferences, editions):
     groups = {}
     for edition in editions.values():
@@ -33,10 +81,12 @@ def policy_comparisons(conferences, editions):
 
     def entry(edition, policy):
         evidence = next(row for row in edition["evidence"] if row["id"] == policy["evidence"])
-        name = conferences[edition["conference_id"]]["abbreviation"]
-        return (f'<p><strong>{name} {edition["year"]}</strong> · {escape(policy["summary"])} · '
-                f'<a href="{escape(evidence["url"], quote=True)}">Official policy</a>'
-                f' · checked <time>{evidence["checked_on"]}</time></p>')
+        title = escape(edition_name(conferences, edition))
+        scope = escape(track_name(edition, policy.get("track")))
+        link = source_link(evidence["url"], evidence_label(evidence, "Policy"))
+        return (f'<div class="horizon-policy-entry"><strong>{title}</strong> <small>{scope}</small>'
+                f'<p>{escape(policy["summary"])} {link}</p>'
+                f'<small>Source checked <time>{evidence["checked_on"]}</time></small></div>')
 
     sections = []
     for (topic, track), candidates in sorted(groups.items(), key=lambda group: (group[0][0], group[0][1] or "")):
@@ -63,11 +113,11 @@ def policy_comparisons(conferences, editions):
                 for peer, peer_policy in peers:
                     result = reviews.get((peer["id"], peer_policy["id"]))
                     status = {"changed": "Different", "unchanged": "Equivalent"}.get(result, "Comparison pending")
-                    assessments.append(f'<li>{escape(peer["id"])} · {status}</li>')
+                    assessments.append(f'<li>{escape(edition_name(conferences, peer))} · {status}</li>')
                 rows.append('<ul aria-label="Other conferences">' + "".join(assessments) + '</ul>')
             else:
                 rows.append('<p>No verified peer-conference policy for this scope.</p>')
-        sections.append(f'<details><summary>{escape(topic)} · {escape(track or "Edition-wide")}</summary>'
+        sections.append(f'<details><summary>{escape(topic)}</summary>'
                         + "".join(rows) + '</details>')
     return ('<details class="horizon-policy"><summary>Compare author policies</summary>'
             + (f'<div class="horizon-policy-list">{"".join(sections)}</div>' if sections else
@@ -77,7 +127,7 @@ def policy_comparisons(conferences, editions):
 
 def horizon(conferences, editions, papers, today=None, *, now=None):
     now = now if now is not None else datetime.now(timezone.utc)
-    today = today or now.astimezone(ZoneInfo("Asia/Seoul")).date()
+    today = today or now.astimezone(KST).date()
     active = []
     archive = []
     for edition in editions.values():
@@ -86,9 +136,6 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
             archive.append(edition)
         if edition["tracking"] and not expired:
             active.append(edition)
-
-    def label(edition):
-        return f'{conferences[edition["conference_id"]]["abbreviation"]} {edition["year"]}'
 
     def key(milestone):
         return timing(milestone["timing"]).isoformat()
@@ -108,13 +155,25 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
                 return [start]
         return [start, end]
 
-    def window_markup(row):
-        return " – ".join(f'<time datetime="{timing(when).isoformat()}">{escape(official_time(when))}</time>'
-                          for when in window_parts(row))
+    def window_markup(row, use_kst=False):
+        def time_markup(when):
+            value = timing(when)
+            official = official_time(when)
+            display = value.astimezone(KST).strftime("%Y-%m-%d %H:%M KST") if (
+                use_kst and isinstance(value, datetime)) else official
+            provenance = (f' data-official="{escape(official, quote=True)}"'
+                          if use_kst and isinstance(value, datetime) else "")
+            return f'<time datetime="{value.isoformat()}"{provenance}>{escape(display)}</time>'
+
+        return " – ".join(map(time_markup, window_parts(row)))
+
+    def civil(value):
+        return value.get("date") or value["local"]
 
     def edition_card(edition, past=False):
         evidence = {row["id"]: row for row in edition["evidence"]}
         milestones = []
+        preview = []
         for row in sorted(edition["milestones"], key=key):
             if not past and not current(row):
                 continue
@@ -122,40 +181,76 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
             url = escape(evidence[row["evidence"]]["url"], quote=True)
             start = row["timing"]
             end = row.get("end")
-            def civil(value):
-                return value.get("date") or value["local"]
             category = ("rebuttal" if "rebuttal" in row["id"] or row["id"] == "discussion" else
                         "meeting" if end else
                         "decision" if any(word in row["id"] for word in ("review", "decision", "publication")) else "submission")
             endpoints = (f' data-end="{timing(end).isoformat()}" data-end-day="{civil(end)}"' if end else "")
+            if not past and row["status"] == "scheduled" and len(preview) < 3:
+                preview.append(f'<li><a href="{url}">{escape(row["title"])}</a>'
+                               f'<span class="horizon-milestone-date">{window_markup(row, use_kst=True)}</span></li>')
             milestones.append(f'<li data-order="{key(row)}" data-day="{civil(start)}" data-kind="{category}"'
                               f'{endpoints} data-status="{row["status"]}" data-basis="{start.get("basis", "")}"><a href="{url}">{escape(row["title"])}</a>'
-                              f' · {window_markup(row)}{status} · <small>Source checked {evidence[row["evidence"]]["checked_on"]}</small></li>')
-        source = conferences[edition["conference_id"]]["url"]
-        related = [
-            f'<li><a href="#paper-{int(p["id"])}">{escape(p["title"])}</a></li>'
-            for p in papers if p.get("conference_edition_id") == edition["id"]
-        ]
+                              f'<span class="horizon-milestone-date">{window_markup(row, use_kst=True)}{status}</span>'
+                              f'<small>Source checked {evidence[row["evidence"]]["checked_on"]}</small></li>')
+        programme = [row for row in edition["milestones"] if row["id"] in {"main", "conference", "workshops"}
+                     or row["id"].startswith("program-")]
+        date_range = ""
+        if programme:
+            first = min(civil(row["timing"])[:10] for row in programme)
+            last = max(civil(window_parts(row)[-1])[:10] for row in programme)
+            date_range = f'<time datetime="{first}">{first}</time>'
+            if first != last:
+                date_range += f' – <time datetime="{last}">{last}</time>'
+        sites = [row["title"] for row in programme if row["id"].startswith("program-")]
+        location = edition.get("location") or " · ".join(sites)
+        related = [related_paper(p) for p in papers if p.get("conference_edition_id") == edition["id"]]
         facts = []
         for row in edition["statistics"]:
-            url = escape(evidence[row["evidence"]]["url"], quote=True)
-            facts.append(f'<li><a href="{url}">{escape(row["label"])}</a> ({escape(row["track"])})'
-                         f' · {row["numerator"]}/{row["denominator"]} · '
-                         f'{row["numerator"]/row["denominator"]:.{1 if row["id"] == "acceptance" else 2}%} ({row["method"]})'
-                         f' · {escape(row["definition"])}</li>')
+            source = evidence[row["evidence"]]
+            percent = f'{row["numerator"]/row["denominator"]:.{1 if row["id"] == "acceptance" else 2}%}'
+            facts.append(f'<li class="horizon-stat"><details><summary><span class="journal-metric-badge">{escape(row["label"])} · {percent}</span></summary>'
+                         f'<div>{escape(track_name(edition, row["track"]))} · {row["numerator"]:,}/{row["denominator"]:,} · '
+                         f'{escape(row["method"])} · {escape(row["definition"])} '
+                         f'{source_link(source["url"], "Official statistics")}</div></details></li>')
+        policies = []
         for row in edition["policies"]:
-            url = escape(evidence[row["evidence"]]["url"], quote=True)
-            facts.append(f'<li class="horizon-policy-fact"><a href="{url}">{escape(row["topic"])}</a> · '
-                         f'{escape(row.get("track") or "Edition-wide")} · {escape(row["summary"])}</li>')
-        return (f'<section id="edition-{edition["id"]}"><h3>{label(edition)}</h3>'
-                f'<p class="horizon-place"><a href="{escape(edition.get("url", source), quote=True)}">Official conference site</a>'
-                f'{(" · " + escape(edition["location"])) if edition.get("location") else " · Location pending"}</p>'
-                + (f'<ol class="horizon-milestones">{"".join(milestones)}</ol>' if milestones else '<p>Official milestones pending.</p>')
-                + (f'<details><summary>Edition details</summary>'
-                   + (f'<ul class="horizon-facts">{"".join(facts)}</ul>' if facts else '')
-                   + (f'<h4>Related publications</h4><ul class="horizon-papers">{"".join(related)}</ul>' if related else '')
-                   + '</details>' if facts or related else '')
-                + '</section>')
+            source = evidence[row["evidence"]]
+            link = source_link(source["url"], evidence_label(source, "Policy"))
+            policies.append(f'<li class="horizon-policy-fact"><strong>{escape(row["topic"])}</strong> · '
+                         f'{escape(track_name(edition, row.get("track")))}<p>{escape(row["summary"])} {link}</p></li>')
+        source = edition.get("url") or conferences[edition["conference_id"]]["url"]
+        links = {source: "Official Site"}
+        for item in evidence.values():
+            if item.get("status") == "verified":
+                name = evidence_label(item, "")
+                if name:
+                    links.setdefault(item["url"], name)
+        resources = "".join(source_link(url, name) for url, name in links.items())
+        edition_id = escape(edition["id"])
+        name = escape(edition_name(conferences, edition))
+        group = ' name="horizon-active-edition"' if not past else ""
+        schedule = f'<ol class="horizon-milestones">{"".join(milestones)}</ol>' if milestones else ""
+        if not past and schedule:
+            schedule = (f'<ol class="horizon-milestones horizon-preview">{"".join(preview)}</ol>' if preview else "") + (
+                f'<details class="horizon-more"><summary>Full schedule and sources</summary>{schedule}</details>')
+        policy_details = ""
+        if policies:
+            topic = escape(edition["policies"][0]["topic"])
+            lead = escape(edition["policies"][0]["summary"])
+            policy_details = (f'<div class="horizon-policy-preview"><p><strong>{topic}</strong> · {lead}</p>'
+                              f'<details class="horizon-more"><summary>Author policy details</summary>'
+                              f'<ul class="horizon-facts">{"".join(policies)}</ul></details></div>')
+        return (f'<section class="horizon-edition" id="edition-{edition_id}"><details{group}>'
+                f'<summary><span class="horizon-edition-title">{name}</span><span class="horizon-edition-meta">{escape(location)}'
+                f'{" · " if location and date_range else ""}{date_range}</span>'
+                '<span class="horizon-edition-action">Edition details</span></summary>'
+                f'<div class="horizon-edition-body"><p class="horizon-place">{resources}</p>'
+                + (f'<p class="horizon-venue">{escape(location)}</p>' if location else '')
+                + (f'<a class="horizon-back" href="#horizon-chart">↑ Timeline</a>' if not past else '')
+                + schedule + policy_details
+                + (f'<ul class="horizon-facts">{"".join(facts)}</ul>' if facts else '')
+                + (f'<h4>Related publications</h4><ul class="horizon-papers">{"".join(related)}</ul>' if related else '')
+                + '</div></details></section>')
 
     def current(row):
         point = timing(row["timing"])
@@ -167,16 +262,22 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
 
     upcoming = sorted(((edition, row) for edition in active for row in edition["milestones"]
                        if row["status"] == "scheduled" and current(row)), key=lambda item: key(item[1]))
-    summary = (f'Next · {escape(label(upcoming[0][0]))} · {escape(upcoming[0][1]["title"])} · {window_markup(upcoming[0][1])}'
-               if upcoming else ('Official milestones pending' if active else 'No editions selected for schedule tracking'))
-    controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="official">Official</option>'
-                '<option value="kst">KST</option></select></label>') if active else ''
+    summary = "Official milestones pending" if active else "No editions selected for schedule tracking"
+    if upcoming:
+        edition, row = upcoming[0]
+        summary = (f'<span class="horizon-next-date">{window_markup(row, use_kst=True)}</span>'
+                   f'<span class="horizon-next-label">{escape(edition_name(conferences, edition))} · {escape(row["title"])}</span>')
+        if "local" in row["timing"]:
+            summary += f'<span class="horizon-next-official">Official · {window_markup(row)}</span>'
+    controls = ('<label class="horizon-zone" hidden>Time zone <select><option value="kst" selected>KST</option>'
+                '<option value="official">Official</option></select></label>') if active else ''
     lanes = "".join(map(edition_card, active))
     history = "".join(edition_card(edition, past=True) for edition in sorted(archive, key=lambda row: -row["year"]))
-    return (f'<details id="academic-horizon"><summary><strong>Academic Horizon</strong> · <span class="horizon-next">{summary}</span></summary>'
-            '<p>Public conference schedules. Tracking does not indicate a CMLab submission.</p>' + controls
-            + (f'<div class="horizon-chart" hidden></div><ol class="horizon-mobile" hidden></ol><div class="horizon-lanes">{lanes}</div>'
+    return ('<details id="academic-horizon"><summary><strong>Academic Horizon</strong>'
+            f'<span class="horizon-next">{summary}</span></summary>' + controls
+            + (f'<div class="horizon-chart" id="horizon-chart" hidden></div><ol class="horizon-mobile" hidden></ol>'
+               f'<div class="horizon-lanes">{lanes}</div>'
                if lanes else '<p>Schedules appear here when a tracking edition and its official dates are confirmed.</p>')
             + policy_comparisons(conferences, editions)
-            + (f'<details><summary>Conference archive</summary>{history}</details>' if history else '')
+            + (f'<details class="horizon-archive"><summary>Conference archive</summary><div class="horizon-editions">{history}</div></details>' if history else '')
             + '</details>')
