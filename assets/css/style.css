@@ -552,10 +552,10 @@ body:is([data-page="home"], [data-page="ko"]) .area-top{margin-bottom:112px}
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.paper-distinction[data-distinction="oral"] { --distinction-color: #dfb968; }
-.paper-distinction[data-distinction="highlight"] { --distinction-color: #bca8f6; }
-[data-theme="light"] .paper-distinction[data-distinction="oral"] { --distinction-color: #76500c; }
-[data-theme="light"] .paper-distinction[data-distinction="highlight"] { --distinction-color: #60438c; }
+:is(.paper-distinction, .achievement-group)[data-distinction="oral"] { --distinction-color: #dfb968; }
+:is(.paper-distinction, .achievement-group)[data-distinction="highlight"] { --distinction-color: #bca8f6; }
+[data-theme="light"] :is(.paper-distinction, .achievement-group)[data-distinction="oral"] { --distinction-color: #76500c; }
+[data-theme="light"] :is(.paper-distinction, .achievement-group)[data-distinction="highlight"] { --distinction-color: #60438c; }
 .paper-distinction .distinction-icon {
   width: .8rem;
   height: .8rem;

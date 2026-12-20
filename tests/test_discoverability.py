@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import distinction_badge, PAGES, localized_feature_card, publication_list, read_json, recent_updates, representative_papers, selected_work_pools, stage
+from stage_discoverability import distinction_badge, PAGES, localized_feature_card, publication_list, read_json, recent_updates, publication_counts, reviewer_cards, representative_papers, selected_work_pools, stage
 
 
 from sync_publications import update_catalog
@@ -68,6 +68,29 @@ class DiscoverabilityTest(unittest.TestCase):
         by_id[23]["historical_distinction_rate"]["denominator"] = 100
         with self.assertRaisesRegex(ValueError, "Invalid PI-confirmed historical"):
             validate_catalog(papers)
+
+    def test_public_manuscripts_count_by_type_and_preparation_stays_separate(self):
+        manuscript = {"id": 101, "type": "Preprint", "venue_short": "Manuscript"}
+        preparation = {"manuscripts_in_preparation": 4}
+        before = publication_counts([manuscript], preparation)
+        self.assertEqual(before, {"conference": 0, "journal": 0, "total": 0, "preprint": 1, "manuscripts": 4})
+        self.assertEqual(publication_counts([dict(manuscript, arxiv_url="https://arxiv.org/abs/2601.00001")],
+                                            preparation), before)
+        for venue in ("Conference", "Journal"):
+            accepted = publication_counts([dict(manuscript, type=venue, status="Accepted")], preparation)
+            self.assertEqual((accepted["preprint"], accepted[venue.lower()], accepted["total"],
+                              accepted["manuscripts"]), (0, 1, 1, 4))
+
+    def test_reviewer_statistics_render_only_on_the_verified_card(self):
+        records = read_json(ROOT, "reviewer-awards.json")
+        original = reviewer_cards(records)
+        self.assertEqual(original.count('class="achievement-card"'), 5)
+        self.assertNotIn('class="achievement-rate"', original)
+        verified = {**records[0], "verified_statistics": {"display": "Top 2%", "source_url":
+                    "https://cvpr.thecvf.com/example", "checked_on": "2026-12-20"}}
+        cards = reviewer_cards([verified, *records[1:]]).split("</li>")
+        self.assertIn('>Top 2%</a>', cards[0])
+        self.assertTrue(all("Top 2%" not in card for card in cards[1:]))
 
     def test_recent_updates_uses_month_label_and_exact_date_order_in_both_languages(self):
         dates = ["2026-12", "2026-12-03", "2026-12-17", "2026-11-30"]
@@ -193,16 +216,26 @@ class DiscoverabilityTest(unittest.TestCase):
             self.assertIn('href="https://meta.cau.ac.kr/"', p4)
             self.assertNotIn('class="project-topic"', p4)
             self.assertIn('datetime="2026-12-17"', (site / "index.html").read_text())
-            self.assertIn('id="ko-updates"', (site / "ko/index.html").read_text())
-            service_link = '<a href="https://iccv.thecvf.com/">ICCV 2027</a>'
-            for path, headline in (
-                ("index.html", f"Prof. Oh will serve as an Area Chair for {service_link}."),
-                ("ko/index.html", f"오지형 교수가 {service_link}의 Area Chair(AC)로 활동할 예정입니다."),
-            ):
+            ko_home = (site / "ko/index.html").read_text()
+            self.assertNotRegex(ko_home, r"ko-updates|최근 소식|localized-recent-updates")
+            self.assertTrue(any(row.get("headline_ko") for row in read_json(site, "news.json")))
+            en_home = (site / "index.html").read_text()
+            self.assertIn('Prof. Oh will serve as an Area Chair for <a href="https://iccv.thecvf.com/">ICCV 2027</a>.', en_home)
+            totals = publication_counts(read_json(site, "publications.json"), read_json(site, "research-output.json"))
+            for path in ("index.html", "ko/index.html", "publications.html"):
                 html = (site / path).read_text()
-                self.assertIn(headline, html)
-                label = "Dec 2026" if path == "index.html" else "2026년 12월"
-                self.assertIn(f'<time datetime="2026-12-17">{label}</time>', html)
+                for key, value in re.findall(r'<(?:strong|span) data-stat="([^"]+)">([^<]*)</', html):
+                    if key in totals:
+                        self.assertEqual(value, str(totals[key]), (path, key))
+            self.assertEqual(totals["manuscripts"], 4)
+            people = (site / "people.html").read_text()
+            achievements = people.split('id="paper-achievements"', 1)[1].split("</article>", 1)[0]
+            self.assertEqual(achievements.count('class="achievement-group-label"'), 2)
+            self.assertEqual(achievements.count('class="achievement-card"'), 6)
+            self.assertNotIn("paper-distinction", achievements)
+            self.assertEqual(re.findall(r'<summary class="achievement-rate"[^>]+>([^<]+)</summary>', achievements),
+                             ["0.78%", "3%", "4.63%", "3.6%", "3.6%", "2.34%"])
+            self.assertEqual(achievements.count("PI-confirmed historical evidence"), 3)
             services = (site / "people.html").read_text().split('<ul class="pi-service-list">', 1)[1]
             self.assertTrue(services.startswith(
                 """<li>Area Chair: <a href="https://iccv.thecvf.com/">ICCV'27</a> (upcoming)</li>"""))

@@ -29,8 +29,9 @@ papers = [
     {**paper, "id": 101, "catalog_number": "U4", "title": "Synthetic Journal Transition"},
     {**paper, "id": 102, "catalog_number": "U3", "title": "Synthetic Conference Transition"},
     {**paper, "id": 103, "catalog_number": "U2", "title": "Synthetic Unrated Transition"},
-    {**paper, "id": 104, "title": "Synthetic Remaining Preprint"}
+    {**paper, "id": 104, "title": "Synthetic Remaining Manuscript", "venue_short": "Manuscript"}
 ]
+papers[-1].pop("arxiv_url", None)
 news = [{"date": "2026-12-17", "category": "Publication", "headline": ["Synthetic acceptance"],
          "headline_ko": ["가상 게재 승인"], "publication_updates": [
              {"id": 101, "acceptance": {"type": "Journal", "venue": "Synthetic Journal",
@@ -61,7 +62,8 @@ for records in (accepted, published):
     assert [(by_id[i]["catalog_number"], by_id[i]["type"]) for i in (101, 102, 103, 104)] == [
         ("J2", "Journal"), ("C1", "Conference"), ("J1", "Journal"), ("U1", "Preprint")]
     assert all(by_id[i]["accepted_on"] == news[0]["date"] for i in (101, 102, 103))
-    assert all(p[k] == v for p in records for k, v in links.items())
+    assert all(p[k] == v for p in records for k, v in links.items()
+               if p["id"] != 104 or k != "arxiv_url")
     assert audit(registry, records)[1] == [("J1", "no-verified-common-edition")]
 
 for name, records in (("accepted", accepted), ("published", published)):
