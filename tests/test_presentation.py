@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import subprocess
 import unittest
 
@@ -35,3 +36,20 @@ class PresentationParity(unittest.TestCase):
               .concat(ranges.map(([start, end]) => dateRange(start, end)))));
         """, json.dumps([dates, ranges])], cwd=Path(__file__).resolve().parents[1], text=True)
         self.assertEqual(json.loads(result), expected)
+
+    def test_people_does_not_add_ambiguous_numeric_dates(self):
+        # Legacy records awaiting confirmation in design-content-consistency-audit.md.
+        pending = {
+            ("A20", "04.10.2026"), ("A18", "02.03.2026"),
+            ("A13", "07.11.2025"), ("A3", "02.01.2024"),
+            ("A2", "08.05.2023"), ("M8", "10.12.2026"),
+            ("M6", "03.05.2026"), ("M3", "03.07.2025"),
+        }
+        people = (Path(__file__).resolve().parents[1] / "people.html").read_text(encoding="utf-8")
+        entries = re.findall(r'<article class="pi-entry">.*?</article>', people, re.DOTALL)
+        self.assertTrue(entries)
+        for entry in entries:
+            record = re.search(r'class="record-number [^"]+">([AM]\d+)</span>', entry)
+            visible_text = re.sub(r"<[^>]+>", "", entry)
+            for value in re.findall(r"\b\d{1,2}[./]\d{1,2}[./]\d{4}\b", visible_text):
+                self.assertIn((record[1] if record else None, value), pending)

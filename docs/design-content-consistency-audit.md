@@ -18,21 +18,38 @@ Baseline production main was `a60ce78e341f79c5fb8cbce97c57d94bce44d140` with a s
 
 ## Evidence reconciliation
 
-Historic numbers below record former public wording, not new verified measurements. Reviewer URLs did not return official content from Cloud because the connection was denied with HTTP 403. Preserve recognitions, existing source links and historical repository records while the population and method remain unverified.
+The Cloud outbound proxy returned HTTP 403 before the organizer servers could respond. This prevented independent inspection of the additional PDFs and rosters. It provides no evidence that the historical figures are wrong. The organizer wording relayed in the review request is attributed below, and the verified award names and existing source links remain visible.
 
-| Item | Previous display | Published presentation | Evidence and population |
+| Item | Previous display | Draft presentation | Evidence and population |
 | --- | --- | --- | --- |
 | ICCV 2021 Outstanding Reviewer | top 5% | Award only | [Official reviewer page](https://iccv2021.thecvf.com/outstanding-reviewers); denominator unverified |
-| CVPR 2024 Outstanding Reviewer | top 2%, News 2% | Award only | [Official program](https://media.eventhosts.cc/Conferences/CVPR2024/CVPR_main_conf_2024.pdf); denominator unverified |
-| ICCV 2025 Outstanding Reviewer | top 3%, News 3% | Award only | [Official program](https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf); denominator unverified |
-| CVPR 2026 Outstanding Reviewer | top 6.1%, News 6.1% | Award only | [Official program](https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf); denominator unverified |
-| ECCV 2026 Outstanding Reviewer | 6.37% | Award only | [Official committee page](https://eccv.ecva.net/Conferences/2026/ProgramCommittee); denominator and rank semantics unverified |
+| CVPR 2024 Outstanding Reviewer | top 2%, News 2% | Award only | [Program guide, p. 6](https://media.eventhosts.cc/Conferences/CVPR2024/CVPR_main_conf_2024.pdf#page=6). PI relayed “Top 2%” and 9,872 reviewers. Candidate: **CVPR’24 · Top 2%**, pending direct confirmation of guide wording and Jihyong Oh’s name in the award roster. |
+| ICCV 2025 Outstanding Reviewer | top 3%, News 3% | Award only | [Program guide, p. 7](https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf#page=7). PI relayed “Top 3%” and 11,859 reviewers. Candidate: **ICCV’25 · Top 3%**, pending direct confirmation of guide wording and Jihyong Oh’s name in the award roster. |
+| CVPR 2026 Outstanding Reviewer | top 6.1%, News 6.1% | Award only | PI relayed 1,545/25,149 (6.1% as displayed) from [p. 3](https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf#page=3) and 17,491 reviewers from [p. 8](https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf#page=8). Cohort definitions unresolved. Use a selection share only if the award numerator and its matched denominator are verified. |
+| ECCV 2026 Outstanding Reviewer | 6.37% | Award only | 782/12,280 is a nonofficial lead. The [organizer site](https://eccv.ecva.net/Conferences/2026) and [committee page](https://eccv.ecva.net/Conferences/2026/ProgramCommittee) were inaccessible. An organizer program, opening remarks or award source identifying the selected and eligible cohorts is still needed. |
 | CVPR 2024 FMA-Net | 0.78% | Oral, selection 0.78% in detail | Main, 90/11,532 submissions; [Registry source](https://cvpr.thecvf.com/media/cvpr-2024/Slides/32147.pdf#page=26) |
-| ICCV 2021 XVFI | 3% | Oral; no selection rate | Main acceptance evidence alone does not verify an Oral numerator |
+| ICCV 2021 XVFI | 3% | Oral; no selection rate | Main acceptance evidence alone does not verify an Oral numerator. [Organizer overview](https://iccv2021.thecvf.com/overview) could not be reread. |
 | ICCV 2019 Deep SR-ITM | 4% | Oral, selection 4.63% in detail | Main, 200/4,323 submissions; [Registry source](https://iccv2019.thecvf.com/files/guides/ICCV_2019_Main_Conference.pdf#page=4); historical Catalog wording retained |
-| CVPR 2026 MoRel / EcoSplat | 3.6% | Highlight; no selection rate | Catalog confirms distinction; matching track and population unresolved |
+| CVPR 2026 MoRel / EcoSplat | 3.6% | Highlight; no selection rate | Catalog confirms distinction. [Organizer material](https://cvpr.thecvf.com/Conferences/2026/News) could not be reread; matching Highlight count, Track and population remain unconfirmed. |
 | ICCV 2025 DiffPS | 2.35% or Top 2.34% | Highlight, selection 2.34% in detail | Main, 263/11,239 submissions. 263/2,701 accepted papers is a separate population. [Registry source](https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf#page=3) |
+
+## Historical People dates
+
+The two normalized dates are the only interpretations that fall within the matching Gallery events. Gallery entries identify the same session or paper, and preserve day-level event boundaries. The linked external pages for these dates and the other linked organizers and newspapers returned Cloud proxy HTTP 403. Nearby entries can suggest a reading, but an editorial ordering or a related announcement does not establish a date.
+
+| ID | People event | Original | MM.DD.YYYY | DD.MM.YYYY | Existing link and corroboration | Recommendation | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A30 | KAIA Summer Conference session 2-2, Beyond Recognition: Vision-Language Models for Visual Restoration and Creation | 08.07.2026 | 7 Aug 2026 | 8 Jul 2026 | [Organizer](https://aiassociation.kr/Conference/ConferenceView.asp?AC=0&CODE=CC20260501&CpPage=#CONF); [Gallery L36](../data/gallery.json) identifies session 2-2 within 6–7 Aug | 7 Aug 2026 | Confirmed against Gallery and normalized |
+| A29 | KCCV 2026 Oral 7, MoRel | 08.05.2026 | 5 Aug 2026 | 8 May 2026 | [Program](https://kcvs.kr/?act=info.workshop&pseq=9&pcode=schedule_2026); [Gallery L35](../data/gallery.json) identifies the MoRel oral, Oral 7 image and 3–5 Aug interval | 5 Aug 2026 | Confirmed against Gallery and normalized |
+| A20 | SKKU invited talk, AI기반 미디어 화질 복원과 개선 | 04.10.2026 | 10 Apr 2026 | 4 Oct 2026 | [SKKU seminar notice](https://meta.skku.edu/meta/seminar.do?mode=view&articleNo=216226); 10 Apr fits the surrounding February and May entries | 10 Apr 2026, tentative | PI confirmation |
+| A18 | Beyond the Screen: AI × Metaverse Film Production, second winter intensive program | 02.03.2026 | 3 Feb 2026 | 2 Mar 2026 | People identifies the host without a public event URL; the winter program and adjacent entries favor February | 3 Feb 2026, tentative | PI confirmation |
+| A13 | Reality to Metaverse + AI, Zhejiang–CAU intensive program | 07.11.2025 | 11 Jul 2025 | 7 Nov 2025 | People identifies the host without a public event URL; 11 Jul fits between A14 (14–15 Jul) and A12 (24 May) | 11 Jul 2025, tentative | PI confirmation |
+| A3 | IPIU 2024 Young Researcher Session, Handling Real-World Videos in Computer Vision Tasks | 02.01.2024 | 1 Feb 2024 | 2 Jan 2024 | [IPIU program link in People](http://www.ipiu.or.kr/?act=info.page&pcode=sub04); no dated match in News or Gallery | Undetermined | PI confirmation |
+| A2 | SKKU invited talk, Handling Real-World Videos in Computer Vision Tasks | 08.05.2023 | 5 Aug 2023 | 8 May 2023 | [SKKU event notice](https://meta.skku.edu/meta/notice.do?mode=view&articleNo=156104); no dated local match | Undetermined | PI confirmation |
+| M8 | CAU Newspaper faculty column, What Should We Teach in the Classroom in the Age of AI? | 10.12.2026 | 12 Oct 2026 | 10 Dec 2026 | [CAU Newspaper](https://news.cauon.net/news/articleView.html?idxno=43948); 12 Oct fits between the surrounding May and October entries | 12 Oct 2026, tentative | PI confirmation |
+| M6 | CAU News coverage of CVPR 2026 | 03.05.2026 | 5 Mar 2026 | 3 May 2026 | [CAU News](https://news.cau.ac.kr/cms/FR_CON/BoardView.do?MENU_ID=10&SITE_NO=5&BOARD_SEQ=1&BBS_SEQ=9377); CMLab's February acceptance announcement is a separate publication | Undetermined | PI confirmation |
+| M3 | CAU News coverage of CVPR 2025 | 03.07.2025 | 7 Mar 2025 | 3 Jul 2025 | [CAU News](https://news.cau.ac.kr/cms/FR_CON/BoardView.do?MENU_ID=10&SITE_NO=5&BOARD_SEQ=1&BBS_SEQ=8584); CMLab's February acceptance announcement is a separate publication | Undetermined | PI confirmation |
 
 ## PI review
 
-Confirm original event dates where People prose still uses ambiguous numeric separators, including 02.01.2024, 02.03.2026, 03.05.2026, 03.07.2025, 04.10.2026, 07.11.2025, 08.05.2023, 08.05.2026, 08.07.2026 and 10.12.2026. They were kept verbatim. Reviewer figures and unconfirmed presentation populations above need direct official evidence before republication. Registry entries, Catalog IDs, historical source_venue and Calendar records are outside this change.
+The candidate reviewer presentation pairs the neutral Award badge with a sourced conference-level label. Top wording is reserved for the organizer’s explicit ranking language. A verified selection share uses its named reviewer population. Oral and Highlight retain name-only badges and show a selection share in a detail disclosure when supported. Approve public reviewer percentages after direct source and recipient checks. The eight pending dates above retain their historical text and have no inferred machine-readable dates.
