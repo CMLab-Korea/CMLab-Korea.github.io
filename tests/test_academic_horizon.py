@@ -22,7 +22,7 @@ class AcademicHorizonTests(unittest.TestCase):
         self.assertEqual(findings["conference_track_id"], "findings")
         markup = horizon(conferences, editions, papers, now=datetime.fromisoformat("2026-12-18T00:00:00Z"))
         self.assertIn('<details id="academic-horizon">', markup)
-        self.assertIn('2027-01-22 07:00 KST</time>', markup)
+        self.assertIn('22 Jan 2027 · 07:00 KST</time>', markup)
         self.assertIn('class="horizon-next-label">SIGGRAPH 2027 · Technical Papers Submission Form Deadline', markup)
         self.assertIn('value="kst" selected', markup)
         self.assertNotIn("Tracking does not indicate", markup)
@@ -192,8 +192,8 @@ class AcademicHorizonTests(unittest.TestCase):
                        archive=False, end="2027-04-28", milestones=[milestone], statistics=[],
                        policies=[], evidence=[dict(id="source", url="https://example.invalid/", checked_on="2026-12-18")])
         active = horizon(conferences, {"test-2027": edition}, [], today=date(2027, 4, 25))
-        self.assertIn('<time datetime="2027-04-26">2027-04-26</time> – '
-                      '<time datetime="2027-04-28">2027-04-28</time>', active)
+        self.assertIn('<time datetime="2027-04-26">26 Apr 2027</time> – '
+                      '<time datetime="2027-04-28">28 Apr 2027</time>', active)
         archived = horizon(conferences, {"test-2027": edition}, [], today=date(2027, 4, 30))
         self.assertIn("Conference archive", archived)
         self.assertNotIn('class="horizon-lanes"', archived)

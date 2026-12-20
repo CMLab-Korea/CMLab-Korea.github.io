@@ -3,7 +3,17 @@
   'use strict';
   const $ = (s, p=document) => p.querySelector(s);
   const $$ = (s, p=document) => [...p.querySelectorAll(s)];
+  function distinctionBadge(label, interactive = false) {
+    const badge = node(interactive ? 'button' : 'span', 'paper-distinction', label);
+    badge.dataset.distinction = label.toLowerCase();
+    const icon = symbol('/assets/img/news-icons.svg', label === 'Oral' ? 'oral' : 'award');
+    icon.classList.add('distinction-icon');
+    badge.prepend(icon);
+    if (interactive) badge.type = 'button';
+    return badge;
+  }
   const page = document.body.dataset.page;
+  const {dateLabel, dateRange} = window.CMLabPresentation;
   const nav = $('.nav-links');
   const toggle = $('.menu-toggle');
   if (toggle && nav) {
@@ -227,7 +237,7 @@
         }
         const venue = node('p', 'feature-venue', paper.venue_short || paper.venue);
         if (paper.distinction) {
-          venue.append(' · ', node('strong', 'feature-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · ')));
+          venue.append(' · ', distinctionBadge(paper.distinction));
         }
         const {title} = paperTitleParts(paper);
         const heading = node('h3', 'feature-name', paper.short || title);
@@ -409,7 +419,9 @@
     for (const details of $$('.news-metric-fallback', root)) {
       const summary = $('summary', details);
       const panel = $('.journal-metric-popover', details);
-      const trigger = node('button', summary.className, summary.textContent);
+      const distinction = $('.news-distinction', summary);
+      const trigger = distinction ? distinctionBadge(distinction.textContent, true)
+        : node('button', summary.className, summary.textContent);
       trigger.type = 'button';
       if (summary.dataset.tier) trigger.dataset.tier = summary.dataset.tier;
       panel.id = 'news-metric-' + ++newsMetricSequence;
@@ -423,7 +435,7 @@
     }
   }
 
-  if (page === 'home' || page === 'ko') enhanceNewsMetrics(document);
+  if (['home', 'ko', 'people'].includes(page)) enhanceNewsMetrics(document);
 
   if (page === 'ko') mountSelectedWork(true);
 
@@ -527,6 +539,14 @@
             const key = ref ? ['c', ref.edition_id, ref.track_id, ref.selection || ''].join(':') : 'j:' + part.journal_metric;
             const metric = metricTemplates.get(key);
             if (metric) headline.append(metric.content.cloneNode(true));
+          } else if (part.distinction) {
+            const badge = distinctionBadge(part.distinction);
+            if (part.url) {
+              const link = node('a');
+              link.href = safeURL(part.url);
+              link.append(badge);
+              headline.append(link);
+            } else headline.append(badge);
           } else if (part.url) {
             const link = node('a', '', part.text);
             link.href = safeURL(part.url);
@@ -550,14 +570,14 @@
         let currentYear;
         let list;
         for (const entry of visible) {
-          const [year, month] = entry.date.split('-');
+          const [year] = entry.date.split('-');
           if (year !== currentYear) {
             currentYear = year;
             list = node('ul', 'news-year-list');
             news.append(node('h3', 'news-year', year), list);
           }
           const item = node('li', 'news-item');
-          const time = node('time', '', month + '/' + year);
+          const time = node('time', '', dateLabel(entry.date, {monthOnly: true}));
           time.dateTime = entry.date;
           const category = node('span', 'news-category', entry.category);
           category.prepend(categoryIcon(entry.category));
@@ -795,7 +815,7 @@
       const provenance = node('p', 'journal-metric-note', 'Source · ');
       provenance.append(/^https:\/\//.test(record.source_url) ? externalLink(record.source, record.source_url, '') : record.source);
       if (record.last_verified) {
-        const date = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(record.last_verified));
+        const date = dateLabel(record.last_verified);
         provenance.append(` · Last verified ${date}`);
       }
       panel.append(provenance);
@@ -866,15 +886,28 @@
       const kind = paper.type === 'Preprint' ? String(paper.year) : paper.type;
       badge.append(node('span', 'venue-kind', kind));
       if (paper.distinction) {
-        const distinction = node('span', 'paper-distinction', [paper.distinction, paper.distinction_percent].filter(Boolean).join(' · '));
-        distinction.dataset.distinction = paper.distinction.toLowerCase();
-        const iconId = {Oral: 'oral', Highlight: 'award'}[paper.distinction];
-        if (iconId) {
-          const icon = symbol('assets/img/news-icons.svg', iconId);
-          icon.classList.add('distinction-icon');
-          distinction.prepend(icon);
-        }
+        const key = paper.distinction.toLowerCase() + '-submitted';
+        const selection = stats?.find(stat => stat.id === key);
+        const evidence = selection && edition.evidence.find(source =>
+          source.id === selection.evidence && source.status === 'verified');
+        const distinction = distinctionBadge(paper.distinction, !!evidence);
         badge.append(distinction);
+        if (evidence) {
+          const panel = node('section', 'journal-metric-popover');
+          panel.id = 'distinction-' + paper.id;
+          const heading = node('h3', '', venueBadge(paper) + ' · ' + paper.distinction);
+          heading.id = panel.id + '-heading';
+          panel.setAttribute('aria-labelledby', heading.id);
+          const track = edition.tracks.find(track => track.id === selection.track);
+          const rate = (100 * selection.numerator / selection.denominator).toFixed(2);
+          panel.append(heading, node('p', '', track.name + ' · Selection rate ' + rate + '%'),
+            node('p', '', selection.numerator.toLocaleString('en') + ' / ' +
+              selection.denominator.toLocaleString('en') + ' · ' + selection.definition),
+            externalLink('Official evidence', evidence.url),
+            node('p', '', 'Last verified ' + dateLabel(evidence.checked_on)));
+          bindVenuePopover(distinction, panel);
+          badge.append(panel);
+        }
       }
       const journalMetric = journalMetricsByPaper.get(paper.id);
       if (journalMetric) badge.append(journalMetricBadge(journalMetric, paper.id));
@@ -912,17 +945,6 @@
       }
       const organizations = new Map([...organizationIds].filter(id => institutions[id]).map(id => [id, institutions[id]]));
       const horizonEdition = paper.conference_edition_id && document.getElementById('edition-' + paper.conference_edition_id);
-      if (horizonEdition) {
-        const editionLink = node('a', 'small-link', 'Academic Horizon edition');
-        editionLink.href = '#' + horizonEdition.id;
-        editionLink.addEventListener('click', () => {
-          horizonEdition.querySelector('details')?.setAttribute('open', '');
-          for (let parent = horizonEdition.parentElement; parent; parent = parent.parentElement) {
-            if (parent.tagName === 'DETAILS') parent.open = true;
-          }
-        });
-        body.append(editionLink);
-      }
       if (paper.authors) body.append(authorLine(paper.authors, organizations, authorOrganizations));
       const organizationsByName = new Map([...organizations.values()].map(org => [org.name, org]));
       const affiliationLabels = [...new Set([...(paper.affiliations || []), ...organizationsByName.keys()])];
@@ -942,9 +964,22 @@
         }
         body.append(affiliations);
       }
-      if (links.size) {
+      if (links.size || horizonEdition) {
         const resources = node('div', 'paper-meta');
         for (const [url, label] of links) resources.append(externalLink(label + ' ↗', url, 'paper-open'));
+        if (horizonEdition) {
+          const editionLink = node('a', 'paper-open', 'Conference');
+          editionLink.href = '#' + horizonEdition.id;
+          editionLink.addEventListener('click', () => {
+            horizonEdition.querySelector('details')?.setAttribute('open', '');
+            for (let parent = horizonEdition.parentElement; parent; parent = parent.parentElement) {
+              if (parent.tagName === 'DETAILS') parent.open = true;
+            }
+          });
+          editionLink.title = 'Conference schedule, policies and statistics';
+          editionLink.prepend(symbol('assets/img/news-icons.svg', 'conference'));
+          resources.append(editionLink);
+        }
         body.append(resources);
       }
       if (paper.verification) {
@@ -1108,7 +1143,7 @@
           entry.append(node('span', 'record-number record-' + record.id[0].toLowerCase(), record.id));
           const body = node('div');
           if (record.date) {
-            const time = node('time', 'archive-date', record.date.replaceAll('-', '.'));
+            const time = node('time', 'archive-date', dateLabel(record.date));
             time.dateTime = record.date;
             body.append(time);
           }
@@ -1151,11 +1186,6 @@
   if (page === 'projects') {
     const roles = {L: 'PI / Research Lead', U: 'Unit Lead', P: 'Participating Researcher'};
     const status = $('#projects-status');
-    const formatDate = value => {
-      const [year, month, day] = value.split('-');
-      return day ? [year, month, day].join('.') : [month, year].join('.');
-    };
-
     function projectCard(project, organizations) {
       const card = node('article', 'project-card');
       card.id = 'project-' + project.id.toLowerCase();
@@ -1165,7 +1195,7 @@
       const dates = node('span', 'project-dates');
       for (const [index, date] of [project.start, project.end].entries()) {
         if (index) dates.append(' – ');
-        const time = node('time', '', formatDate(date));
+        const time = node('time', '', dateLabel(date));
         time.dateTime = date;
         dates.append(time);
       }
@@ -1457,22 +1487,9 @@
       return badge;
     }
 
-    const month = new Intl.DateTimeFormat('en-US', {month: 'short', timeZone: 'UTC'});
     const isVideo = path => /\.(mp4|webm)$/i.test(path);
+    const eventDate = event => event.end_date ? dateRange(event.date, event.end_date) : dateLabel(event.date);
 
-    function eventDate(event) {
-      const start = new Date(event.date);
-      const [year, , day] = event.date.split('-');
-      if (!day) return new Intl.DateTimeFormat('en-US', {month: 'long', timeZone: 'UTC', year: 'numeric'}).format(start);
-      const first = month.format(start) + ' ' + Number(day);
-      if (!event.end_date || event.end_date === event.date) return first + ', ' + year;
-      const end = new Date(event.end_date);
-      const [, endMonth, endDay] = event.end_date.split('-');
-      const last = Number(endDay) + ', ' + end.getUTCFullYear();
-      if (end.getUTCFullYear() !== start.getUTCFullYear()) return first + ', ' + year + ' – ' + month.format(end) + ' ' + last;
-      if (event.date.slice(5, 7) === endMonth) return first + '–' + last;
-      return first + ' – ' + month.format(end) + ' ' + last;
-    }
 
     function metadata(event) {
       const line = node('p', 'directory-meta');

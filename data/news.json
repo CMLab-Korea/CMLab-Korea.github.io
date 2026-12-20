@@ -165,10 +165,8 @@
       " ",
       {
         "text": "Outstanding Reviewer",
+        "distinction": "Outstanding Reviewer",
         "url": "https://eccv.ecva.net/Conferences/2026/ProgramCommittee"
-      },
-      {
-        "text": " (6.37%)"
       },
       "."
     ],
@@ -308,14 +306,10 @@
       " ",
       {
         "text": "Outstanding Reviewer",
+        "distinction": "Outstanding Reviewer",
         "url": "https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf"
       },
-      " (",
-      {
-        "text": "6.1%",
-        "highlight": true
-      },
-      ")."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -347,7 +341,7 @@
       " ",
       {
         "text": "Highlights",
-        "highlight": true
+        "distinction": "Highlight"
       },
       "."
     ],
@@ -694,14 +688,10 @@
       " ",
       {
         "text": "Outstanding Reviewer",
+        "distinction": "Outstanding Reviewer",
         "url": "https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf"
       },
-      " (",
-      {
-        "text": "3%",
-        "highlight": true
-      },
-      ")."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -774,7 +764,7 @@
           "selection": "highlight-submitted"
         }
       },
-      " and selected as a Highlight Paper."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -800,7 +790,7 @@
           "selection": "highlight-submitted"
         }
       },
-      "에 채택되어 Highlight Paper로 선정되었습니다."
+      "에 채택되었습니다."
     ]
   },
   {
@@ -1007,14 +997,10 @@
       " ",
       {
         "text": "Outstanding Reviewer",
+        "distinction": "Outstanding Reviewer",
         "url": "https://media.eventhosts.cc/Conferences/CVPR2024/CVPR_main_conf_2024.pdf"
       },
-      " (",
-      {
-        "text": "2%",
-        "highlight": true
-      },
-      ")."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [
@@ -1033,17 +1019,11 @@
         "text": "FMA-Net",
         "url": "https://kaist-viclab.github.io/fmanet-site/"
       },
-      " (Final Review Scores: 5/5/4) has been selected as an ",
+      " (Final Review Scores: 5/5/4) was selected at CVPR 2024 ",
       {
-        "text": "Oral Paper",
-        "highlight": true
+        "conference_metric": {"edition_id": "cvpr-2024", "track_id": "main", "selection": "oral-submitted"}
       },
-      " (",
-      {
-        "text": "0.78%",
-        "highlight": true
-      },
-      " ≈ 90/11,532), which will be a huge honor to be presented in front of an audience of thousands of people."
+      "."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [

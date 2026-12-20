@@ -10,8 +10,6 @@
   });
   const monthLabel = new Intl.DateTimeFormat('en', {year: 'numeric', month: 'short', timeZone: 'UTC'});
   const markerLabel = new Intl.DateTimeFormat('en', {month: 'short', day: 'numeric', timeZone: 'UTC'});
-  const dayLabel = new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeZone: 'UTC'});
-  const kstLabel = new Intl.DateTimeFormat('en-GB', {timeZone: korea, dateStyle: 'medium', timeStyle: 'short'});
   const kinds = {submission: 'Submission and deadlines', decision: 'Decision and release',
     rebuttal: 'Rebuttal and discussion', meeting: 'Conference and workshops'};
 
@@ -37,6 +35,8 @@
   const horizon = document.querySelector('#academic-horizon');
   const chart = horizon?.querySelector('.horizon-chart');
   if (!chart) return;
+  const {dateLabel, dateRange} = window.CMLabPresentation;
+  const kstLabel = instant => dateLabel(kstClock.format(new Date(instant)).replace(' ', 'T'), {zone: 'KST'});
   const make = (type, className = '', text = '') => {
     const element = document.createElement(type);
     element.className = className;
@@ -109,7 +109,7 @@
     const official = make('p', '', 'Official: ' + dates.map(t => t.dataset.official).join(' – '));
     const times = dates.filter(t => t.dateTime.includes('T'));
     const koreaDate = make('p', '', times.length
-      ? 'KST: ' + times.map(t => kstLabel.format(new Date(t.dateTime))).join(' – ')
+      ? 'KST: ' + times.map(t => kstLabel(t.dateTime)).join(' – ')
       : 'Exact KST time not published; official date labels are preserved.');
     const provenance = make('p');
     provenance.append(source, ' · ', row.querySelector('small').textContent);
@@ -171,7 +171,7 @@
   function refreshLabels() {
     for (const t of [...originals, ...[...copies.values()].flatMap(row => [...row.querySelectorAll('time')])]) {
       t.textContent = zoneSelect.value === 'kst' && t.dateTime.includes('T')
-        ? kstLabel.format(new Date(t.dateTime)) + ' KST' : t.dataset.official;
+        ? kstLabel(t.dateTime) : t.dataset.official;
     }
     refreshNext();
 
@@ -265,7 +265,7 @@
           const timed = times.filter(time => time.dateTime.includes('T'));
           tooltip.replaceChildren(make('strong', '', title.textContent),
             make('span', '', 'Official · ' + times.map(time => time.dataset.official).join(' – ')),
-            make('span', '', timed.length ? 'KST · ' + timed.map(time => kstLabel.format(new Date(time.dateTime))).join(' – ')
+            make('span', '', timed.length ? 'KST · ' + timed.map(time => kstLabel(time.dateTime)).join(' – ')
               : 'Official dates only'),
             make('span', '', 'Official source · ' + new URL(title.href).hostname));
           tooltip.hidden = false;
@@ -288,8 +288,8 @@
     list.replaceChildren(...[...all].sort((a, b) => readPosition(a.row) - readPosition(b.row))
       .filter(({row}) => clip(readPosition(row), row.dataset.end ? readPosition(row, true) : null, first, last))
       .map(({row}) => copies.get(row)));
-    windowLabel.textContent = dayLabel.format(first * DAY) + ' – ' + dayLabel.format((last - 1) * DAY)
-      + ' · Today: ' + dayLabel.format(nowDay * DAY) + ' (KST)';
+    windowLabel.textContent = dateRange(new Date(first * DAY).toISOString().slice(0, 10), new Date((last - 1) * DAY).toISOString().slice(0, 10))
+      + ' · Today: ' + dateLabel(new Date(nowDay * DAY).toISOString().slice(0, 10)) + ' (KST)';
   }
 
   for (const [control, direction] of [[previous, -1], [next, 1]]) {

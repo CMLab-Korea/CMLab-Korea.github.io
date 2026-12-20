@@ -1,5 +1,7 @@
 # Publication lifecycle
 
+For public dates, distinctions, metrics and resource labels, follow the [Design & Content Consistency contract](design-content-consistency.md).
+
 Use the Publication Catalog in `data/publications.json` for paper metadata and the approved JCR Registry in `data/journals.json` for journal identity, metrics and SCIE evidence. News in `data/news.json` records dated public announcements and acceptance updates. Collaborator and institution registries provide affiliation context. See [public data interfaces](public-data-interfaces.md) for fields, projections and external consumers.
 
 ## Transitions
@@ -38,7 +40,7 @@ Keep historical years and revisions in the Registry. Historical and as-of select
 
 Before approval, verify the source and permissible public fields. Inspect the exact Catalog and News changes, including stable IDs, numbering, media and links. Existing entries follow the same venue and evidence checks as new entries. Keep fixtures and private source evidence outside Pages inputs.
 
-Run the Python and Node suites, Catalog/JCR validation and Pages Input Boundary. Pages Packaging and JCR Validation exercise structured transitions and browser behavior with local fixture data. Review missing Edition diagnostics. An unmatched or ambiguous identity must be resolved in the Registry. Registry fetch/evaluation failures preserve basic cards and log a distinct browser diagnostic.
+Run the Python and Node suites, Catalog/JCR validation and Pages Input Boundary. Pages Packaging and JCR Validation exercise structured transitions and browser behavior with local fixture data. Verify that Conference links reach the intended Edition. Check that distinction badges show the award name and that detailed disclosures carry only verified rates with their defined populations. Review missing Edition diagnostics. An unmatched or ambiguous identity must be resolved in the Registry. Registry fetch/evaluation failures preserve basic cards and log a distinct browser diagnostic.
 
 After merge, verify the Pages run and the public JSON, card anchor, badge and popover, Overview, both homepages, Research Network and static fallback. If browser infrastructure times out, inspect the job and retry the same checks. If data or output differ, correct the source and rerun the relevant CI before deploying the correction. Keep the last successful deployment as the verification baseline until the public result matches.
 
