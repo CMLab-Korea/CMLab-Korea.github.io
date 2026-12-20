@@ -46,10 +46,10 @@ test('month precision, year rollover, explicit end and project extension', () =>
 test('duration notes preserve source precision and count calendar days', () => {
   const project = {start: '2026-12-14', end: '2027-12'};
   for (const [date, text] of [
-    ['2026-12-05', 'Starts in 9 days · Start: 2026-12-14'],
-    ['2026-12-13', 'Starts in 1 day · Start: 2026-12-14'],
-    ['2027-12-31', '1 day remaining · Scheduled end: 2027-12'],
-    ['2028-01-01', 'Project period ended · End: 2027-12']
+    ['2026-12-05', 'Starts in 9 days · Start: 14 Dec 2026'],
+    ['2026-12-13', 'Starts in 1 day · Start: 14 Dec 2026'],
+    ['2027-12-31', '1 day remaining · Scheduled end: Dec 2027'],
+    ['2028-01-01', 'Project period ended · End: Dec 2027']
   ]) {
     const today = day(date);
     assert.equal(durationNote(project, duration(project, today), today), text);
@@ -128,7 +128,7 @@ test('new Registry records render through the same card, fallback and timeline r
     .replace(/<link\b[^>]*>/g, '')
     .replace('</body>', () => '<div id="catalog-static">' + fallback + '</div><script>' + setup + '</script><script>' +
       verify + '</script><script>' + read('assets/js/project-timeline.js') + '</script><script>' +
-      read('assets/js/site.js') + '</script></body>');
+      read('assets/js/presentation.js') + '</script><script>' + read('assets/js/site.js') + '</script></body>');
   const result = await withChromium(render => render(template, 'window.checkProjectFixture()'));
   assert.equal(result, 'passed');
 });

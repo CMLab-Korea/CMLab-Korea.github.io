@@ -11,6 +11,7 @@ const {summarize} = globalThis.CMLabJournalMetrics;
 
 const root = resolve(__dirname, '..');
 const read = file => readFileSync(file, 'utf8');
+const presentation = read(join(root, 'assets/js/presentation.js'));
 const site = read(join(root, 'assets/js/site.js'));
 const metrics = read(join(root, 'assets/js/journal-metrics.js'));
 const helpers = Function(['authorNames', 'identityNames', 'identityKey']
@@ -63,7 +64,7 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
               const data = (${JSON.stringify(json)})[key];
               return {ok: data !== undefined, json: async () => data};
             };
-            </script><script>${metrics}</script><script>${site}</script></body>`);
+            </script><script>${metrics}</script><script>${presentation}</script><script>${site}</script></body>`);
         const publication = page('publications.html');
         const fallback = publication.split('id="paper-101"')[1].split('</li>')[0];
         assert.match(fallback, /2025 JCR Data \/ 2026 Release/);
@@ -98,11 +99,12 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
             const filter = [...document.querySelectorAll('#news-filters button')].find(button => button.textContent === 'Service');
             filter.click();
             return list.querySelector('.news-headline').textContent === 'Synthetic service announcement'
-              && list.querySelector('time').textContent === '12/2026';
+              && list.querySelector('time').textContent === 'Dec 2026';
           })()`), true);
           for (const [path, headline] of [['index.html','Synthetic acceptance'],['ko/index.html','가상 게재 승인']]){
             const html=page(path);
-            assert(html.includes('<time datetime="2026-12-17">12/2026</time>'));
+            const month = path === 'index.html' ? 'Dec 2026' : '2026년 12월';
+            assert(html.includes(`<time datetime="2026-12-17">${month}</time>`));
             assert(html.includes(headline));
             assert.equal(await render(html, `(async()=>{
               await (${waitFor})(()=>document.querySelector('#featured-work .feature-card'));

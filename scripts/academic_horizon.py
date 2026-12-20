@@ -7,8 +7,10 @@ from zoneinfo import ZoneInfo
 
 try:
     from .academic_registry import timing
+    from .presentation import date_label
 except ImportError:
     from academic_registry import timing
+    from presentation import date_label
 
 
 def statistics(edition, track):
@@ -141,7 +143,9 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         return timing(milestone["timing"]).isoformat()
 
     def official_time(when):
-        return ((when["date"] + " (AoE date label)" if when.get("basis") else when["date"]) if "date" in when else f'{when["local"].replace("T", " ")} ({when["zone"]})')
+        if "date" in when:
+            return date_label(when["date"]) + (" (AoE date label)" if when.get("basis") else "")
+        return date_label(when["local"], zone=when["zone"])
 
     def window_parts(row):
         start = row["timing"]
@@ -159,7 +163,7 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         def time_markup(when):
             value = timing(when)
             official = official_time(when)
-            display = value.astimezone(KST).strftime("%Y-%m-%d %H:%M KST") if (
+            display = date_label(value.astimezone(KST).isoformat(), zone="KST") if (
                 use_kst and isinstance(value, datetime)) else official
             provenance = (f' data-official="{escape(official, quote=True)}"'
                           if use_kst and isinstance(value, datetime) else "")
@@ -198,9 +202,9 @@ def horizon(conferences, editions, papers, today=None, *, now=None):
         if programme:
             first = min(civil(row["timing"])[:10] for row in programme)
             last = max(civil(window_parts(row)[-1])[:10] for row in programme)
-            date_range = f'<time datetime="{first}">{first}</time>'
+            date_range = f'<time datetime="{first}">{date_label(first)}</time>'
             if first != last:
-                date_range += f' – <time datetime="{last}">{last}</time>'
+                date_range += f' – <time datetime="{last}">{date_label(last)}</time>'
         sites = [row["title"] for row in programme if row["id"].startswith("program-")]
         location = edition.get("location") or " · ".join(sites)
         related = [related_paper(p) for p in papers if p.get("conference_edition_id") == edition["id"]]

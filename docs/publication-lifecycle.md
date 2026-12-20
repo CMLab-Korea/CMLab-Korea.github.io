@@ -1,5 +1,7 @@
 # Publication lifecycle
 
+For public dates, distinctions, metrics and resource labels, follow the [Design & Content Consistency contract](design-content-consistency.md).
+
 Use the Publication Catalog in `data/publications.json` for paper metadata and the approved JCR Registry in `data/journals.json` for journal identity, metrics and SCIE evidence. News in `data/news.json` records dated public announcements and acceptance updates. Collaborator and institution registries provide affiliation context. See [public data interfaces](public-data-interfaces.md) for fields, projections and external consumers.
 
 ## Transitions

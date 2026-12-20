@@ -2,6 +2,8 @@
    The timeline and duration meters use half-open ranges [start, end + 1 day). */
 const projectTimeline = (() => {
   const DAY = 86400000;
+  const presentation = typeof module !== 'undefined' ? require('./presentation.js') : null;
+  const formatting = () => presentation || window.CMLabPresentation;
   const dayNumber = (year, month, date = 1) => Date.UTC(year, month - 1, date) / DAY;
   const label = day => new Date(day * DAY).toISOString().slice(0, 10);
   const parts = day => label(day).split('-').map(Number);
@@ -24,9 +26,9 @@ const projectTimeline = (() => {
 
   function durationNote(project, dates, today) {
     const days = n => `${n} ${n === 1 ? 'day' : 'days'}`;
-    if (dates.phase === 'upcoming') return `Starts in ${days(dates.start - today)} · Start: ${project.start}`;
-    if (dates.phase === 'completed') return `Project period ended · End: ${project.end}`;
-    return `${days(dates.end - today)} remaining · Scheduled end: ${project.end}`;
+    if (dates.phase === 'upcoming') return `Starts in ${days(dates.start - today)} · Start: ${formatting().dateLabel(project.start)}`;
+    if (dates.phase === 'completed') return `Project period ended · End: ${formatting().dateLabel(project.end)}`;
+    return `${days(dates.end - today)} remaining · Scheduled end: ${formatting().dateLabel(project.end)}`;
   }
 
   function renderDashboard(root, projects, organizations, cards, roles) {
@@ -81,7 +83,7 @@ const projectTimeline = (() => {
       tooltip.replaceChildren(
         element('strong', '', project.title),
         element('span', '', [roles[project.role], ...project.organizations.map(key => organizations[key]?.name).filter(Boolean)].join(' · ')),
-        element('span', '', `${project.start} – ${project.end} · ${phaseLabels[dates.phase]} · ${dates.percent}% elapsed`)
+        element('span', '', `${formatting().dateRange(project.start, project.end)} · ${phaseLabels[dates.phase]} · ${dates.percent}% elapsed`)
       );
       tooltip.hidden = false;
       const box = target.getBoundingClientRect();
@@ -171,7 +173,7 @@ const projectTimeline = (() => {
         bar.dataset.phase = dates.phase;
         for (const link of [key, bar]) {
           link.href = '#' + id;
-          link.setAttribute('aria-label', `${project.id} · ${project.title} · ${phaseLabels[dates.phase]} · ${project.start} to ${project.end} · ${dates.percent}% elapsed. ${continued.join(' ')} View project card`);
+          link.setAttribute('aria-label', `${project.id} · ${project.title} · ${phaseLabels[dates.phase]} · ${formatting().dateRange(project.start, project.end)} · ${dates.percent}% elapsed. ${continued.join(' ')} View project card`);
           link.setAttribute('aria-describedby', tooltip.id);
           link.addEventListener('focus', () => { highlight(project.id); showTooltip(project, link); });
           link.addEventListener('blur', () => { clearTooltip(); highlight(null); });

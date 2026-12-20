@@ -44,7 +44,8 @@ print(horizon(*load(data, papers), papers, now=datetime.fromisoformat("2026-12-1
 `], {cwd: root, encoding: 'utf8'});
   assert.equal(fixture.status, 0, fixture.stderr);
   const css = readFileSync(join(root, 'assets/css/publications.css'), 'utf8');
-  const js = readFileSync(join(root, 'assets/js/horizon-timeline.js'), 'utf8');
+  const js = ['presentation', 'horizon-timeline'].map(name =>
+    readFileSync(join(root, 'assets/js', name + '.js'), 'utf8')).join('\n');
   await withChromium(async evaluate => {
     const overlaps = await evaluate(`<style>${css}</style>${fixture.stdout}`, `(() => {
       const RealDate = Date;

@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from stage_discoverability import PAGES, localized_feature_card, publication_list, read_json, recent_updates, representative_papers, selected_work_pools, stage
+from stage_discoverability import distinction_badge, PAGES, localized_feature_card, publication_list, read_json, recent_updates, representative_papers, selected_work_pools, stage
 
 
 from sync_publications import update_catalog
@@ -31,7 +31,8 @@ class DiscoverabilityTest(unittest.TestCase):
                                       "selection": "highlight-submitted"}}
         row = {"date": "2026-12-01", "category": "Publication", "headline": ["Report ", ref]}
         markup = recent_updates([row], journals, language="en", editions=editions)
-        self.assertIn("Acceptance 24.0% · Highlight · Top 2.34%</summary>", markup)
+        self.assertIn("Acceptance 24.0%</summary>", markup)
+        self.assertIn("Selection rate 2.34%", markup)
         self.assertIn("263/11,239", markup)
         self.assertIn("263/2,701", markup)
         ref["conference_metric"] = {"edition_id": "cvpr-2026", "track_id": "findings"}
@@ -47,7 +48,9 @@ class DiscoverabilityTest(unittest.TestCase):
         for language in ("en", "ko"):
             with self.subTest(language=language):
                 markup = recent_updates(entries, {"journals": []}, language=language)
-                self.assertEqual(re.findall(r'<time datetime="([^"]+)">([^<]+)</time>', markup), rows)
+                labels = {"12/2026": "Dec 2026", "11/2026": "Nov 2026"} if language == "en" else {"12/2026": "2026년 12월", "11/2026": "2026년 11월"}
+                self.assertEqual(re.findall(r'<time datetime="([^"]+)">([^<]+)</time>', markup),
+                                 [(date, labels[label]) for date, label in rows])
 
     def test_accepted_journal_update_preserves_catalog_and_links(self):
         papers = read_json(ROOT, "publications.json")
@@ -70,10 +73,10 @@ class DiscoverabilityTest(unittest.TestCase):
         cases = (
             ({"venue_short": "Preprint", "status": "Preprint / Under Review"}, "Preprint"),
             ({"venue_short": "CVPR'26", "distinction": "Highlight", "distinction_percent": "3.6%"},
-             "CVPR&#x27;26 · <strong class=\"feature-distinction\">Highlight · 3.6%</strong>"),
+             "CVPR&#x27;26 · " + distinction_badge("Highlight", "/")),
             ({"venue_short": "ICCV'26", "distinction": "Oral", "distinction_percent": "3%"},
-             "ICCV&#x27;26 · <strong class=\"feature-distinction\">Oral · 3%</strong>"),
-            ({"distinction": "Oral"}, 'Conference · <strong class="feature-distinction">Oral</strong>'),
+             "ICCV&#x27;26 · " + distinction_badge("Oral", "/")),
+            ({"distinction": "Oral"}, "Conference · " + distinction_badge("Oral", "/")),
         )
         for overrides, credit in cases:
             with self.subTest(overrides=overrides):
@@ -167,7 +170,8 @@ class DiscoverabilityTest(unittest.TestCase):
             ):
                 html = (site / path).read_text()
                 self.assertIn(headline, html)
-                self.assertIn('<time datetime="2026-12-17">12/2026</time>', html)
+                label = "Dec 2026" if path == "index.html" else "2026년 12월"
+                self.assertIn(f'<time datetime="2026-12-17">{label}</time>', html)
             services = (site / "people.html").read_text().split('<ul class="pi-service-list">', 1)[1]
             self.assertTrue(services.startswith(
                 """<li>Area Chair: <a href="https://iccv.thecvf.com/">ICCV'27</a> (upcoming)</li>"""))
