@@ -537,7 +537,9 @@ body:is([data-page="home"], [data-page="ko"]) .area-top{margin-bottom:112px}
 .ko-partnership-links strong { font-size: 1.15rem; }
 .ko-partnership-links a > span:last-child { color: var(--muted); line-height: 1.55; }
 
-.paper-distinction {
+/* Linked News spans use the same compact badge sizing as disclosure buttons. */
+.paper-distinction,
+.news-item span.paper-distinction {
   display: inline-flex;
   align-items: center;
   gap: .28rem;
