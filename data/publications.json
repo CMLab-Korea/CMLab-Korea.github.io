@@ -1121,6 +1121,10 @@
     ],
     "metadata_source": "https://github.com/CMLab-Korea/MoRel",
     "distinction": "Highlight",
+    "historical_distinction_rate": {
+      "percent": 3.6,
+      "evidence": "pi_confirmed_historical"
+    },
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling",
@@ -1265,6 +1269,10 @@
     "metadata_reviewed": true,
     "metadata_source": "https://github.com/KAIST-VICLab/EcoSplat",
     "distinction": "Highlight",
+    "historical_distinction_rate": {
+      "percent": 3.6,
+      "evidence": "pi_confirmed_historical"
+    },
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "areas": [
       "3D/4D World Modeling"
@@ -2265,6 +2273,10 @@
     ],
     "source_venue": "ICCV 2021 (🏅Oral Paper Rate: 3%, Acceptance Rate: 25.9% ≈ 1,617/6,236)",
     "distinction": "Oral",
+    "historical_distinction_rate": {
+      "percent": 3,
+      "evidence": "pi_confirmed_historical"
+    },
     "distinction_source": "https://cmlab.cau.ac.kr/publications",
     "catalog_number": "C4",
     "media_folder": "02 Peer-reviewed Publications/026 [C4] XVFI - eXtreme Video Frame Interpolation",

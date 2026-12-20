@@ -230,6 +230,13 @@ def validate_catalog(papers):
                     for key in ("venue", "venue_short", "status")), "Missing publication display metadata")
         if kind in ("Journal", "Conference"):
             require(paper["status"] in ("Accepted", "Published"), f"{number}: Invalid peer-reviewed publication status")
+        if "historical_distinction_rate" in paper:
+            rate = paper["historical_distinction_rate"]
+            require(kind == "Conference" and paper.get("distinction") in ("Oral", "Highlight")
+                    and isinstance(rate, dict) and set(rate) == {"percent", "evidence"}
+                    and rate["evidence"] == "pi_confirmed_historical"
+                    and type(rate["percent"]) in (int, float) and 0 < rate["percent"] <= 100,
+                    f"{number}: Invalid PI-confirmed historical distinction rate")
         if kind == "Conference":
             require(re.search(r"['’]\d{2}$", paper["venue_short"].strip()),
                     f"{number}: Conference venue_short must include the two-digit venue year")

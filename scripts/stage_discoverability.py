@@ -129,29 +129,31 @@ def distinction_badge(label, prefix=""):
             f'</svg>{escape(label)}</span>')
 
 
-def paper_distinction(paper, edition):
+def paper_distinction(paper, edition, prefix=""):
     label = paper.get("distinction")
     if not label:
         return ""
-    badge = distinction_badge(label)
-    if not edition:
-        return badge
+    badge = distinction_badge(label, prefix)
     selection = next((stat for stat in statistics(edition, paper.get("conference_track_id"))
-                      if stat["id"] == label.lower() + "-submitted"), None)
-    if not selection:
-        return badge
+                      if stat["id"] == label.lower() + "-submitted"), None) if edition else None
     source = next((row for row in edition["evidence"] if row["id"] == selection["evidence"]
-                   and row["status"] == "verified"), None)
-    if not source:
+                   and row["status"] == "verified"), None) if selection else None
+    historical = paper.get("historical_distinction_rate")
+    if source:
+        track = next(row["name"] for row in edition["tracks"] if row["id"] == selection["track"])
+        detail = (f'<p>{escape(track)} · Selection rate {selection["numerator"] / selection["denominator"]:.2%} '
+                  f'({selection["numerator"]:,}/{selection["denominator"]:,}) · {escape(selection["definition"])}</p>'
+                  f'<p><a href="{href(source["url"])}">Official evidence</a> · '
+                  f'Last verified {date_label(source["checked_on"])}</p>')
+    elif historical and historical["evidence"] == "pi_confirmed_historical":
+        detail = (f'<p>Selection rate {historical["percent"]:g}%</p>'
+                  '<p>PI-confirmed historical evidence</p>')
+    else:
         return badge
-    track = next(row["name"] for row in edition["tracks"] if row["id"] == selection["track"])
     badge = badge.replace('class="paper-distinction"', 'class="paper-distinction news-distinction"')
     return (f'<details class="news-metric-fallback"><summary>{badge}</summary>'
-            f'<section class="journal-metric-popover"><h3>{escape(paper["venue"])} · {escape(label)}</h3>'
-            f'<p>{escape(track)} · Selection rate {selection["numerator"] / selection["denominator"]:.2%} '
-            f'({selection["numerator"]:,}/{selection["denominator"]:,}) · {escape(selection["definition"])}</p>'
-            f'<p><a href="{href(source["url"])}">Official evidence</a> · '
-            f'Last verified {date_label(source["checked_on"])}</p></section></details>')
+            f'<section class="journal-metric-popover"><h3>{escape(paper["venue_short"])} · {escape(label)}</h3>'
+            f'{detail}</section></details>')
 
 
 def localized_feature_card(paper):
@@ -192,10 +194,17 @@ def localized_feature_card(paper):
 def news_metric_key(part):
     if ref := part.get("conference_metric"):
         return f'c:{ref["edition_id"]}:{ref["track_id"]}:{ref.get("selection", "")}'
+    if "distinction_paper" in part:
+        return f'd:{part["distinction_paper"]}'
     return "j:" + part["journal_metric"]
 
 
-def news_metric_markup(part, registry, journal_edition, editions):
+def news_metric_markup(part, registry, journal_edition, editions, papers=None):
+    if "distinction_paper" in part:
+        paper = (papers or {}).get(part["distinction_paper"])
+        if not paper or paper.get("distinction") not in ("Oral", "Highlight"):
+            raise ValueError(f'Invalid News distinction paper: {part["distinction_paper"]}')
+        return paper_distinction(paper, editions.get(paper.get("conference_edition_id")), "/")
     tier = ""
     selection = None
     if ref := part.get("conference_metric"):
@@ -259,22 +268,22 @@ def news_metric_markup(part, registry, journal_edition, editions):
             + "".join(details) + '</section></details>' + selection_markup)
 
 
-def news_metric_templates(items, journals, editions):
+def news_metric_templates(items, journals, editions, papers):
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     templates = {}
     for item in items:
         headline = item.get("headline")
         for part in headline if isinstance(headline, list) else ():
-            if isinstance(part, dict) and ("journal_metric" in part or "conference_metric" in part):
+            if isinstance(part, dict) and any(key in part for key in ("journal_metric", "conference_metric", "distinction_paper")):
                 key = news_metric_key(part)
                 if key not in templates:
-                    markup = news_metric_markup(part, registry, journals["public_edition"], editions)
+                    markup = news_metric_markup(part, registry, journals["public_edition"], editions, papers)
                     if markup:
                         templates[key] = f'<template data-news-metric="{escape(key, quote=True)}">{markup}</template>'
     return "".join(templates.values())
 
 
-def recent_updates(items, journals, *, language, editions=None):
+def recent_updates(items, journals, *, language, editions=None, papers=None, limit=10):
     field = "headline_ko" if language == "ko" else "headline"
     registry = {journal["journal_id"]: journal for journal in journals["journals"]}
     rows = []
@@ -285,8 +294,8 @@ def recent_updates(items, journals, *, language, editions=None):
         for part in parts:
             if isinstance(part, str):
                 headline.append(escape(part))
-            elif "conference_metric" in part or "journal_metric" in part:
-                headline.append(news_metric_markup(part, registry, journals.get("public_edition"), editions or {}))
+            elif any(key in part for key in ("conference_metric", "journal_metric", "distinction_paper")):
+                headline.append(news_metric_markup(part, registry, journals.get("public_edition"), editions or {}, papers))
             else:
                 label = distinction_badge(part["distinction"], "/" if language == "ko" else "") if part.get("distinction") else escape(part["text"])
                 link = href(part.get("url"))
@@ -297,7 +306,7 @@ def recent_updates(items, journals, *, language, editions=None):
         rows.append(f'<li class="news-item"><time datetime="{date}">{display_date}</time>'
                     f'<span class="news-category">{category}</span>'
                     f'<div class="news-headline">{"".join(headline)}</div></li>')
-        if len(rows) == 10:
+        if len(rows) == limit:
             break
     return '<ul class="news-year-list">' + "".join(rows) + '</ul>' if rows else ""
 
@@ -462,6 +471,7 @@ def last_modified(root, dependencies):
 
 def stage(site, root=ROOT):
     papers = read_json(site, "publications.json")
+    by_id = {paper["id"]: paper for paper in papers}
     projects = read_json(site, "projects.json")
     news = read_json(site, "news.json")
     journals = read_json(site, "journals.json")
@@ -491,7 +501,7 @@ def stage(site, root=ROOT):
             initial = [paper for pool in selected_work_pools(papers) for paper in pool[:2]]
             marker = '<div class="feature-grid" id="featured-work"></div>'
             html = html.replace(marker, marker[:-6] + '\n'.join(map(localized_feature_card, initial)) + '</div>', 1)
-            updates = recent_updates(news, journals, language="ko", editions=venues[1])
+            updates = recent_updates(news, journals, language="ko", editions=venues[1], papers=by_id, limit=11)
             if updates:
                 html = html.replace('<!-- localized-recent-updates -->',
                     '<section class="section-wrap large-section" aria-labelledby="ko-updates">'
@@ -500,9 +510,9 @@ def stage(site, root=ROOT):
             html = html.replace('<!-- common-footer -->', shared_footer(site), 1)
         if name == "index.html":
             placeholder = '<p class="muted">Loading research news…</p>'
-            updates = recent_updates(news, journals, language="en", editions=venues[1])
+            updates = recent_updates(news, journals, language="en", editions=venues[1], papers=by_id)
             html = html.replace(placeholder, updates or placeholder, 1)
-            html = html.replace("</main>", news_metric_templates(news, journals, venues[1]) + "</main>", 1)
+            html = html.replace("</main>", news_metric_templates(news, journals, venues[1], by_id) + "</main>", 1)
         if name == "life.html" and (data / "gallery.json").is_file():
             rows = []
             for event in read_json(site, "gallery.json"):
@@ -515,7 +525,6 @@ def stage(site, root=ROOT):
                                 '<div id="gallery-events"></div><noscript><ul>' +
                                 "".join(rows) + '</ul></noscript>', 1)
         if name == "people.html":
-            by_id = {paper["id"]: paper for paper in papers}
             def selected_distinction(match):
                 paper = by_id.get(int(match[1]))
                 return paper_distinction(paper, venues[1].get(paper.get("conference_edition_id"))) if paper else ""

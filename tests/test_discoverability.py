@@ -15,6 +15,7 @@ from stage_discoverability import distinction_badge, PAGES, localized_feature_ca
 
 
 from sync_publications import update_catalog
+from validate_journal_metrics import validate_catalog
 
 
 class DiscoverabilityTest(unittest.TestCase):
@@ -22,8 +23,9 @@ class DiscoverabilityTest(unittest.TestCase):
         journals = read_json(ROOT, "journals.json")
         editions = {row["id"]: row for row in read_json(ROOT, "conference-editions.json")["records"]}
         items = read_json(ROOT, "news.json")
+        papers = {row["id"]: row for row in read_json(ROOT, "publications.json")}
         for language in ("en", "ko"):
-            markup = recent_updates(items, journals, language=language, editions=editions)
+            markup = recent_updates(items, journals, language=language, editions=editions, papers=papers)
             self.assertIn("JCR Q1 · IF 6.7 · Top 20.2%</summary>", markup)
             self.assertIn("Current common edition · 2025 JCR Data · 2026 Release", markup)
             self.assertIn("S2Journal IF(%)", markup)
@@ -37,6 +39,35 @@ class DiscoverabilityTest(unittest.TestCase):
         self.assertIn("263/2,701", markup)
         ref["conference_metric"] = {"edition_id": "cvpr-2026", "track_id": "findings"}
         self.assertNotIn("news-metric-badge", recent_updates([row], journals, language="en", editions=editions))
+
+    def test_historical_distinction_discloses_only_the_pi_confirmed_rate(self):
+        papers = read_json(ROOT, "publications.json")
+        by_id = {paper["id"]: paper for paper in papers}
+        editions = {row["id"]: row for row in read_json(ROOT, "conference-editions.json")["records"]}
+        for paper_id, rate in ((6, "3.6%"), (8, "3.6%"), (23, "3%")):
+            with self.subTest(paper_id=paper_id):
+                paper = by_id[paper_id]
+                listing = publication_list([paper], editions=editions)
+                summary, panel = listing.split("</summary>", 1)
+                self.assertNotIn(rate, summary)
+                detail = panel.split("</details>", 1)[0]
+                self.assertIn(f"Selection rate {rate}</p>", detail)
+                self.assertIn("PI-confirmed historical evidence", detail)
+                self.assertNotRegex(detail, r"Official evidence|[0-9]/[0-9]|Main programme")
+        official = dict(by_id[21], historical_distinction_rate=by_id[23]["historical_distinction_rate"])
+        listing = publication_list([official], editions=editions)
+        self.assertIn("Selection rate 0.78%", listing)
+        self.assertIn("90/11,532", listing)
+        self.assertNotIn("PI-confirmed historical evidence", listing)
+        for language in ("en", "ko"):
+            row = next(item for item in read_json(ROOT, "news.json")
+                       if item["date"] == "2026-04" and item["category"] == "Award"
+                       and {"distinction_paper": 6} in item["headline"])
+            news = recent_updates([row], {"journals": []}, language=language, editions=editions, papers=by_id)
+            self.assertEqual(news.count("Selection rate 3.6%</p>"), 2)
+        by_id[23]["historical_distinction_rate"]["denominator"] = 100
+        with self.assertRaisesRegex(ValueError, "Invalid PI-confirmed historical"):
+            validate_catalog(papers)
 
     def test_recent_updates_uses_month_label_and_exact_date_order_in_both_languages(self):
         dates = ["2026-12", "2026-12-03", "2026-12-17", "2026-11-30"]
