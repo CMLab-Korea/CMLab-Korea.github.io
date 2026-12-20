@@ -86,7 +86,7 @@ Real-World AI Systems and Industry Translation is a cross-cutting application di
 - Follow the [Academic Horizon calendar activation contract](docs/academic-calendar-activation.md) for official schedule verification, Registry changes, read-only reconciliation and separate PI approval before publication or Calendar writes. Follow the [Horizon release checks](docs/academic-horizon-rc-evidence.md#production-timeline-and-operations) for Edition registration, Timeline staging and production verification.
 - Use precise date in update logs; do not silently rewrite existing people, paper or recruitment facts.
 
-Follow the [Design & Content Consistency contract](docs/design-content-consistency.md) for new and updated public content, including dates, distinctions, metrics, statuses and links.
+Follow the [Design & Content Consistency contract](docs/design-content-consistency.md) for new and updated public content. Keep date precision, shared distinctions, verified metrics, statuses and links consistent across static and dynamic output.
 
 ## Basic local checks
 The v1.1 prototype is static: `python3 -m http.server 8000`, then test desktop and mobile, navigation, publication filters, visible media, page errors, and external links. Build/deployment is via `.github/workflows/deploy.yml` for GitHub Pages.

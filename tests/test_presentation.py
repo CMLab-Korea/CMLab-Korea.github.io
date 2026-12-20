@@ -37,19 +37,38 @@ class PresentationParity(unittest.TestCase):
         """, json.dumps([dates, ranges])], cwd=Path(__file__).resolve().parents[1], text=True)
         self.assertEqual(json.loads(result), expected)
 
-    def test_people_does_not_add_ambiguous_numeric_dates(self):
-        # Legacy records awaiting confirmation in design-content-consistency-audit.md.
-        pending = {
-            ("A20", "04.10.2026"), ("A18", "02.03.2026"),
-            ("A13", "07.11.2025"), ("A3", "02.01.2024"),
-            ("A2", "08.05.2023"), ("M8", "10.12.2026"),
-            ("M6", "03.05.2026"), ("M3", "03.07.2025"),
-        }
-        people = (Path(__file__).resolve().parents[1] / "people.html").read_text(encoding="utf-8")
-        entries = re.findall(r'<article class="pi-entry">.*?</article>', people, re.DOTALL)
-        self.assertTrue(entries)
-        for entry in entries:
-            record = re.search(r'class="record-number [^"]+">([AM]\d+)</span>', entry)
+    def test_people_rejects_ambiguous_numeric_dates(self):
+        self.assertTrue(self.people_entries())
+        for entry in self.people_entries():
             visible_text = re.sub(r"<[^>]+>", "", entry)
-            for value in re.findall(r"\b\d{1,2}[./]\d{1,2}[./]\d{4}\b", visible_text):
-                self.assertIn((record[1] if record else None, value), pending)
+            self.assertNotRegex(visible_text, r"\b\d{1,2}[./]\d{1,2}[./]\d{4}\b")
+
+    def test_people_confirmed_dates_use_iso_and_preserve_order(self):
+        groups = (
+            {"A30": "2026-08-07", "A29": "2026-08-05", "A20": "2026-04-10",
+             "A18": "2026-02-03", "A13": "2025-07-11", "A3": "2024-02-01", "A2": "2023-05-08"},
+            {"M8": "2026-10-12", "M6": "2026-03-05", "M3": "2025-03-07"},
+        )
+        records = {}
+        for entry in self.people_entries():
+            record = re.search(r'class="record-number [^"]+">([AM]\d+)</span>', entry)
+            if record:
+                self.assertNotIn(record[1], records)
+                records[record[1]] = entry
+        for group in groups:
+            actual = {}
+            for record, entry in records.items():
+                if record not in group:
+                    continue
+                with self.subTest(record=record):
+                    iso, label = re.search(r'<time datetime="([^"]+)">([^<]+)</time>', entry).groups()
+                    self.assertEqual(iso, group[record])
+                    self.assertEqual(label, date_label(iso))
+                    actual[record] = iso
+            self.assertEqual(actual, group)
+            self.assertEqual(list(actual.values()), sorted(group.values(), reverse=True))
+
+    @staticmethod
+    def people_entries():
+        people = (Path(__file__).resolve().parents[1] / "people.html").read_text(encoding="utf-8")
+        return re.findall(r'<article class="pi-entry">.*?</article>', people, re.DOTALL)
