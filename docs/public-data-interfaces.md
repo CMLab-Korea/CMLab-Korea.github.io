@@ -34,6 +34,8 @@ For new or updated Catalog records, use conference abbreviations with a two-digi
 
 Keep the verified acceptance date in `accepted_on`. An Accepted journal record can retain the provisional catalog year while the publication year is pending. For SEAL, ID 34 stays Accepted with `accepted_on: 2026-12-17` and current catalog year 2026. When the official publisher record appears, update the same ID to Published and enter the verified publication year, DOI, volume, article number and other confirmed metadata.
 
+News may reference an Oral or Highlight distinction with the stable numeric `distinction_paper` ID. The optional Catalog field `historical_distinction_rate` contains the approved percentage and its evidence class. It supplements the verified Conference Registry under the [distinction evidence policy](design-content-consistency.md#distinctions-and-metrics). Existing consumers can ignore this display metadata.
+
 ## Project duration display
 
 [Project Registry](https://cmlab-korea.github.io/data/projects.json) remains the public input for Projects and CMLab OS. The page uses its existing project IDs, role, support type and dates. Dashboard counts and duration percentages are computed in the browser.

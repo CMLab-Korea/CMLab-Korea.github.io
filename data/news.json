@@ -323,27 +323,46 @@
     "date": "2026-04",
     "category": "Award",
     "headline": [
-      "Two papers (",
       {
         "text": "MoRel",
         "url": "https://cmlab-korea.github.io/MoRel/"
       },
-      ",  ",
+      " ",
+      {"distinction_paper": 6},
+      " and ",
       {
         "text": "EcoSplat",
         "url": "https://kaist-viclab.github.io/ecosplat-site/"
       },
-      ") have been selected as ",
+      " ",
+      {"distinction_paper": 8},
+      " received these distinctions at ",
       {
         "text": "CVPR 2026",
         "url": "https://cvpr.thecvf.com/"
       },
-      " ",
-      {
-        "text": "Highlights",
-        "distinction": "Highlight"
-      },
       "."
+    ],
+    "headline_ko": [
+      {
+        "text": "MoRel",
+        "url": "https://cmlab-korea.github.io/MoRel/"
+      },
+      " ",
+      {"distinction_paper": 6},
+      ", ",
+      {
+        "text": "EcoSplat",
+        "url": "https://kaist-viclab.github.io/ecosplat-site/"
+      },
+      " ",
+      {"distinction_paper": 8},
+      " 논문이 ",
+      {
+        "text": "CVPR 2026",
+        "url": "https://cvpr.thecvf.com/"
+      },
+      "에서 위와 같이 선정되었습니다."
     ],
     "source_url": "https://cmlab.cau.ac.kr/#h.51z2i28nxvb5",
     "source_links": [

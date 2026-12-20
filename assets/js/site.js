@@ -534,9 +534,10 @@
         for (const part of Array.isArray(parts) ? parts : [parts]) {
           if (typeof part === 'string') {
             headline.append(part);
-          } else if (part.conference_metric || part.journal_metric) {
+          } else if (part.conference_metric || part.journal_metric || part.distinction_paper) {
             const ref = part.conference_metric;
-            const key = ref ? ['c', ref.edition_id, ref.track_id, ref.selection || ''].join(':') : 'j:' + part.journal_metric;
+            const key = ref ? ['c', ref.edition_id, ref.track_id, ref.selection || ''].join(':')
+              : part.distinction_paper ? 'd:' + part.distinction_paper : 'j:' + part.journal_metric;
             const metric = metricTemplates.get(key);
             if (metric) headline.append(metric.content.cloneNode(true));
           } else if (part.distinction) {
@@ -890,21 +891,29 @@
         const selection = stats?.find(stat => stat.id === key);
         const evidence = selection && edition.evidence.find(source =>
           source.id === selection.evidence && source.status === 'verified');
-        const distinction = distinctionBadge(paper.distinction, !!evidence);
+        const historical = paper.historical_distinction_rate;
+        const hasHistoricalRate = historical?.evidence === 'pi_confirmed_historical';
+        const distinction = distinctionBadge(paper.distinction, !!evidence || hasHistoricalRate);
         badge.append(distinction);
-        if (evidence) {
+        if (evidence || hasHistoricalRate) {
           const panel = node('section', 'journal-metric-popover');
           panel.id = 'distinction-' + paper.id;
           const heading = node('h3', '', venueBadge(paper) + ' · ' + paper.distinction);
           heading.id = panel.id + '-heading';
           panel.setAttribute('aria-labelledby', heading.id);
-          const track = edition.tracks.find(track => track.id === selection.track);
-          const rate = (100 * selection.numerator / selection.denominator).toFixed(2);
-          panel.append(heading, node('p', '', track.name + ' · Selection rate ' + rate + '%'),
-            node('p', '', selection.numerator.toLocaleString('en') + ' / ' +
-              selection.denominator.toLocaleString('en') + ' · ' + selection.definition),
-            externalLink('Official evidence', evidence.url),
-            node('p', '', 'Last verified ' + dateLabel(evidence.checked_on)));
+          panel.append(heading);
+          if (evidence) {
+            const track = edition.tracks.find(track => track.id === selection.track);
+            const rate = (100 * selection.numerator / selection.denominator).toFixed(2);
+            panel.append(node('p', '', track.name + ' · Selection rate ' + rate + '%'),
+              node('p', '', selection.numerator.toLocaleString('en') + ' / ' +
+                selection.denominator.toLocaleString('en') + ' · ' + selection.definition),
+              externalLink('Official evidence', evidence.url),
+              node('p', '', 'Last verified ' + dateLabel(evidence.checked_on)));
+          } else {
+            panel.append(node('p', '', 'Selection rate ' + historical.percent + '%'),
+              node('p', '', 'PI-confirmed historical evidence'));
+          }
           bindVenuePopover(distinction, panel);
           badge.append(panel);
         }
