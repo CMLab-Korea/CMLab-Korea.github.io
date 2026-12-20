@@ -1,0 +1,27 @@
+[
+  {
+    "conference": "ICCV",
+    "year": 2021,
+    "award_url": "http://iccv2021.thecvf.com/outstanding-reviewers"
+  },
+  {
+    "conference": "CVPR",
+    "year": 2024,
+    "award_url": "https://media.eventhosts.cc/Conferences/CVPR2024/CVPR_main_conf_2024.pdf"
+  },
+  {
+    "conference": "ICCV",
+    "year": 2025,
+    "award_url": "https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf"
+  },
+  {
+    "conference": "CVPR",
+    "year": 2026,
+    "award_url": "https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf"
+  },
+  {
+    "conference": "ECCV",
+    "year": 2026,
+    "award_url": "https://eccv.ecva.net/Conferences/2026/ProgramCommittee"
+  }
+]

@@ -131,7 +131,7 @@
     putStat('conference', conferences);
     putStat('journal', journals);
     putStat('total', conferences + journals);
-    putStat('preprint', papers.filter(paper => paper.type === 'Preprint' && paper.venue_short !== 'Manuscript').length);
+    putStat('preprint', papers.filter(paper => paper.type === 'Preprint').length);
     if (page === 'home' && globalThis.CMLabJournalMetrics) {
       publicationJournalReport(papers).catch(error => console.warn('Journal Registry could not be loaded or evaluated', error));
     }
@@ -416,7 +416,7 @@
 
   let newsMetricSequence = 0;
   function enhanceNewsMetrics(root) {
-    for (const details of $$('.news-metric-fallback', root)) {
+    for (const details of $$('.news-metric-fallback, .achievement-evidence', root)) {
       const summary = $('summary', details);
       const panel = $('.journal-metric-popover', details);
       const distinction = $('.news-distinction', summary);
@@ -424,18 +424,19 @@
         : node('button', summary.className, summary.textContent);
       trigger.type = 'button';
       if (summary.dataset.tier) trigger.dataset.tier = summary.dataset.tier;
+      if (summary.hasAttribute('aria-label')) trigger.setAttribute('aria-label', summary.getAttribute('aria-label'));
       panel.id = 'news-metric-' + ++newsMetricSequence;
       const heading = $('h3', panel);
       heading.id = panel.id + '-title';
       panel.setAttribute('aria-labelledby', heading.id);
       bindVenuePopover(trigger, panel);
-      const wrapper = node('div', 'news-metric');
+      const wrapper = node('div', details.matches('.achievement-evidence') ? 'achievement-evidence' : 'news-metric');
       wrapper.append(trigger, panel);
       details.replaceWith(wrapper);
     }
   }
 
-  if (['home', 'ko', 'people'].includes(page)) enhanceNewsMetrics(document);
+  if (['home', 'people'].includes(page)) enhanceNewsMetrics(document);
 
   if (page === 'ko') mountSelectedWork(true);
 

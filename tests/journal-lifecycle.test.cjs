@@ -103,14 +103,17 @@ test('publication lifecycle feeds cards, JCR, statistics, news and staged output
           })()`), true);
           for (const [path, headline] of [['index.html','Synthetic acceptance'],['ko/index.html','가상 게재 승인']]){
             const html=page(path);
-            const month = path === 'index.html' ? 'Dec 2026' : '2026년 12월';
-            assert(html.includes(`<time datetime="2026-12-17">${month}</time>`));
-            assert(html.includes(headline));
+            if(path==='index.html') {
+              assert(html.includes('<time datetime="2026-12-17">Dec 2026</time>'));
+              assert(html.includes(headline));
+            } else {
+              assert(!html.includes('id="ko-updates"'));
+            }
             assert.equal(await render(html, `(async()=>{
               await (${waitFor})(()=>document.querySelector('#featured-work .feature-card'));
               return [...document.querySelectorAll('[data-stat="total"],[data-stat="journal"],[data-stat="conference"],[data-stat="preprint"]')]
                 .every(e=>e.textContent===({total:'3',journal:'2',conference:'1',preprint:'1'})[e.dataset.stat])
-                && document.body.textContent.includes(${JSON.stringify(headline)});
+                && document.body.innerText.includes(${JSON.stringify(headline)}) === ${path==='index.html'};
             })()`), true);
           }
         }

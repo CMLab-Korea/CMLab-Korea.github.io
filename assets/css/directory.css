@@ -280,3 +280,79 @@ body:has(.gallery-dialog[open]) { overflow: hidden; }
   .network-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .network-matrix { min-width: 29rem; }
 }
+
+.achievement-group { margin-block-start: .65rem; }
+.achievement-group-label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  font-size: .8rem;
+  color: var(--distinction-color, var(--highlight));
+}
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .45rem;
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.achievement-card {
+  display: grid;
+  align-content: center;
+  gap: .15rem;
+  min-width: 0;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.achievement-card > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  width: fit-content;
+  max-width: 100%;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.achievement-card .distinction-icon, .achievement-group-label .distinction-icon {
+  flex: 0 0 .85rem;
+  width: .85rem;
+  height: .85rem;
+}
+.achievement-group-label .distinction-icon { stroke: currentColor; margin: 0; }
+.achievement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .125rem .5rem;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.achievement-meta > span { white-space: nowrap; }
+.achievement-rate {
+  display: inline-block;
+  min-height: 24px;
+  align-content: center;
+  padding: .1rem 0;
+  border: 0;
+  background: none;
+  color: var(--distinction-color, var(--highlight));
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline dotted;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.achievement-rate:focus-visible { outline: 2px solid var(--highlight); outline-offset: 3px; }
+.achievement-evidence > summary { list-style: none; }
+.achievement-evidence > summary::-webkit-details-marker { display: none; }
+details.achievement-evidence[open] { flex-basis: 100%; }
+details.achievement-evidence .journal-metric-popover {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-top: .25rem;
+}
