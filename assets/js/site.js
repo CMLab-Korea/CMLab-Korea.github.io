@@ -1344,6 +1344,16 @@
   }
 
   if (page === 'people') {
+    function openProfileAnchor() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const details = target.closest('details.profile-details');
+      if (!details) return;
+      details.open = true;
+      target.scrollIntoView({block: 'start'});
+    }
+    openProfileAnchor();
+    addEventListener('hashchange', openProfileAnchor);
     const peopleData = getData('people.json');
     peopleData.then(people => {
       const degreeRank = person => person.degree.startsWith('Ph.D.') ? 0 : 1;
