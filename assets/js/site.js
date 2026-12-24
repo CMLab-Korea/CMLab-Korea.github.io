@@ -1134,9 +1134,16 @@
       });
       render();
       $('#catalog-static')?.remove();
-      if (/^#paper-\d+$/.test(location.hash)) {
-        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      function scrollToPublicationSection() {
+        const aliases = {'#peer-reviewed': 'international-section', '#preprints': 'preprint-section'};
+        const id = aliases[location.hash] || location.hash.slice(1);
+        if (/^paper-\d+$/.test(id) || ['international-section', 'international-heading', 'preprint-section', 'preprint-heading', 'published-list'].includes(id)) {
+          const target = document.getElementById(id);
+          if (target && !target.closest('[hidden]')) target.scrollIntoView({block: 'start'});
+        }
       }
+      scrollToPublicationSection();
+      addEventListener('hashchange', scrollToPublicationSection);
     }).catch(() => {
       counter.textContent = 'Publications unavailable';
       feedback.textContent = 'Try refreshing the page to load the publication list.';
