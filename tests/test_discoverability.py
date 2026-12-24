@@ -118,7 +118,10 @@ class DiscoverabilityTest(unittest.TestCase):
         self.assertEqual((seal["catalog_number"], seal["type"], seal["status"], seal["accepted_on"]),
                          ("J9", "Journal", "Accepted", "2026-12-17"))
         self.assertFalse(seal.get("venue_url"))
-        self.assertTrue((ROOT / seal["teaser"]).is_file())
+        self.assertFalse(seal["teaser"])
+        self.assertTrue((ROOT / seal["teaser_video"]).is_file())
+        refgc = next(p for p in papers if p["id"] == 33)
+        self.assertTrue((ROOT / refgc["teaser_video"]).is_file())
         self.assertEqual(seal["arxiv_url"], "https://arxiv.org/abs/2604.26883")
         self.assertEqual(seal["project_url"], "https://cmlab-korea.github.io/SEAL/")
 
