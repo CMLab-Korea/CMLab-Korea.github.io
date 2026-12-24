@@ -694,7 +694,7 @@
     "status": "Accepted",
     "venue_short": "ICLR'27",
     "teaser": "",
-    "teaser_video": "",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/002 [C21] RefGC-SR² - Reference-guided Super-Resolution and Refinement of AI Generated Content/[CMLab homepage] refgc-sr2_homepage_teaser_16x9_ver2.mp4",
     "authors": "Jeahun Sung*, Dahyeon Kye*, Soo Ye Kim† and Jihyong Oh†",
     "affiliations": [
       "Adobe Research"
@@ -745,8 +745,8 @@
     "area": "Generative & Agentic Visual AI",
     "status": "Accepted",
     "venue_short": "Neurocomputing",
-    "teaser": "assets/media/publications/02 Peer-reviewed Publications/003 [J9] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/image.png",
-    "teaser_video": "",
+    "teaser": "",
+    "teaser_video": "assets/media/publications/02 Peer-reviewed Publications/003 [J9] SEAL - Semantic-aware Single-image Sticker Personalization with a Large-scale Sticker-tag Dataset/[Demo, Neurocomputing] SEAL.mp4",
     "authors": "Changhyun Roh, Yonghyun Jeong, Jonghyun Lee, Chanho Eom† and Jihyong Oh†",
     "affiliations": [],
     "metadata_reviewed": true,
