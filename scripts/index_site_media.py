@@ -2,12 +2,13 @@
 """Create upload folders and index site media from the editable catalogs."""
 import argparse
 from datetime import date
+from filecmp import cmp
 import json
 from pathlib import Path
 import re
 from shutil import copyfile
 import subprocess
-from tempfile import TemporaryDirectory, mkdtemp
+from tempfile import TemporaryDirectory
 from unicodedata import normalize
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,43 +64,6 @@ def title_folder(title):
     if re.fullmatch(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", name, re.I):
         name = "_" + name
     return name or "Untitled"
-
-
-def relocate_media_folders(root, base, plans):
-    directory = root / base
-    directory.mkdir(parents=True, exist_ok=True)
-    owners = {old for old, _ in plans if old is not None}
-    if len(owners) != sum(old is not None for old, _ in plans):
-        raise ValueError(f"Duplicate source folders in {base}")
-    for old, new in plans:
-        if (directory / new).exists() and old != new and new not in owners:
-            raise FileExistsError(directory / new)
-
-    # Preserve intermediate files if any filesystem operation interrupts the move.
-    scratch = Path(mkdtemp(prefix=".folder-sync-", dir=directory))
-    moved = []
-    changes = {}
-    for index, (old, new) in enumerate(plans):
-        if old is not None and old != new and (directory / old).is_dir():
-            temporary = scratch / str(index)
-            (directory / old).rename(temporary)
-            moved.append((temporary, directory / new))
-            for file in temporary.rglob("*"):
-                if file.is_file() and file.name != ".gitkeep":
-                    child = file.relative_to(temporary)
-                    changes[(base / old / child).as_posix()] = (base / new / child).as_posix()
-    for temporary, target in moved:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temporary.rename(target)
-    scratch.rmdir()
-    return changes
-
-
-def update_media_aliases(manifest, changes):
-    aliases = {old: changes.get(current, current)
-               for old, current in manifest.get("legacy_paths", {}).items()}
-    aliases.update(changes)
-    manifest["legacy_paths"] = {old: current for old, current in aliases.items() if old != current}
 
 
 def animated_gif(path):
@@ -242,26 +206,23 @@ def validate_gallery(events, root):
 
 def index_gallery_media(stage_previews=False):
     gallery_file = ROOT / "data/gallery.json"
-    manifest_file = ROOT / "data/media-migration.json"
     events = sorted(load(gallery_file), key=lambda event: event["date"], reverse=True)
     if stage_previews:
         validate_gallery(events, ROOT)
-    plans = []
-    for rank, event in enumerate(events, 1):
-        old = event.get("media_folder") or event["id"]
-        if title_folder(old) != old or title_folder(event["id"]) != event["id"]:
-            raise ValueError(f"Invalid gallery media folder {old!r}")
-        number = len(events) + 1 - rank
-        dates = event["date"]
-        if event.get("end_date"):
-            dates += " to " + event["end_date"]
-        folder = title_folder(f'{rank:03d} [L{number}] {event["title"]} ({dates})')
-        event["catalog_number"] = f"L{number}"
+    assigned = [event["catalog_number"] for event in events if event.get("catalog_number")]
+    if len(set(assigned)) != len(assigned) or any(not re.fullmatch(r"L[1-9][0-9]*", n) for n in assigned):
+        raise ValueError("Invalid or duplicate Gallery catalog number")
+    next_number = max((int(n[1:]) for n in assigned), default=0) + 1
+    folders = set()
+    for event in events:
+        folder = event.get("media_folder") or event["id"]
+        if not folder or title_folder(folder) != folder or folder in folders:
+            raise ValueError(f"Invalid or duplicate Gallery media folder {folder!r}")
+        folders.add(folder)
         event["media_folder"] = folder
-        plans.append((Path(old), Path(folder)))
-    changes = relocate_media_folders(ROOT, GALLERY, plans)
-    manifest = load(manifest_file)
-    update_media_aliases(manifest, changes)
+        if not event.get("catalog_number"):
+            event["catalog_number"] = f"L{next_number}"
+            next_number += 1
     for event in events:
         folder = ROOT / GALLERY / event["media_folder"]
         folder.mkdir(parents=True, exist_ok=True)
@@ -274,7 +235,6 @@ def index_gallery_media(stage_previews=False):
         event["media"] = media
         event.pop("images", None)
     save(gallery_file, events)
-    save(manifest_file, manifest)
 
 
 def index_profile_photos():
@@ -296,9 +256,14 @@ def copy_legacy_media_paths():
     for old, current in aliases.items():
         original = ROOT / current
         alias = ROOT / old
-        if original.is_file() and not alias.exists():
-            alias.parent.mkdir(parents=True, exist_ok=True)
-            copyfile(original, alias)
+        if not original.is_file():
+            continue
+        if alias.exists():
+            if not alias.is_file() or not cmp(original, alias, shallow=False):
+                raise ValueError(f"Historical media URL conflicts with a staged file: {old}")
+            continue
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(original, alias)
 
 
 def omit_retired_site_sources(value):
