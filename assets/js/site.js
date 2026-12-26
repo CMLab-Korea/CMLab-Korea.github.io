@@ -1501,11 +1501,12 @@
     const eventDate = event => event.end_date ? dateRange(event.date, event.end_date) : dateLabel(event.date);
 
 
-    function metadata(event) {
+    function metadata(event, compact = false) {
       const line = node('p', 'directory-meta');
       const time = node('time', '', eventDate(event));
       time.dateTime = event.date;
-      line.append(time, ' · ', event.location);
+      if (compact) line.append(time, node('span', 'gallery-location', event.location));
+      else line.append(time, ' · ', event.location);
       return line;
     }
 
@@ -1660,7 +1661,10 @@
         const content = node('div', 'gallery-dialog-content');
         const heading = node('h2', '', event.title);
         heading.id = 'album-title';
-        content.append(galleryBadge(event.category), heading, metadata(event));
+        const badges = node('div', 'gallery-detail-badges');
+        badges.append(galleryBadge(event.category));
+        if (event.catalog_number) badges.append(node('span', 'record-number record-l', event.catalog_number));
+        content.append(badges, heading, metadata(event));
         if (event.summary) content.append(node('p', '', event.summary));
         if (event.title_ko || event.summary_ko) {
           const korean = node('div', 'gallery-translation');
@@ -1748,8 +1752,8 @@
         expand.setAttribute('aria-hidden', 'true');
         badges.append(expand);
         const heading = node('h3', '', event.title);
-        body.append(badges, heading, metadata(event));
-        if (event.summary) body.append(node('p', 'gallery-summary', event.summary));
+        heading.title = event.title;
+        body.append(badges, heading, metadata(event, true));
         if (event.media?.length) {
           const photos = event.media.filter(path => !isVideo(path)).length;
           const videos = event.media.length - photos;
@@ -1757,6 +1761,8 @@
           if (photos) count.push(photos + (photos === 1 ? ' photo' : ' photos'));
           if (videos) count.push(videos + (videos === 1 ? ' video' : ' videos'));
           body.append(node('p', 'gallery-media-total', count.join(' · ')));
+        } else {
+          body.append(node('p', 'gallery-media-total', '0 photos'));
         }
         const trigger = node('button', 'gallery-open');
         trigger.type = 'button';
