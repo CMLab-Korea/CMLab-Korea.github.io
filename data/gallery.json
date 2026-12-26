@@ -7,8 +7,8 @@
     "category": "Outreach",
     "links": [],
     "title_ko": "크리에이터스 유나이티드 2026",
-    "summary": "CMLab members participated in Creators United 2026, a creative industries forum organized by Chung-Ang University under the theme “Connecting Technology, Art, Industry and Talent.” The forum brought together academia, industry, and creative professionals to discuss generative AI, AI-driven content creation, the evolving creative industries, and the role of future talent. CMLab members attended presentations and panel discussions and shared a group dinner.",
-    "summary_ko": "CMLab 구성원은 중앙대학교가 주관한 창조산업 포럼 크리에이터스 유나이티드 2026에 참여했습니다. “기술과 예술, 산업과 인재를 연결하다”를 주제로 생성형 AI와 콘텐츠 제작, 창조산업의 변화, 미래 인재의 역할을 다룬 발표와 패널 토론을 듣고 함께 저녁 식사를 했습니다.",
+    "summary": "CMLab members attended Creators United 2026, a forum exploring generative AI, creative industries, and the future of talent, followed by a group dinner.",
+    "summary_ko": "CMLab 구성원들은 생성형 AI와 창조산업의 변화, 미래 인재의 역할을 논의하는 Creators United 2026에 참석하고 함께 식사하며 교류하였습니다.",
     "catalog_number": "L44",
     "media_folder": "044 [L44] Creators United 2026 (2026-12-23)",
     "media": [
@@ -70,7 +70,10 @@
       "assets/img/gallery/002 [L42] AI4Sci Korea 2026 (2026-09-30)/IMG_8203.jpg",
       "assets/img/gallery/002 [L42] AI4Sci Korea 2026 (2026-09-30)/IMG_8205.jpg"
     ],
-    "catalog_number": "L42"
+    "catalog_number": "L42",
+    "title_ko": "AI4Sci Korea 2026",
+    "summary": "AI4Sci Korea 2026 took place at Seoul Dragon City in Seoul.",
+    "summary_ko": "AI4Sci Korea 2026은 서울드래곤시티에서 열렸습니다."
   },
   {
     "id": "09-22-2026-blue-dragon-imaging-talk",
@@ -96,7 +99,7 @@
       "assets/img/gallery/003 [L41] Blue Dragon Advanced Imaging Talk (2026-09-22)/20260922_172014.jpg"
     ],
     "title_ko": "첨단 영상 청룡 토크",
-    "summary": "A CMLab researcher presented MoRel, a CVPR 2026 Highlight.",
+    "summary": "CMLab researcher Weeyoung Kwon presented MoRel, a CVPR 2026 Highlight.",
     "summary_ko": "CMLab 권의영 연구원이 CVPR 2026 Highlight 논문 MoRel을 발표했습니다.",
     "participants": [
       "Weeyoung Kwon"
@@ -136,7 +139,9 @@
     ],
     "end_date": "2026-09-18",
     "summary": "CMLab helped organize the MLOW workshop with collaborators from UCLA, inshorts.ai, and Innerverz.",
-    "catalog_number": "L40"
+    "catalog_number": "L40",
+    "title_ko": "ICIP 2026 및 MLOW 워크숍",
+    "summary_ko": "CMLab은 UCLA, inshorts.ai, 이너버즈의 협력진과 함께 MLOW 워크숍 개최를 도왔습니다."
   },
   {
     "id": "09-08-12-2026-eccv-26",
@@ -161,7 +166,10 @@
       "assets/img/gallery/005 [L39] ECCV 2026 (2026-09-08 to 2026-09-12)/IMG_1423.JPG"
     ],
     "end_date": "2026-09-12",
-    "catalog_number": "L39"
+    "catalog_number": "L39",
+    "title_ko": "ECCV 2026",
+    "summary": "ECCV 2026 took place in Malmö, Sweden.",
+    "summary_ko": "ECCV 2026은 스웨덴 말뫼에서 열렸습니다."
   },
   {
     "id": "08-21-2026-cmlab-internal-seminar",
@@ -175,7 +183,10 @@
     "media": [
       "assets/img/gallery/006 [L38] CMLab Internal Seminar (2026-08-21)/1.webp"
     ],
-    "catalog_number": "L38"
+    "catalog_number": "L38",
+    "title_ko": "CMLab 내부 세미나",
+    "summary": "CMLab held an internal seminar at Chung-Ang University in Seoul.",
+    "summary_ko": "CMLab은 서울 중앙대학교에서 내부 세미나를 열었습니다."
   },
   {
     "id": "08-19-2026-degree-conferral-ceremony-summer-2026",
@@ -201,7 +212,9 @@
     "participants": [
       "Changhyun Roh"
     ],
-    "catalog_number": "L37"
+    "catalog_number": "L37",
+    "title_ko": "2026년 하계 학위수여식",
+    "summary_ko": "CMLab은 석사 학위 수여를 축하했습니다."
   },
   {
     "id": "08-06-07-2026-korean-ai-summer-conference",
@@ -282,7 +295,8 @@
     "end_date": "2026-08-05",
     "summary": "Lab members presented FRAMER and FLAIR as posters and gave an oral presentation on MoRel.",
     "summary_ko": "연구실 구성원이 FRAMER와 FLAIR 포스터를 발표하고 MoRel을 구두 발표했습니다.",
-    "catalog_number": "L35"
+    "catalog_number": "L35",
+    "title_ko": "한국컴퓨터비전학회 KCCV 2026"
   },
   {
     "id": "06-24-2026-ieie-summer-conference",
@@ -367,7 +381,7 @@
     "media_folder": "012 [L32] Blue Dragon Advanced Imaging Talk (2026-06-11)",
     "media": [],
     "title_ko": "첨단 영상 청룡 토크",
-    "summary": "A CMLab researcher presented the CVPR 2026 paper FRAMER.",
+    "summary": "CMLab researcher Seungho Choi presented the CVPR 2026 paper FRAMER.",
     "summary_ko": "CMLab 최승호 연구원이 CVPR 2026 논문 FRAMER를 발표했습니다.",
     "participants": [
       "Seungho Choi"
@@ -430,7 +444,10 @@
       "assets/img/gallery/014 [L30] CVPR 2026 (2026-06-02 to 2026-06-07)/IMG_8511.jpg"
     ],
     "end_date": "2026-06-07",
-    "catalog_number": "L30"
+    "catalog_number": "L30",
+    "title_ko": "CVPR 2026",
+    "summary": "CVPR 2026 took place in Denver, Colorado.",
+    "summary_ko": "CVPR 2026은 미국 콜로라도주 덴버에서 열렸습니다."
   },
   {
     "id": "05-18-2026-cmlab-internal-seminar",
@@ -444,7 +461,10 @@
     "media": [
       "assets/img/gallery/015 [L29] CMLab Internal Seminar (2026-05-18)/1.webp"
     ],
-    "catalog_number": "L29"
+    "catalog_number": "L29",
+    "title_ko": "CMLab 내부 세미나",
+    "summary": "CMLab held an internal seminar at Chung-Ang University in Seoul.",
+    "summary_ko": "CMLab은 서울 중앙대학교에서 내부 세미나를 열었습니다."
   },
   {
     "id": "05-15-2026-teachers-day",
@@ -458,7 +478,10 @@
     "media": [
       "assets/img/gallery/016 [L28] Teacher’s Day (2026-05-15)/1.webp"
     ],
-    "catalog_number": "L28"
+    "catalog_number": "L28",
+    "title_ko": "스승의 날",
+    "summary": "The Teacher’s Day event took place at Chung-Ang University in Seoul.",
+    "summary_ko": "스승의 날 행사는 서울 중앙대학교에서 열렸습니다."
   },
   {
     "id": "04-10-2026-membership-day",
@@ -474,7 +497,10 @@
     "links": [],
     "media_folder": "017 [L27] Membership Day (2026-04-10)",
     "media": [],
-    "catalog_number": "L27"
+    "catalog_number": "L27",
+    "title_ko": "멤버십 데이",
+    "summary": "This Membership Day gathering took place in Heukseok, Seoul.",
+    "summary_ko": "이번 멤버십 데이는 서울 흑석동에서 열렸습니다."
   },
   {
     "id": "02-11-2026-degree-conferral-ceremony-winter-2026",
@@ -499,7 +525,9 @@
       "Jeahun Sung",
       "Hyeonseo Lee"
     ],
-    "catalog_number": "L26"
+    "catalog_number": "L26",
+    "title_ko": "2026년 동계 학위수여식",
+    "summary_ko": "동계 학위수여식에서 석사 졸업생 네 명을 축하했습니다."
   },
   {
     "id": "02-02-2026-cau-rise-performance-report",
@@ -538,7 +566,10 @@
     "media_folder": "020 [L24] AAAI 2026 (2026-01-21 to 2026-01-25)",
     "media": [],
     "end_date": "2026-01-25",
-    "catalog_number": "L24"
+    "catalog_number": "L24",
+    "title_ko": "AAAI 2026",
+    "summary": "AAAI 2026 took place in Singapore.",
+    "summary_ko": "AAAI 2026은 싱가포르에서 열렸습니다."
   },
   {
     "id": "01-19-20-2026-membership-day",
@@ -557,7 +588,10 @@
     "media_folder": "021 [L23] Membership Day (2026-01-19 to 2026-01-20)",
     "media": [],
     "end_date": "2026-01-20",
-    "catalog_number": "L23"
+    "catalog_number": "L23",
+    "title_ko": "멤버십 데이",
+    "summary": "This Membership Day gathering took place at Oak Valley Resort in Wonju.",
+    "summary_ko": "이번 멤버십 데이는 원주 오크밸리 리조트에서 열렸습니다."
   },
   {
     "id": "01-18-21-2026-iceic-26",
@@ -574,7 +608,10 @@
     "media_folder": "022 [L22] ICEIC 2026 (2026-01-18 to 2026-01-21)",
     "media": [],
     "end_date": "2026-01-21",
-    "catalog_number": "L22"
+    "catalog_number": "L22",
+    "title_ko": "ICEIC 2026",
+    "summary": "ICEIC 2026 took place in Macau.",
+    "summary_ko": "ICEIC 2026은 마카오에서 열렸습니다."
   },
   {
     "id": "12-31-2025-year-end-lab-gathering",
@@ -591,7 +628,10 @@
     "links": [],
     "media_folder": "023 [L21] Year-End Lab Gathering (2025-12-31)",
     "media": [],
-    "catalog_number": "L21"
+    "catalog_number": "L21",
+    "title_ko": "연말 연구실 모임",
+    "summary": "The year-end lab gathering took place in Building 301 at Chung-Ang University.",
+    "summary_ko": "연말 연구실 모임은 중앙대학교 301관에서 열렸습니다."
   },
   {
     "id": "12-29-2025-kibme-winter-conference",
@@ -609,7 +649,9 @@
     "media_folder": "024 [L20] 2025 KIBME Winter Conference (2025-12-29)",
     "media": [],
     "title_ko": "한국방송•미디어공학회 2025년 동계학술대회",
-    "catalog_number": "L20"
+    "catalog_number": "L20",
+    "summary": "The 2025 KIBME Winter Conference took place at Phoenix Pyeongchang.",
+    "summary_ko": "한국방송·미디어공학회 2025년 동계학술대회는 휘닉스 평창에서 열렸습니다."
   },
   {
     "id": "12-19-2025-creators-united-2025",
@@ -625,7 +667,10 @@
     "links": [],
     "media_folder": "025 [L19] CREATORS UNITED 2025 (2025-12-19)",
     "media": [],
-    "catalog_number": "L19"
+    "catalog_number": "L19",
+    "title_ko": "크리에이터스 유나이티드 2025",
+    "summary": "Creators United 2025 took place in the Grand Station Hall at the Kensington Hotel Yeouido in Seoul.",
+    "summary_ko": "크리에이터스 유나이티드 2025는 서울 켄싱턴호텔 여의도 그랜드스테이션홀에서 열렸습니다."
   },
   {
     "id": "11-28-29-2025-ieie-autumn-conference",
@@ -645,7 +690,9 @@
     "media": [],
     "title_ko": "대한전자공학회 2025년도 추계학술대회",
     "end_date": "2025-11-29",
-    "catalog_number": "L18"
+    "catalog_number": "L18",
+    "summary": "The IEIE Autumn Annual Conference took place at Konjiam Resort in Gwangju, Gyeonggi-do.",
+    "summary_ko": "대한전자공학회 2025년도 추계학술대회는 경기도 광주 곤지암리조트에서 열렸습니다."
   },
   {
     "id": "10-19-23-2025-iccv-25",
@@ -662,7 +709,10 @@
     "media_folder": "027 [L17] ICCV 2025 (2025-10-19 to 2025-10-23)",
     "media": [],
     "end_date": "2025-10-23",
-    "catalog_number": "L17"
+    "catalog_number": "L17",
+    "title_ko": "ICCV 2025",
+    "summary": "ICCV 2025 took place in Hawai’i.",
+    "summary_ko": "ICCV 2025는 미국 하와이에서 열렸습니다."
   },
   {
     "id": "09-05-2025-membership-day",
@@ -677,7 +727,10 @@
     "links": [],
     "media_folder": "028 [L16] Membership Day (2025-09-05)",
     "media": [],
-    "catalog_number": "L16"
+    "catalog_number": "L16",
+    "title_ko": "멤버십 데이",
+    "summary": "This Membership Day gathering took place in Sangdo, Seoul.",
+    "summary_ko": "이번 멤버십 데이는 서울 상도동에서 열렸습니다."
   },
   {
     "id": "08-04-06-2025-kccv-25",
@@ -692,7 +745,10 @@
       "assets/img/gallery/029 [L15] KCCV 2025 (2025-08-04 to 2025-08-06)/1.webp"
     ],
     "end_date": "2025-08-06",
-    "catalog_number": "L15"
+    "catalog_number": "L15",
+    "title_ko": "한국컴퓨터비전학회 KCCV 2025",
+    "summary": "KCCV 2025 took place at BEXCO in Busan.",
+    "summary_ko": "KCCV 2025는 부산 벡스코에서 열렸습니다."
   },
   {
     "id": "06-24-27-2025-ieie-summer-conference",
@@ -712,7 +768,9 @@
     "media": [],
     "title_ko": "대한전자공학회 2025년도 하계종합학술대회",
     "end_date": "2025-06-27",
-    "catalog_number": "L14"
+    "catalog_number": "L14",
+    "summary": "The IEIE Summer Annual Conference took place at Lotte Hotel Jeju.",
+    "summary_ko": "대한전자공학회 2025년도 하계종합학술대회는 롯데호텔 제주에서 열렸습니다."
   },
   {
     "id": "06-11-15-2025-cvpr-25",
@@ -735,7 +793,10 @@
     "media_folder": "031 [L13] CVPR 2025 (2025-06-11 to 2025-06-15)",
     "media": [],
     "end_date": "2025-06-15",
-    "catalog_number": "L13"
+    "catalog_number": "L13",
+    "title_ko": "CVPR 2025",
+    "summary": "CVPR 2025 took place in Nashville, Tennessee.",
+    "summary_ko": "CVPR 2025는 미국 테네시주 내슈빌에서 열렸습니다."
   },
   {
     "id": "05-31-2025-membership-day",
@@ -751,7 +812,10 @@
     "links": [],
     "media_folder": "032 [L12] Membership Day (2025-05-31)",
     "media": [],
-    "catalog_number": "L12"
+    "catalog_number": "L12",
+    "title_ko": "멤버십 데이",
+    "summary": "This Membership Day gathering took place on Nodeul Island in Seoul.",
+    "summary_ko": "이번 멤버십 데이는 서울 노들섬에서 열렸습니다."
   },
   {
     "id": "05-15-2025-teachers-day",
@@ -767,7 +831,10 @@
     "links": [],
     "media_folder": "033 [L11] Teacher’s Day (2025-05-15)",
     "media": [],
-    "catalog_number": "L11"
+    "catalog_number": "L11",
+    "title_ko": "스승의 날",
+    "summary": "The Teacher’s Day event took place at Chung-Ang University in Seoul.",
+    "summary_ko": "스승의 날 행사는 서울 중앙대학교에서 열렸습니다."
   },
   {
     "id": "04-24-2025-kibme-immersive-media-workshop",
@@ -782,7 +849,9 @@
       "assets/img/gallery/034 [L10] 2025 KIBME Immersive Media Workshop (2025-04-24)/1.webp"
     ],
     "title_ko": "한국방송•미디어공학회 2025년 실감미디어 워크숍",
-    "catalog_number": "L10"
+    "catalog_number": "L10",
+    "summary": "The KIBME Immersive Media Workshop took place at the Korea Science and Technology Center in Seoul.",
+    "summary_ko": "한국방송·미디어공학회 2025년 실감미디어 워크숍은 서울 한국과학기술회관에서 열렸습니다."
   },
   {
     "id": "02-27-2025-membership-day",
@@ -797,8 +866,10 @@
     "links": [],
     "media_folder": "035 [L9] Membership Day (2025-02-27)",
     "media": [],
-    "summary": "The workshop theme was “To the Real 3D Space.”",
-    "catalog_number": "L9"
+    "summary": "This Membership Day gathering took place in Heukseok, Seoul.",
+    "catalog_number": "L9",
+    "title_ko": "멤버십 데이",
+    "summary_ko": "이번 멤버십 데이는 서울 흑석동에서 열렸습니다."
   },
   {
     "id": "12-31-2024-year-end-lab-gathering",
@@ -815,7 +886,10 @@
     "links": [],
     "media_folder": "036 [L8] Year-End Lab Gathering (2024-12-31)",
     "media": [],
-    "catalog_number": "L8"
+    "catalog_number": "L8",
+    "title_ko": "연말 연구실 모임",
+    "summary": "The year-end lab gathering took place in Sadang, Seoul.",
+    "summary_ko": "연말 연구실 모임은 서울 사당동에서 열렸습니다."
   },
   {
     "id": "11-07-2024-cimf-technology-exchange",
@@ -832,7 +906,9 @@
     "media_folder": "037 [L7] CAU Graduate School of Metaverse Convergence Technology Exchange (2024-11-07)",
     "media": [],
     "title_ko": "중앙대학교 메타버스융합대학원 기술교류회",
-    "catalog_number": "L7"
+    "catalog_number": "L7",
+    "summary": "The graduate school’s technology exchange took place in Building 310 at Chung-Ang University.",
+    "summary_ko": "중앙대학교 메타버스융합대학원 기술교류회는 중앙대학교 310관에서 열렸습니다."
   },
   {
     "id": "08-12-14-2024-kccv-24",
@@ -848,8 +924,10 @@
     "media_folder": "038 [L6] KCCV 2024 (2024-08-12 to 2024-08-14)",
     "media": [],
     "end_date": "2024-08-14",
-    "summary": "The 2024 technology exchange was listed as CIMF 2024.",
-    "catalog_number": "L6"
+    "summary": "KCCV 2024 took place at BEXCO in Busan.",
+    "catalog_number": "L6",
+    "title_ko": "한국컴퓨터비전학회 KCCV 2024",
+    "summary_ko": "KCCV 2024는 부산 벡스코에서 열렸습니다."
   },
   {
     "id": "06-25-28-2024-kibme-summer-conference",
@@ -866,7 +944,9 @@
     "media": [],
     "title_ko": "한국방송•미디어공학회 2024년 하계학술대회",
     "end_date": "2024-06-28",
-    "catalog_number": "L5"
+    "catalog_number": "L5",
+    "summary": "The 2024 KIBME Summer Conference took place at Maison Glad Jeju.",
+    "summary_ko": "한국방송·미디어공학회 2024년 하계학술대회는 메종 글래드 제주에서 열렸습니다."
   },
   {
     "id": "06-17-21-2024-cvpr-24",
@@ -887,7 +967,10 @@
     "media_folder": "040 [L4] CVPR 2024 (2024-06-17 to 2024-06-21)",
     "media": [],
     "end_date": "2024-06-21",
-    "catalog_number": "L4"
+    "catalog_number": "L4",
+    "title_ko": "CVPR 2024",
+    "summary": "CVPR 2024 took place in Seattle, Washington.",
+    "summary_ko": "CVPR 2024는 미국 워싱턴주 시애틀에서 열렸습니다."
   },
   {
     "id": "01-31-02-02-2024-image-processing-workshop",
@@ -905,7 +988,9 @@
     "media": [],
     "title_ko": "제 36회 영상처리 및 이해에 관한 워크샵",
     "end_date": "2024-02-02",
-    "catalog_number": "L3"
+    "catalog_number": "L3",
+    "summary": "The 36th Workshop on Image Processing and Image Understanding took place at Maison Glad Jeju.",
+    "summary_ko": "제36회 영상처리 및 이해에 관한 워크숍은 메종 글래드 제주에서 열렸습니다."
   },
   {
     "id": "11-02-2023-inaugural-joint-lab-orientation",
@@ -920,7 +1005,9 @@
       "assets/img/gallery/042 [L2] Inaugural Joint Lab Orientation (2023-11-02)/1.webp"
     ],
     "summary": "CMLab and the Perceptual AI Lab held a joint orientation.",
-    "catalog_number": "L2"
+    "catalog_number": "L2",
+    "title_ko": "공동 연구실 오리엔테이션",
+    "summary_ko": "CMLab과 Perceptual AI Lab이 공동 오리엔테이션을 열었습니다."
   },
   {
     "id": "09-2023-founding-of-cmlab",
@@ -938,6 +1025,9 @@
     "links": [],
     "media_folder": "043 [L1] Founding of CMLab (2023-09)",
     "media": [],
-    "catalog_number": "L1"
+    "catalog_number": "L1",
+    "title_ko": "CMLab 설립",
+    "summary": "CMLab was founded at Chung-Ang University in Seoul.",
+    "summary_ko": "CMLab은 서울 중앙대학교에서 설립되었습니다."
   }
 ]

@@ -60,3 +60,16 @@ The private source needs a subfolder named with the new event's stable ID or the
 | Ready to publish | Give Codex the branch or PR link and ask for the Gallery and Pages checks, merge and deployment. |
 
 The website Gallery policy applies to Lab Life photos. Publication figures follow the separate research media process.
+
+## Gallery content and presentation
+
+- Use the verified English event name and a Korean title. Keep established names and abbreviations when there is no conventional Korean translation. Provide a factual English summary and an equivalent Korean summary. Aim for one or two sentences and about 20–40 English words when the source supports that detail. A shorter summary is appropriate when only the event and venue are verified.
+- Keep descriptions in the detail view. The listing shows the cover, category, catalog number, English title, date, location and media count. The viewer keeps full titles and venue names, with Korean text marked as Korean and separated from the English content.
+- Use ISO dates (year and month alone when the day is unconfirmed), with an inclusive end date for a confirmed multi-day event. Write venue and city consistently, preserving official venue names. Reuse Conference, Seminar, Lab gathering, Milestone or Outreach. Keep existing catalog numbers stable and list newest events first.
+- Use the first media file as the cover. Preserve established order. For new media use descriptive names with numeric prefixes, optimize only when needed, preserve aspect ratios, and run the privacy guard for EXIF, GPS and other identifying metadata.
+- Verify facts against the event record or an official source before adding them. Send conflicting details or uncertain outcomes to the PI. Keep existing links and do not infer attendee names, presentations or awards.
+- Before review, run Python and Node tests, the Gallery photo guard and Pages packaging. The deployment index checks required bilingual fields, unique IDs and catalog numbers, dates and existing media references. Check the listing and detail viewer on desktop and mobile.
+
+### Bilingual audit of L1–L44
+
+The audit filled missing titles and summaries from the existing event name, venue, and confirmed notes. For events without activity details, the summary states only the supported event and venue. L44 uses the PI-approved wording. L6 and L9 need PI confirmation of legacy notes: L6 (KCCV 2024) previously said “The 2024 technology exchange was listed as CIMF 2024.” L9 (Membership Day) previously said “The workshop theme was ‘To the Real 3D Space.’” Those notes remain recorded here pending confirmation of the correct event. Neither claim is attributed to another event.
