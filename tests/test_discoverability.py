@@ -14,11 +14,25 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stage_discoverability import distinction_badge, PAGES, localized_feature_card, publication_list, read_json, recent_updates, publication_counts, reviewer_cards, representative_papers, selected_work_pools, stage
 
 
+from index_site_media import validate_gallery
 from sync_publications import update_catalog
 from validate_journal_metrics import validate_catalog
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_gallery_validates_bilingual_fields_catalog_numbers_and_media(self):
+        events = read_json(ROOT, "gallery.json")
+        validate_gallery(events, ROOT)
+        first, second = events[:2]
+        invalid = (
+            ([dict(first, summary_ko="")], "missing summary_ko"),
+            ([first, dict(second, catalog_number=first["catalog_number"])], "Duplicate Gallery catalog_number"),
+            ([dict(first, media=["assets/img/gallery/missing.jpg"])], "invalid media reference"),
+        )
+        for records, message in invalid:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                validate_gallery(records, ROOT)
+
     def test_compact_news_metrics_preserve_verified_detail_and_scope(self):
         journals = read_json(ROOT, "journals.json")
         editions = {row["id"]: row for row in read_json(ROOT, "conference-editions.json")["records"]}

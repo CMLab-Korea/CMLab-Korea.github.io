@@ -2,6 +2,15 @@
 
 Keep original photos in approved private storage. Upload Lab Life photos from a branch based on the latest `main`.
 
+## Request a new event through Codex
+
+Provide one ZIP of the original event photos and a short note in Korean or English. Include the date, venue, official link, or reference materials if available. Codex handles file naming, translation, catalog numbering, and JSON.
+
+1. Start from the latest main and inspect `data/gallery.json`. Check whether the event already exists. For a new event, assign the next available L-series number without changing existing numbers.
+2. Use the PI's note and references to establish the event facts. Write concise English and Korean titles and equivalent summaries, and select an existing category. Ask the PI only when essential information is missing. If the original photos are inaccessible in the workspace, report the limitation and wait for the files.
+3. Choose a representative cover and put it first, then arrange the remaining photos in a logical order. Use the existing importer and privacy guard to name the files, remove private metadata, and optimize only when necessary.
+4. Update the canonical record and its existing Gallery media directory structure. Verify the photo-centric listing and bilingual detail view, run the checks below, and open a focused PR for PI review.
+
 ## First setup on Mac
 
 From your Website checkout, check `git status --short`. If it lists local changes, preserve them before switching branches. Then run these commands in order. If a command fails, stop and resolve its error. Switching from the deleted upload branch keeps the local branch intact.
@@ -39,7 +48,7 @@ python3 -B scripts/gallery_photo_guard.py import "/path/to/private/source" --app
 
 Omit `--apply` for a read-only preview. The import matches events, skips identical files at an existing path, refuses conflicting names, prepares new photos, and verifies the result. Use a new backup directory outside the repository. Stage the intended files and run `python3 -B scripts/gallery_photo_guard.py check` before committing. The hook checks again before push. Pages automatically indexes the event folders.
 
-## Register a new event
+## Register a new event manually
 
 Activate the same environment and create a new branch from the latest `origin/main` as above. Add the approved event metadata and its stable ID to `data/gallery.json`. Run:
 
@@ -60,3 +69,12 @@ The private source needs a subfolder named with the new event's stable ID or the
 | Ready to publish | Give Codex the branch or PR link and ask for the Gallery and Pages checks, merge and deployment. |
 
 The website Gallery policy applies to Lab Life photos. Publication figures follow the separate research media process.
+
+## Gallery content and presentation
+
+- Use the verified English event name and a Korean title. Keep established names and abbreviations when there is no conventional Korean translation. Provide a factual English summary and an equivalent Korean summary. Aim for one or two sentences and about 20–40 English words when the source supports that detail. A shorter summary is appropriate when only the event and venue are verified.
+- Keep descriptions in the detail view. The listing shows the cover, category, catalog number, English title, date, location and media count. The viewer keeps full titles and venue names, with Korean text marked as Korean and separated from the English content.
+- Use ISO dates (year and month alone when the day is unconfirmed), with an inclusive end date for a confirmed multi-day event. Write venue and city consistently, preserving official venue names. Reuse Conference, Seminar, Lab gathering, Milestone or Outreach. Keep existing catalog numbers stable and list newest events first.
+- Use the first media file as the cover. Preserve established order. For new media use descriptive names with numeric prefixes, optimize only when needed, preserve aspect ratios, and run the privacy guard for EXIF, GPS and other identifying metadata.
+- Verify facts against the event record or an official source before adding them. Send conflicting details or uncertain outcomes to the PI. Keep existing links and do not infer attendee names, presentations or awards.
+- Before review, run Python and Node tests, the Gallery photo guard and Pages packaging. The deployment index checks required bilingual fields, unique IDs and catalog numbers, dates and existing media references. Check the listing and detail viewer on desktop and mobile.

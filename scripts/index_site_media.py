@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create upload folders and index site media from the editable catalogs."""
 import argparse
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -208,10 +209,43 @@ def gallery_preview(path, event_id, index):
     return relative.as_posix()
 
 
+def validate_gallery(events, root):
+    fields = ("id", "catalog_number", "title", "title_ko", "summary", "summary_ko",
+              "date", "location", "category", "media_folder")
+    categories = {"Conference", "Seminar", "Lab gathering", "Milestone", "Outreach"}
+    for event in events:
+        for field in fields:
+            if not isinstance(event.get(field), str) or not event[field].strip():
+                raise ValueError(f'Gallery {event.get("id", "?")}: missing {field}')
+        if event["category"] not in categories or not re.fullmatch(r"L[1-9][0-9]*", event["catalog_number"]):
+            raise ValueError(f'Gallery {event["id"]}: invalid category or catalog number')
+        start_label, end_label = event["date"], event.get("end_date", event["date"])
+        bounds = []
+        for label in (start_label, end_label):
+            if not re.fullmatch(r"\d{4}-\d{2}(?:-\d{2})?", label):
+                raise ValueError(f'Gallery {event["id"]}: invalid date precision')
+            bounds.append(date.fromisoformat(label + "-01" if len(label) == 7 else label))
+        if bounds[1] < bounds[0]:
+            raise ValueError(f'Gallery {event["id"]}: invalid date range')
+        folder = GALLERY / event["media_folder"]
+        media = event.get("media", [])
+        if not isinstance(media, list) or any(not isinstance(path, str) for path in media) or len(set(media)) != len(media):
+            raise ValueError(f'Gallery {event["id"]}: invalid or duplicate media')
+        for name in media:
+            path = Path(name)
+            if path.parent != folder or not (root / path).is_file():
+                raise ValueError(f'Gallery {event["id"]}: invalid media reference {name!r}')
+    for field in ("id", "catalog_number"):
+        if len({event[field] for event in events}) != len(events):
+            raise ValueError(f"Duplicate Gallery {field}")
+
+
 def index_gallery_media(stage_previews=False):
     gallery_file = ROOT / "data/gallery.json"
     manifest_file = ROOT / "data/media-migration.json"
     events = sorted(load(gallery_file), key=lambda event: event["date"], reverse=True)
+    if stage_previews:
+        validate_gallery(events, ROOT)
     plans = []
     for rank, event in enumerate(events, 1):
         old = event.get("media_folder") or event["id"]
