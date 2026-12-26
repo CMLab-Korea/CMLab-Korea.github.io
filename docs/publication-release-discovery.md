@@ -1,6 +1,6 @@
 # Publication release discovery
 
-`scripts/sync_publications.py` already applies editor-supplied news updates, assigns catalog numbers and moves local media on approved acceptance. Release discovery is a separate upstream step for public links. It updates an existing publication by ID, uses the same catalog rule to display Manuscript or Preprint and leaves acceptance, news and media promotion to the existing workflow. See the [CMLab OS join](public-data-interfaces.md#cmlab-os-publication-join).
+`scripts/sync_publications.py` already applies editor-supplied news updates, assigns catalog numbers and preserves assigned media paths on approved acceptance. Release discovery is a separate upstream step for public links. It updates an existing publication by ID, uses the same catalog rule to display Manuscript or Preprint and leaves acceptance and news updates to the existing workflow. See the [CMLab OS join](public-data-interfaces.md#cmlab-os-publication-join).
 
 Run a read-only scan with:
 
