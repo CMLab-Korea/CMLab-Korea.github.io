@@ -1,5 +1,29 @@
 [
   {
+    "semester": "27-1",
+    "code": "58905",
+    "ko": "파이썬과인공지능및실습",
+    "title": "Python and Artificial Intelligence",
+    "level": "Undergraduate",
+    "award": ""
+  },
+  {
+    "semester": "27-1",
+    "code": "59400",
+    "ko": "생성AI 개론",
+    "title": "Introduction to Generative AI",
+    "level": "Undergraduate",
+    "award": ""
+  },
+  {
+    "semester": "27-1",
+    "code": "60165",
+    "ko": "월드모델과에이전틱·피지컬 AI",
+    "title": "World Models, Agentic AI, and Physical AI",
+    "level": "Graduate",
+    "award": ""
+  },
+  {
     "semester": "26-2",
     "code": "60059",
     "ko": "월드 모델 및 에이전틱 시각지능 특강",
