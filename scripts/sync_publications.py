@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply publication news and keep catalog numbers and upload folders in display order."""
+"""Apply publication news and maintain the publication catalog."""
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -7,14 +7,12 @@ import re
 from urllib.parse import urlsplit
 
 from index_site_media import (
-    FOLDER_LIMIT, PAPERS, ROOT, load, relocate_media_folders, save, shorten, title_folder,
-    update_media_aliases,
+    PAPERS, ROOT, load, save, title_folder,
 )
 
 TYPES = {"Conference": "C", "Journal": "J"}
 LINK_FIELDS = ("arxiv_url", "project_url", "venue_url", "code_url", "dataset_url")
 GROUPS = ("01 Preprints and Under Review", "02 Peer-reviewed Publications")
-ORDER_PREFIX = re.compile(r"^\d+ \[[UCJ]\d+\] ")
 
 
 def public_url(value):
@@ -99,46 +97,27 @@ def validate_folder(name):
     return path
 
 
-def sync_folders(root, sections, manifest):
-    base = root / PAPERS
-    base.mkdir(parents=True, exist_ok=True)
-    plans = []
-    for group, papers in zip(GROUPS, sections):
-        for rank, paper in enumerate(papers, 1):
-            old = validate_folder(paper["media_folder"]) if paper.get("media_folder") else None
-            title = ORDER_PREFIX.sub("", old.name) if old else title_folder(paper["title"])
-            prefix = f'{rank:03d} [{paper["catalog_number"]}] '
-            new = Path(group) / (prefix + shorten(title, FOLDER_LIMIT - len(prefix.encode("utf-8"))))
-            plans.append((paper, old, new))
-
-    changes = relocate_media_folders(root, PAPERS, [(old, new) for _, old, new in plans])
-
-    for paper, _, new in plans:
-        folder = base / new
-        folder.mkdir(parents=True, exist_ok=True)
-        keep = folder / ".gitkeep"
-        if not keep.exists():
-            keep.touch()
-        paper["media_folder"] = new.as_posix()
-        for field in ("teaser", "teaser_video"):
-            if paper.get(field) in changes:
-                paper[field] = changes[paper[field]]
-
-    for record in manifest.get("items", ()):
-        for field in ("image", "video"):
-            if record.get(field) in changes:
-                record[field] = changes[record[field]]
-    update_media_aliases(manifest, changes)
+def sync_folders(root, sections):
+    folders = set()
+    for papers in sections:
+        for paper in papers:
+            name = paper.get("media_folder") or f'paper-{paper["id"]}'
+            folder = validate_folder(name)
+            if folder in folders:
+                raise ValueError(f"Duplicate publication folder {name!r}")
+            folders.add(folder)
+            paper["media_folder"] = name
+    for folder in folders:
+        directory = root / PAPERS / folder
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / ".gitkeep").touch(exist_ok=True)
 
 
 def sync(root=ROOT):
     paper_file = root / "data/publications.json"
-    manifest_file = root / "data/media-migration.json"
-    manifest = load(manifest_file)
     sections = update_catalog(load(paper_file), load(root / "data/news.json"))
-    sync_folders(root, sections, manifest)
+    sync_folders(root, sections)
     save(paper_file, sections[0] + sections[1])
-    save(manifest_file, manifest)
 
 
 if __name__ == "__main__":

@@ -57,7 +57,7 @@ python3 -B scripts/index_site_media.py --gallery-only &&
 python3 -B scripts/gallery_photo_guard.py import "/path/to/private/source" --apply --backup-dir "/path/to/new/private/backup"
 ```
 
-The private source needs a subfolder named with the new event's stable ID or the generated folder name. Review the event record and folder changes before staging. The indexer can move folders when a newly registered event changes existing album numbering.
+The private source needs a subfolder named with the new event's stable ID or the generated folder name. Review the event record and folder changes before staging. For a new album without a folder, the indexer uses the event ID. Existing folders and L numbers stay fixed when album order changes.
 
 ## Other situations
 

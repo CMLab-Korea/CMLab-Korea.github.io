@@ -24,7 +24,7 @@ Use `arxiv_url`, `project_url`, `code_url`, `dataset_url`, `venue_url` and any `
 
 For collaboration IDs explicitly recorded on the publication, take the union of `organizations` and the values of `author_organizations`. Resolve only IDs present in the [institution dictionary](https://cmlab-korea.github.io/data/institutions.json). Display-only labels in `affiliations` and UI-derived current affiliations should not be used as historical paper affiliations.
 
-Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` with the previous public snapshot for that ID. `media_folder` is relative to `assets/media/publications/`. A folder or number can also change when the catalog is reordered. Treat a new `accepted_on` paired with the approved type transition as the acceptance signal. Keep any private mapping and Drive synchronization in CMLab OS.
+Compare `type`, `status`, `catalog_number`, `accepted_on` and `media_folder` with the previous public snapshot for that ID. `media_folder` is relative to `assets/media/publications/`. Display numbers can change when the catalog is reordered. The assigned `media_folder` and existing media references stay fixed across reordering and lifecycle changes unless a media relocation has been separately approved. Preserve historical URLs for any approved relocation. Treat a new `accepted_on` paired with the approved type transition as the acceptance signal. Keep any private mapping and Drive synchronization in CMLab OS.
 
 ## News registration and publication venue policy
 

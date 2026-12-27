@@ -146,7 +146,9 @@ def evaluate(paths, read, visible, *, audit=False, size_exempt=()):
 
 
 def check_tree(base, head):
-    paths = split_paths(git("diff", "--name-only", "--diff-filter=ACMRT", "-z", base, head, "--", GALLERY))
+    # Exact relocations retain already-published bytes. Copies and edits still get checked.
+    paths = split_paths(git("diff", "--find-renames=100%", "--name-only", "--diff-filter=ACMT",
+                            "-z", base, head, "--", GALLERY))
     if not paths:
         return 0
     visible = split_paths(git("ls-tree", "-rz", "--name-only", head, "--", GALLERY))
