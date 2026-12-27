@@ -3,6 +3,11 @@
 ## Purpose
 Maintain the official public website of the Creative Vision & Multimedia Lab (CMLab), operated by its PI at Chung-Ang University. Deliver an attractive, fast, accessible, and maintainable research-lab website that attracts excellent prospective graduate students, academic collaborators, and industry partners.
 
+## Final task reports
+
+- For CMLab Website tasks, write the detailed final report in Korean, including results, changes, tests, unresolved issues, and follow-up actions. End with a concise English Executive Summary.
+- Keep code, commit messages, PR titles, and technical documentation in English. Follow the existing bilingual content policy for the website.
+
 ## Source of truth and repositories
 - Website repository: `CMLab-Korea/CMLab-Korea.github.io`. The sole official website is `https://cmlab-korea.github.io/`.
 - Website owns the official `data/publications.json` Catalog, `data/journals.json` JCR Registry, structured news, people, projects and publication archive, site design and publication/gallery media.
