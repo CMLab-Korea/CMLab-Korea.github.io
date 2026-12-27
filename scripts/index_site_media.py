@@ -10,6 +10,7 @@ from shutil import copyfile
 import subprocess
 from tempfile import TemporaryDirectory
 from unicodedata import normalize
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_EXTENSIONS = {".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif"}
@@ -123,32 +124,116 @@ def stage_publication_preview(paper):
         paper["teaser"] = still.as_posix()
 
 
+def resolve_publication_media(paper, root=ROOT, aliases=None):
+    """Resolve source media without writing the catalog or generating previews."""
+    aliases = aliases or {}
+    from sync_publications import validate_folder
+    folder = PAPERS / validate_folder(paper["media_folder"])
+    label = f'{paper["catalog_number"]} ({paper["id"]})'
+    media = {}
+    files = sorted((root / folder).glob("*"), key=lambda path: (filename_order(path), path.name))
+    for field, extensions, preferred in (
+        ("teaser", IMAGE_EXTENSIONS, "teaser"),
+        ("teaser_video", VIDEO_EXTENSIONS | CONVERTED_VIDEO_EXTENSIONS, "preview"),
+    ):
+        reference = paper.get(field) or ""
+        local = ""
+        external = ""
+        if reference:
+            url = urlsplit(reference)
+            if url.scheme:
+                if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password:
+                    raise ValueError(f"{label}: unsafe {field} URL: {reference!r}")
+                external = reference
+            else:
+                path = Path(reference)
+                if (not path.is_relative_to("assets") or ".." in path.parts or path.as_posix() != reference
+                        or any(c in reference for c in ("\\", "\x00"))):
+                    raise ValueError(f"{label}: unsafe {field} path: {reference!r}")
+                if path.is_relative_to(PAPER_PREVIEWS):
+                    if path.parent != PAPER_PREVIEWS or path.stem != str(paper["id"]):
+                        raise ValueError(f"{label}: {field} points to another publication's preview")
+                else:
+                    target = Path(aliases.get(reference, reference))
+                    if target.is_relative_to(PAPERS) and target.parent != folder:
+                        raise ValueError(f"{label}: {field} points outside its assigned folder: {reference!r}")
+                    if target.suffix.lower() not in extensions:
+                        raise ValueError(f"{label}: unsupported {field} file: {reference!r}")
+                    if (root / target).is_file():
+                        local = target.as_posix()
+                    elif target.parent != folder:
+                        raise ValueError(f"{label}: missing {field} outside its assigned folder: {reference!r}")
+
+        matches = [p.relative_to(root).as_posix() for p in files
+                   if p.suffix.lower() in extensions and p.is_file()
+                   and not p.name.startswith(".") and p.relative_to(root).as_posix() not in aliases]
+        preferred_matches = [p for p in matches if Path(p).stem.casefold() == preferred]
+        choices = preferred_matches or matches
+        if external:
+            media[field] = external
+        elif local and (not preferred_matches or local in preferred_matches):
+            media[field] = local
+        elif len(choices) <= 1:
+            media[field] = choices[0] if choices else ""
+        else:
+            names = ", ".join(Path(p).name for p in choices)
+            raise ValueError(f"{label}: ambiguous {field} in {folder}: {names}. "
+                             f"Keep one {preferred} file or set an explicit selection.")
+        selected = media[field]
+        if selected and not external:
+            path = root / selected
+            if not path.resolve().is_relative_to(root.resolve()) or not path.stat().st_size:
+                raise ValueError(f"{label}: unsafe or empty {field}: {selected}")
+    return media
+
+
+def check_source_media(paper):
+    """Check selected local bytes before the existing browser preview conversion."""
+    from PIL import Image
+    image, video = paper["teaser"], paper["teaser_video"]
+    try:
+        if image.startswith("assets/"):
+            with Image.open(ROOT / image) as source:
+                source.verify()
+        if video.startswith("assets/"):
+            probe = subprocess.run([
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=width,height:format=format_name", "-of", "json", str(ROOT / video),
+            ], check=True, capture_output=True, text=True)
+            details = json.loads(probe.stdout)
+            streams = details.get("streams", [])
+            formats = set(details.get("format", {}).get("format_name", "").split(","))
+            containers = {"mov", "mp4", "m4v", "matroska", "webm", "avi", "mpeg",
+                          "mpegvideo", "mpegts", "ogg", "asf"}
+            if (not formats & containers or not streams or not streams[0].get("width")
+                    or not streams[0].get("height") or probe.stderr):
+                raise ValueError("file has no readable video stream")
+    except (OSError, ValueError, SyntaxError, subprocess.CalledProcessError) as error:
+        raise ValueError(f'{paper["catalog_number"]}: invalid publication media '
+                         f'(image={image!r}, video={video!r}): {error}') from error
+
+
 def index_publication_media(stage_previews=False):
     paper_file = ROOT / "data/publications.json"
+    manifest = ROOT / "data/media-migration.json"
+    aliases = load(manifest).get("legacy_paths", {}) if manifest.is_file() else {}
     papers = load(paper_file)
-    videos = VIDEO_EXTENSIONS | CONVERTED_VIDEO_EXTENSIONS if stage_previews else VIDEO_EXTENSIONS
     for paper in papers:
-        folder = ROOT / PAPERS / paper["media_folder"]
-        for field, extensions, preferred in (
-            ("teaser", IMAGE_EXTENSIONS, "teaser"),
-            ("teaser_video", videos, "preview"),
-        ):
-            matches = assets(folder, extensions)
-            if matches:
-                paper[field] = next(
-                    (path for path in matches if Path(path).stem.casefold() == preferred),
-                    matches[0],
-                )
-            else:
-                fallback = paper.get(field, "")
-                if fallback.startswith(("http://", "https://")) or (fallback and (ROOT / fallback).is_file()):
-                    continue
-                paper[field] = ""
+        paper.update(resolve_publication_media(paper, ROOT, aliases))
         if stage_previews:
+            check_source_media(paper)
+            folder = ROOT / PAPERS / paper["media_folder"]
+            # A preferred animated preview GIF can supply video without displacing the chosen poster.
             if not paper["teaser_video"]:
-                gif = next(iter(assets(folder, {".gif"}, "preview")), None)
-                if gif and animated_gif(ROOT / gif):
-                    paper["teaser_video"] = gif
+                gifs = [p for p in assets(folder, {".gif"}, "preview") if p not in aliases]
+                if len(gifs) > 1:
+                    raise ValueError(f'{paper["catalog_number"]}: ambiguous preview GIFs in {folder}')
+                if gifs:
+                    gif = ROOT / gifs[0]
+                    if not gif.resolve().is_relative_to(ROOT.resolve()):
+                        raise ValueError(f'{paper["catalog_number"]}: unsafe preview GIF: {gifs[0]}')
+                    if animated_gif(gif):
+                        paper["teaser_video"] = gifs[0]
             stage_publication_preview(paper)
     save(paper_file, papers)
 
@@ -251,6 +336,19 @@ def index_profile_photos():
     save(people_file, people)
 
 
+def check_publication_alias_removals(site, base):
+    removed = subprocess.check_output([
+        "git", "diff", "--no-renames", "--diff-filter=D", "--name-only", "-z",
+        base, "HEAD", "--", PAPERS.as_posix(),
+    ]).decode().split("\0")
+    aliases = load(site / "data/media-migration.json").get("legacy_paths", {})
+    removed = set(removed)
+    for old, current in aliases.items():
+        if current in removed and not (site / current).is_file() and not (site / old).is_file():
+            raise ValueError(f"Historical media URL would disappear: {old} (source {current}). "
+                             "Restore the source or obtain approval for a compatibility mapping update.")
+
+
 def copy_legacy_media_paths():
     aliases = load(ROOT / "data/media-migration.json").get("legacy_paths", {})
     for old, current in aliases.items():
@@ -318,6 +416,7 @@ if __name__ == "__main__":
     scope.add_argument("--for-deploy", action="store_true")
     scope.add_argument("--sync-folders", action="store_true", help="Create and register upload folders")
     parser.add_argument("--site-dir", type=Path, help="Index a staged deployment directory")
+    parser.add_argument("--media-base", help="Compare historical publication URLs with this Git commit")
     options = parser.parse_args()
     if options.site_dir:
         if not options.for_deploy:
@@ -333,6 +432,8 @@ if __name__ == "__main__":
         index_profile_photos()
     if options.site_dir:
         from validate_journal_metrics import validate_public_projection
+        if options.media_base:
+            check_publication_alias_removals(ROOT, options.media_base)
         copy_legacy_media_paths()
         check_staged_site_links()
         validate_public_projection(load(ROOT / "data/journals.json"))

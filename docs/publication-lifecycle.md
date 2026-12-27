@@ -17,6 +17,18 @@ Catalog Numbers are display identifiers. The U series can change when a paper is
 
 Use a two-digit venue year in conference short labels, such as `CVPR'26`. Use a yearless official journal name or established alias, such as `Neurocomputing` or `IEEE TPAMI`. See [venue and news policy](public-data-interfaces.md#news-registration-and-publication-venue-policy). Approval dates stay in `accepted_on`. Accepted entries may carry a provisional catalog year while the final year is pending.
 
+## Update an existing demo in GitHub Desktop
+
+1. Fetch the latest changes in GitHub Desktop and locate the paper by its stable ID or current catalog number in `data/publications.json`. Open its assigned `media_folder` under `assets/media/publications/`.
+2. Add or replace approved public media in that folder. Replace a file in place to keep its public URL. To switch from image to video or video to image, remove the old optional preview if its URL may be retired. Keep an image alongside a video to use it as a poster. Optional names `teaser.jpg` and `preview.mp4` make the intended choices clear.
+3. Review the media diff, commit, and push. Check Pages packaging and the journal/regression checks in GitHub Actions. After main deploys, open the Publications card and check the poster and playback.
+
+Images support JPEG, PNG, WebP, GIF and AVIF. Videos support MP4 and WebM, plus MOV, M4V, MKV, AVI, MPG, MPEG, OGV and WMV for staged conversion. Pages retains a browser-compatible MP4 and can generate a poster or convert a preview GIF. Media metadata and content must be approved for public release.
+
+The resolver handles images and videos independently. A valid external reference stays explicit. A supported `teaser` image or `preview` video takes precedence in the assigned folder. Among multiple preferred files, an existing explicit selection resolves the tie. Without a preferred file, keep a valid explicit selection or use the sole candidate. If a previously selected file in the assigned folder is absent, an unambiguous replacement is automatic, and optional media can resolve to empty. A missing explicit file outside the assigned folder is an error. Generated previews and historical alias copies do not compete as new source files.
+
+Routine unambiguous changes need no terminal commands or JSON edit. For an ambiguity, keep one preferred candidate or ask a maintainer to record an explicit selection. For invalid media, replace the reported file with a supported, readable copy. Preserve registered historical URLs. A removal or rename that would break one requires separate PI approval and a reviewed compatibility update. Preserve the assigned folder even when the paper changes type or display order. See the [Pages media contract](pages-media-size.md).
+
 ## Common JCR, historical metrics and SCIE
 
 The existing Registry matcher uses explicit journal ID, ISSN/eISSN, then official name and aliases. Ambiguous and unmatched identities require review. Accepted and Published Journal records are eligible once per stable ID. Overview uses that denominator. The same verified, public, complete current Edition record supplies the card badge, popover and Overview row. The lowest verified S2Journal IF(%) category supplies Top %. A registered journal can have no verified metric. Its paper displays normally and validation reports the missing Edition.
