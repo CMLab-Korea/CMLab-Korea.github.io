@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stage_discoverability import distinction_badge, PAGES, localized_feature_card, publication_list, read_json, recent_updates, publication_counts, reviewer_cards, representative_papers, selected_work_pools, stage
 
 
-from index_site_media import validate_gallery
+from index_site_media import resolve_publication_media, validate_gallery
 from sync_publications import update_catalog
 from validate_journal_metrics import validate_catalog
 
@@ -132,10 +132,6 @@ class DiscoverabilityTest(unittest.TestCase):
         self.assertEqual((seal["catalog_number"], seal["type"], seal["status"], seal["accepted_on"]),
                          ("J9", "Journal", "Accepted", "2026-12-17"))
         self.assertFalse(seal.get("venue_url"))
-        self.assertFalse(seal["teaser"])
-        self.assertTrue((ROOT / seal["teaser_video"]).is_file())
-        refgc = next(p for p in papers if p["id"] == 33)
-        self.assertTrue((ROOT / refgc["teaser_video"]).is_file())
         self.assertEqual(seal["arxiv_url"], "https://arxiv.org/abs/2604.26883")
         self.assertEqual(seal["project_url"], "https://cmlab-korea.github.io/SEAL/")
 
@@ -155,6 +151,7 @@ class DiscoverabilityTest(unittest.TestCase):
                 self.assertIn(f'<p class="feature-venue" lang="en">{credit}</p>', card)
 
     def test_catalog_link_integrity(self):
+        aliases = read_json(ROOT, "media-migration.json")["legacy_paths"]
         for paper in read_json(ROOT, "publications.json"):
             with self.subTest(paper=paper["catalog_number"]):
                 active = [paper[field] for field in ("venue_url", "project_url", "arxiv_url", "arxiv_revision",
@@ -190,8 +187,7 @@ class DiscoverabilityTest(unittest.TestCase):
                 for url in unavailable:
                     self.assertNotIn(f'href="{escape(url, quote=True)}"', static_row)
 
-                for field in ("teaser", "teaser_video"):
-                    path = paper.get(field, "")
+                for path in resolve_publication_media(paper, ROOT, aliases).values():
                     if path and not urlsplit(path).scheme:
                         self.assertTrue(path.startswith("assets/") and (ROOT / path).is_file(), path)
 
