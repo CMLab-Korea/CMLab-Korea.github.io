@@ -512,6 +512,10 @@ PUBLISHER_HOSTS = {
 
 def publisher_url(value):
     parts = urlsplit(value or "")
+    if parts.scheme == "https" and parts.netloc == "linkinghub.elsevier.com":
+        match = re.fullmatch(r"/retrieve/pii/([A-Z0-9]+)", parts.path)
+        if match:
+            return "https://www.sciencedirect.com/science/article/pii/" + match[1]
     if parts.scheme == "https" and parts.netloc in PUBLISHER_HOSTS and parts.path not in {"", "/"}:
         return parts._replace(query="", fragment="").geturl()
     return ""

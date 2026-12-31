@@ -17,6 +17,7 @@ class FixtureSources:
         self.rows = []
         self.pages = {}
         self.calls = []
+        self.link_status = {}
 
     def json(self, url, provider):
         self.calls.append((provider, url))
@@ -90,6 +91,14 @@ class PublisherDiscoveryTest(unittest.TestCase):
         from discover_publication_releases import proposal_key
         self.assertEqual(unseen_proposals(proposals, {proposal_key(proposals[0])}), [])
         self.assertEqual(fingerprint, release_fingerprint(self.scan()[0]))
+
+    def test_elsevier_resolver_location_is_canonicalized(self):
+        self.row.pop("resource")
+        resolver = "https://doi.org/" + self.doi
+        self.sources.link_status[resolver] = (
+            302, "https://linkinghub.elsevier.com/retrieve/pii/S0925231226034478?source=doi")
+        proposals, _ = self.scan()
+        self.assertEqual(proposals[0]["changes"]["venue_url"], self.url)
 
     def test_final_record_preserves_existing_url_and_online_date(self):
         existing = {**self.paper, "doi": self.doi, "venue_url": self.url + "?old=keep",
