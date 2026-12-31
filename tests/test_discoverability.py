@@ -131,7 +131,9 @@ class DiscoverabilityTest(unittest.TestCase):
         seal = next(p for p in papers if p["id"] == 34)
         self.assertEqual((seal["catalog_number"], seal["type"], seal["status"], seal["accepted_on"]),
                          ("J9", "Journal", "Accepted", "2026-12-17"))
-        self.assertFalse(seal.get("venue_url"))
+        self.assertEqual(seal["venue_url"], "https://www.sciencedirect.com/science/article/pii/S0925231226034478")
+        self.assertEqual(seal["doi"], "10.1016/j.neucom.2026.136049")
+        self.assertEqual(seal["publisher_release"], {"stage": "journal_preproof", "available_online": "2026-12-23"})
         self.assertEqual(seal["arxiv_url"], "https://arxiv.org/abs/2604.26883")
         self.assertEqual(seal["project_url"], "https://cmlab-korea.github.io/SEAL/")
 

@@ -706,7 +706,7 @@
     function paperLinks(paper) {
       const links = new Map();
       const resources = [
-        [venueBadge(paper), paper.venue_url],
+        [paper.publisher_release || paper.doi ? 'Paper' : venueBadge(paper), paper.venue_url],
         ['Project', paper.project_url],
         ['arXiv', paper.arxiv_url],
         ['Code', paper.code_url],

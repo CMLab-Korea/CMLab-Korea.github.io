@@ -3,8 +3,10 @@
 import argparse
 import base64
 from collections import Counter, defaultdict
+from datetime import date
 import hashlib
 import html
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -17,6 +19,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import xml.etree.ElementTree as ET
 
 from sync_publications import ROOT, load, public_url, save
+from validate_journal_metrics import journal_match, serial
 
 ORG = "CMLab-Korea"
 PAGES = "https://cmlab-korea.github.io/"
@@ -114,7 +117,7 @@ class Sources:
                 self.arxiv_at = time.monotonic()
             self.metrics[provider]["requests"] += 1
             try:
-                open_url = self.no_redirect.open if url.startswith(GITHUB) or provider == "GitHub Pages" else urlopen
+                open_url = self.no_redirect.open if url.startswith(GITHUB) or provider in {"GitHub Pages", "Publisher", "Proceedings", "DOI resolver"} else urlopen
                 with open_url(Request(url, headers=headers), timeout=15) as response:
                     content = response.read(2_000_001)
                 self.link_status[url] = (200, None)
@@ -500,6 +503,311 @@ def from_crossref(papers, sources):
                 yield candidate(paper, "venue_url", url, url, "Crossref publisher record; verify the official publication and approval", True)
 
 
+PUBLISHER_HOSTS = {
+    "www.sciencedirect.com", "ieeexplore.ieee.org", "dl.acm.org",
+    "link.springer.com", "www.nature.com", "ojs.aaai.org",
+    "openaccess.thecvf.com", "proceedings.neurips.cc", "proceedings.mlr.press",
+}
+
+
+def publisher_url(value):
+    parts = urlsplit(value or "")
+    if parts.scheme == "https" and parts.netloc in PUBLISHER_HOSTS and parts.path not in {"", "/"}:
+        return parts._replace(query="", fragment="").geturl()
+    return ""
+
+
+def publisher_doi(value):
+    value = (value or "").removeprefix("https://doi.org/").lower()
+    return value if safe_url("https://doi.org/" + value) and not value.startswith("10.48550/") else ""
+
+
+def publisher_targets(papers):
+    for paper in papers:
+        if paper["type"] not in {"Journal", "Conference"} or paper["status"] not in {"Accepted", "Published"}:
+            continue
+        release = paper.get("publisher_release", {})
+        final = release.get("stage") in {"version_of_record", "proceedings"}
+        if paper.get("venue_url") and (final or paper["status"] == "Published"):
+            if paper["type"] == "Conference" or ((paper.get("doi") or publisher_doi(paper["venue_url"]))
+                    and paper.get("volume") and (paper.get("article_number") or paper.get("pages"))
+                    and (not release or final)):
+                continue
+        yield paper
+
+
+class CitationMeta(HTMLParser):
+    def __init__(self, page):
+        super().__init__(convert_charrefs=True)
+        self.values = defaultdict(list)
+        self.feed(page)
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "meta":
+            return
+        data = dict(attrs)
+        name, value = data.get("name"), data.get("content")
+        if name and value:
+            self.values[name.casefold()].append(value.strip())
+
+    def first(self, field):
+        return next(iter(self.values[field]), "")
+
+
+def publisher_identity(paper, journals, conferences, editions):
+    if paper["type"] == "Journal":
+        matches = journal_match(paper, journals)
+        if len(matches) != 1:
+            return None
+        journal = matches[0]
+        return ({normalize(n) for n in [journal["official_name"], *journal["aliases"]]},
+                {serial(journal[k]) for k in ("issn", "eissn")} - {""}, None)
+    edition = editions.get(paper.get("conference_edition_id"))
+    if not (edition and edition["year"] == paper["year"]):
+        return None
+    venue = conferences.get(edition["conference_id"])
+    if not venue:
+        return None
+    names = [venue["name"], venue["abbreviation"], paper["venue"]]
+    if edition["conference_id"] == "cvpr":
+        names.append("IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)")
+    return ({normalize(n) for n in names}, set(), edition)
+
+
+def venue_year_match(name, names, year, event_year=None):
+    words = normalize(name).split()
+    years = {word for word in words if re.fullmatch(r"(?:19|20)\d{2}", word)}
+    stripped = " ".join(word for word in words if word not in years)
+    return stripped in names and (years == {str(year)} or not years and event_year == year)
+
+
+def crossref_publisher_match(paper, row, venue):
+    names, identifiers, edition = venue
+    expected_type = "proceedings-article" if edition else "journal-article"
+    if row.get("type") != expected_type or not publisher_doi(row.get("DOI")):
+        return False
+    if row.get("relation", {}).get("is-preprint-of"):
+        return False
+    title = next(iter(row.get("title", [])), "")
+    subtitle = next(iter(row.get("subtitle", [])), "")
+    byline = [f'{a.get("given", "")} {a.get("family", "")}' for a in row.get("author", [])]
+    if not exact(paper, " ".join([title, subtitle]), byline):
+        return False
+    containers = row.get("container-title", [])
+    if not edition:
+        registered = {serial(n) for n in row.get("ISSN", [])}
+        return any(normalize(n) in names for n in containers) and (not registered or bool(registered & identifiers))
+    event = row.get("event", {})
+    start = (event.get("start", {}).get("date-parts") or [[]])[0]
+    return any(venue_year_match(n, names, edition["year"], next(iter(start), None))
+               for n in [event.get("name", ""), *containers])
+
+
+def full_date(value):
+    try:
+        return date.fromisoformat(value.replace("/", "-")).isoformat()
+    except ValueError:
+        return ""
+
+
+def publisher_changes(paper, page, url, venue, doi=""):
+    """Return an atomic proposal only from matching official article metadata."""
+    meta = CitationMeta(page)
+    names, _, edition = venue
+    title = meta.first("citation_title")
+    if not exact(paper, title, meta.values["citation_author"]):
+        return None
+    observed_doi = publisher_doi(meta.first("citation_doi"))
+    if doi and observed_doi != doi:
+        return None
+    doi = observed_doi
+    existing_doi = publisher_doi(paper.get("doi")) or publisher_doi(paper.get("venue_url"))
+    if existing_doi and doi and existing_doi != doi:
+        return None
+
+    if edition:
+        publication_date = meta.first("citation_publication_date") or meta.first("citation_date")
+        year_match = re.match(r"^(\d{4})(?:[/-]|$)", publication_date)
+        event_year = int(year_match[1]) if year_match else None
+        venue_name = meta.first("citation_conference_title")
+        # CVF pages often omit citation_conference_title; their official edition URL identifies the proceedings.
+        cvf_edition = (edition["conference_id"] in {"cvpr", "iccv"}
+                       and urlsplit(url).netloc == "openaccess.thecvf.com"
+                       and urlsplit(url).path.startswith(f"/content/{edition['id'].replace('-', '').upper()}/html/"))
+        if not cvf_edition and not venue_year_match(venue_name, names, edition["year"], event_year):
+            return None
+        stage = "proceedings"
+    else:
+        if normalize(meta.first("citation_journal_title")) not in names:
+            return None
+        label = normalize(meta.first("citation_publication_stage") or meta.first("citation_article_type"))
+        stage = {"journal pre proof": "journal_preproof", "article in press": "in_press",
+                 "early access": "early_access", "version of record": "version_of_record"}.get(label)
+
+    changes = {}
+    if not paper.get("venue_url"):
+        changes["venue_url"] = url
+    if doi and not paper.get("doi"):
+        changes["doi"] = doi
+    release = dict(paper.get("publisher_release", {}))
+    if stage and (release.get("stage") not in {"version_of_record", "proceedings"}
+                  or stage in {"version_of_record", "proceedings"}):
+        release["stage"] = stage
+    if online := full_date(meta.first("citation_online_date")):
+        release.setdefault("available_online", online)
+
+    final_date = full_date(meta.first("citation_publication_date"))
+    if stage == "version_of_record" and final_date:
+        if paper["status"] == "Accepted":
+            changes.update(status="Published", year=int(final_date[:4]))
+        for source, field in (("citation_volume", "volume"), ("citation_issue", "issue"),
+                              ("citation_article_number", "article_number")):
+            if meta.first(source) and not paper.get(field):
+                changes[field] = meta.first(source)
+    elif stage == "proceedings" and paper["status"] == "Accepted":
+        changes["status"] = "Published"
+    if release != paper.get("publisher_release", {}):
+        changes["publisher_release"] = release
+    return changes
+
+
+def cvf_pages(paper, edition, sources):
+    if not edition or edition["conference_id"] not in {"cvpr", "iccv"} or (
+            paper.get("conference_track_id") not in {None, "main"}
+            or "findings" in paper["venue"].casefold()):
+        return []
+    event = edition["id"].replace("-", "").upper()
+    index = f"https://openaccess.thecvf.com/{event}?day=all"
+    document = sources.get(index, "Proceedings") or ""
+    return [urljoin(index, path) for path, title in re.findall(
+        r'<a\b[^>]*\bhref=["\x27]([^"\x27]+)["\x27][^>]*>(.*?)</a>', document, re.I | re.S)
+        if normalize(plain(title)) == normalize(paper["title"])
+        and urlsplit(urljoin(index, path)).path.startswith(f"/content/{event}/html/")
+        and publisher_url(urljoin(index, path))]
+
+
+def openreview_proceedings(paper, edition, sources):
+    if not edition or paper.get("venue_url") or paper.get("conference_track_id") not in {None, "main"}:
+        return []
+    domain = {"iclr": "ICLR.cc", "neurips": "NeurIPS.cc"}.get(edition["conference_id"])
+    if not domain or any(label in paper["venue"].casefold() for label in ("workshop", "findings")):
+        return []
+    group = f"{domain}/{edition['year']}/Conference"
+    query = "https://api2.openreview.net/notes/search?" + urlencode({
+        "term": paper["title"], "group": group, "limit": 5,
+    })
+    matches = []
+    for note in (sources.json(query, "OpenReview Proceedings") or {}).get("notes", []):
+        content = note.get("content", {})
+        venue = content.get("venueid", {}).get("value")
+        names = content.get("authors", {}).get("value", [])
+        title = content.get("title", {}).get("value", "")
+        note_id = note.get("forum") or ""
+        if venue != group or not exact(paper, title, names) or not re.fullmatch(r"[A-Za-z0-9_-]+", note_id):
+            continue
+        label = normalize(content.get("venue", {}).get("value", ""))
+        if not label.startswith(f"{edition['conference_id']} {edition['year']}"):
+            continue
+        url = "https://openreview.net/forum?id=" + note_id
+        # A public accepted forum is durable official evidence, but may precede the proceedings.
+        changes = {"venue_url": url}
+        matches.append({"id": paper["id"], "field": "publisher_release", "url": url, "evidence": url,
+                        "changes": changes, "decision": "Verified",
+                        "reason": "Public OpenReview proceedings group, title and ordered byline verified"})
+    return matches
+
+
+def from_publishers(papers, sources, journals, conferences, editions):
+    proposals, review = [], []
+    stats = sources.metrics["Publisher tracking"]
+    targets = list(publisher_targets(papers))
+    stats["targeted_papers"] = len(targets)
+    stats["excluded_complete_or_out_of_scope"] = len(papers) - len(targets)
+    doi_owners = defaultdict(set)
+    for paper in papers:
+        for value in (paper.get("doi"), paper.get("venue_url")):
+            if doi := publisher_doi(value):
+                doi_owners[doi].add(paper["id"])
+    crossref_blocked = False
+    for paper in targets:
+        venue = publisher_identity(paper, journals, conferences, editions)
+        if venue is None:
+            stats["excluded_missing_registry_identity"] += 1
+            continue
+        doi = publisher_doi(paper.get("doi")) or publisher_doi(paper.get("venue_url"))
+        direct = publisher_url(paper.get("venue_url"))
+        leads = {(direct, "")} if direct else set()
+        online_dates = {}
+        stats["searched_papers"] += 1
+        if not crossref_blocked:
+            query = "https://api.crossref.org/works" + (
+                "/" + doi if doi else "?" + urlencode({"query.bibliographic": paper["title"], "rows": 3}))
+            payload = sources.json(query, "Crossref")
+            if payload is None:
+                crossref_blocked = any(error.startswith("Crossref:") for error in sources.errors)
+                stats["crossref_unavailable"] += 1
+            message = (payload or {}).get("message", {})
+            rows = [message] if doi else message.get("items", [])
+            matches = [row for row in rows if crossref_publisher_match(paper, row, venue)]
+            stats["crossref_exact_matches"] += len(matches)
+            if payload and not matches:
+                stats["crossref_no_exact_match"] += 1
+            for row in matches:
+                found = publisher_doi(row["DOI"])
+                url = publisher_url(row.get("resource", {}).get("primary", {}).get("URL"))
+                if not url and not (doi_owners[found] - {paper["id"]}) and (not doi or doi == found):
+                    resolver = "https://doi.org/" + found
+                    sources.get(resolver, "DOI resolver")
+                    status, location = sources.link_status.get(resolver, (None, None))
+                    if status in {301, 302, 303, 307, 308}:
+                        url = publisher_url(location)
+                date_parts = (row.get("published-online", {}).get("date-parts") or [[]])[0]
+                if len(date_parts) == 3 and all(type(value) is int for value in date_parts):
+                    online_dates[found] = full_date(f"{date_parts[0]:04d}-{date_parts[1]:02d}-{date_parts[2]:02d}")
+                if url and not (doi_owners[found] - {paper["id"]}) and (not doi or doi == found):
+                    leads.discard((url, ""))
+                    leads.add((url, found))
+                else:
+                    evidence = "https://doi.org/" + found
+                    review.append(candidate(paper, "venue_url", evidence, evidence,
+                                            "Crossref match needs an independently verified official record", True))
+        if not direct:
+            leads.update((url, "") for url in cvf_pages(paper, venue[2], sources))
+        verified = openreview_proceedings(paper, venue[2], sources)
+        stats["official_matches"] += len(verified)
+        for url, found in sorted(leads):
+            if url in paper.get("unavailable_urls", ()):
+                continue
+            document = sources.get(url, "Publisher")
+            changes = publisher_changes(paper, document, url, venue, found) if document else None
+            if changes is None or (doi_owners[changes.get("doi", "")] - {paper["id"]}):
+                stats["official_unverified" if document else "official_unavailable"] += 1
+                review.append({"id": paper["id"], "field": "publisher_release", "url": url, "evidence": url,
+                               "decision": "Review Required", "reason": "Official record unavailable or identity incomplete"})
+            else:
+                stats["official_matches"] += 1
+                release = changes.get("publisher_release", paper.get("publisher_release", {}))
+                if found and online_dates.get(found) and not release.get("available_online"):
+                    changes["publisher_release"] = {**release, "available_online": online_dates[found]}
+                if changes:
+                    verified.append({"id": paper["id"], "field": "publisher_release", "url": url,
+                                     "evidence": url, "changes": changes, "decision": "Verified",
+                                     "reason": "Official title, ordered byline and venue verified"})
+        # Multiple distinct official proposals may indicate a track or edition conflict.
+        variants = {json.dumps(item["changes"], sort_keys=True) for item in verified}
+        if len(variants) == 1:
+            chosen = verified[0]
+            if found_doi := chosen["changes"].get("doi"):
+                doi_owners[found_doi].add(paper["id"])
+            proposals.append(chosen)
+        elif verified:
+            review.extend({**item, "decision": "Review Required", "reason": "Conflicting official records"}
+                          for item in verified)
+    stats["proposals"] = len(proposals)
+    stats["review_required"] = len(review)
+    return proposals, review
+
+
 def id_from_doi(doi):
     match = re.fullmatch(r"(?:https://doi\.org/)?10\.48550/arxiv\.(" + ARXIV_ID.pattern + r")", doi or "", re.I)
     return match[1].split("v")[0] if match else None
@@ -787,6 +1095,10 @@ def apply(root, proposals):
     for item in proposals:
         paper = by_id[item["id"]]
         field, url = item["field"], item["url"]
+        if field == "publisher_release" and "changes" in item:
+            paper.update(item["changes"])
+            paper.setdefault("release_evidence", {})[field] = item["evidence"]
+            continue
         if field in EXTERNAL_FIELDS:
             paper.setdefault("additional_links", []).append({"label": field, "url": url})
         else:
@@ -799,8 +1111,15 @@ def apply(root, proposals):
         save(path, papers)
 
 
+def proposal_identity(item):
+    key = (item["id"], item["field"], item["url"])
+    if "changes" in item:
+        return (*key, json.dumps(item["changes"], sort_keys=True))
+    return key
+
+
 def proposal_key(item):
-    return hashlib.sha256(json.dumps((item["id"], item["field"], item["url"])).encode()).hexdigest()[:20]
+    return hashlib.sha256(json.dumps(proposal_identity(item)).encode()).hexdigest()[:20]
 
 
 def unseen_proposals(proposals, seen):
@@ -808,7 +1127,7 @@ def unseen_proposals(proposals, seen):
 
 
 def release_fingerprint(proposals):
-    changes = sorted((item["id"], item["field"], item["url"]) for item in proposals)
+    changes = sorted(proposal_identity(item) for item in proposals)
     return hashlib.sha256(json.dumps(changes).encode()).hexdigest()[:20]
 
 
@@ -825,6 +1144,9 @@ def main():
     institutions = load(args.site_dir / "data/institutions.json")
     people = load(args.site_dir / "data/people.json")
     sources = Sources()
+    journals = load(args.site_dir / "data/journals.json")["journals"]
+    conferences = {row["id"]: row for row in load(args.site_dir / "data/conferences.json")["records"]}
+    editions = {row["id"]: row for row in load(args.site_dir / "data/conference-editions.json")["records"]}
     if args.verify_tracking:
         if args.apply:
             parser.error("--verify-tracking is read-only")
@@ -847,6 +1169,13 @@ def main():
                   "official_verification": official, "fallback_verification": fallback_results,
                   "otter_found": any(i["url"].rstrip("/") in {PAGES + "OTTER", "https://arxiv.org/abs/2611.40957"} for i in leads),
                   "health": discovery_health(sources), "sources": sources.metrics, "http": sources.http_diagnostics}
+        seal = next((p for p in papers if p["id"] == 34), None)
+        if seal:
+            hidden = {k: v for k, v in seal.items() if k not in
+                      {"venue_url", "doi", "publisher_release", "release_evidence"}}
+            found, pending = from_publishers([hidden], sources, journals, conferences, editions)
+            report["publisher_held_out"] = {"id": 34, "found": found, "review_required": pending}
+            report.update(provider_errors=sorted(sources.errors), health=discovery_health(sources))
         save(args.report, report)
         return
     active_ids = {paper['id'] for paper in active}
@@ -862,6 +1191,13 @@ def main():
     if not sources.metrics["arXiv"]["parsed_feeds"] or any(e.startswith("arXiv:") for e in sources.errors):
         candidates.extend(from_secondary(active, sources, "DataCite"))
     proposals, review = reconcile(papers, candidates, sources)
+    publisher_proposals, publisher_review = from_publishers(papers, sources, journals, conferences, editions)
+    proposals.extend(publisher_proposals)
+    review.extend(item for item in publisher_review if item)
+    sources.metrics["Preprint tracking"].update(targeted_papers=len(active),
+        searched_papers=sources.metrics["arXiv"]["searched_papers"],
+        matched_records=sources.metrics["arXiv"]["matched_records"],
+        candidates=sum(bool(item) for item in candidates if item and item["id"] in active_ids))
     if args.seen:
         proposals = unseen_proposals(proposals, set(args.seen.read_text().splitlines()))
     for item in proposals:

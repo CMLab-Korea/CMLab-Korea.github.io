@@ -785,7 +785,16 @@
       "arxiv_revision": "https://arxiv.org/abs/2604.26883v2"
     },
     "summary_ko": "단일 이미지로 의미를 반영한 맞춤 스티커를 생성하는 방법과 스티커 데이터셋을 제안합니다.",
-    "accepted_on": "2026-12-17"
+    "accepted_on": "2026-12-17",
+    "venue_url": "https://www.sciencedirect.com/science/article/pii/S0925231226034478",
+    "doi": "10.1016/j.neucom.2026.136049",
+    "publisher_release": {
+      "stage": "journal_preproof",
+      "available_online": "2026-12-23"
+    },
+    "release_evidence": {
+      "publisher_release": "https://www.sciencedirect.com/journal/neurocomputing/articles-in-press"
+    }
   },
   {
     "id": 1,
