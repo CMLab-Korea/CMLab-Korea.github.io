@@ -19,7 +19,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import xml.etree.ElementTree as ET
 
 from sync_publications import ROOT, load, public_url, save
-from validate_journal_metrics import journal_match, serial
+from validate_journal_metrics import journal_match, publisher_doi, serial
 
 ORG = "CMLab-Korea"
 PAGES = "https://cmlab-korea.github.io/"
@@ -521,22 +521,19 @@ def publisher_url(value):
     return ""
 
 
-def publisher_doi(value):
-    value = (value or "").removeprefix("https://doi.org/").lower()
-    return value if safe_url("https://doi.org/" + value) and not value.startswith("10.48550/") else ""
-
-
 def publisher_targets(papers):
+    interim = {"journal_preproof", "in_press", "early_access"}
     for paper in papers:
         if paper["type"] not in {"Journal", "Conference"} or paper["status"] not in {"Accepted", "Published"}:
             continue
-        release = paper.get("publisher_release", {})
-        final = release.get("stage") in {"version_of_record", "proceedings"}
-        if paper.get("venue_url") and (final or paper["status"] == "Published"):
-            if paper["type"] == "Conference" or ((paper.get("doi") or publisher_doi(paper["venue_url"]))
-                    and paper.get("volume") and (paper.get("article_number") or paper.get("pages"))
-                    and (not release or final)):
-                continue
+        stage = paper.get("publisher_release", {}).get("stage")
+        if paper["status"] == "Published" and paper.get("venue_url") and stage not in interim:
+            if paper["type"] == "Conference":
+                continue  # Official proceedings may have no DOI.
+            has_doi = publisher_doi(paper.get("doi")) or publisher_doi(paper["venue_url"])
+            locator = paper.get("article_number") or paper.get("pages")
+            if has_doi and locator and (stage == "version_of_record" or paper.get("volume")):
+                continue  # An explicit version of record can be volume-less.
         yield paper
 
 
@@ -654,8 +651,9 @@ def publisher_changes(paper, page, url, venue, doi=""):
     if doi and not paper.get("doi"):
         changes["doi"] = doi
     release = dict(paper.get("publisher_release", {}))
-    if stage and (release.get("stage") not in {"version_of_record", "proceedings"}
-                  or stage in {"version_of_record", "proceedings"}):
+    stage_order = {"journal_preproof": 1, "in_press": 1, "early_access": 2,
+                   "version_of_record": 3, "proceedings": 3}
+    if stage and stage_order[stage] > stage_order.get(release.get("stage"), 0):
         release["stage"] = stage
     if online := full_date(meta.first("citation_online_date")):
         release.setdefault("available_online", online)
@@ -668,6 +666,11 @@ def publisher_changes(paper, page, url, venue, doi=""):
                               ("citation_article_number", "article_number")):
             if meta.first(source) and not paper.get(field):
                 changes[field] = meta.first(source)
+        if not paper.get("pages"):
+            first, last = meta.first("citation_firstpage"), meta.first("citation_lastpage")
+            pages = meta.first("citation_pages") or (f"{first}–{last}" if first and last else "")
+            if pages:
+                changes["pages"] = pages
     elif stage == "proceedings" and paper["status"] == "Accepted":
         changes["status"] = "Published"
     if release != paper.get("publisher_release", {}):
@@ -774,7 +777,9 @@ def from_publishers(papers, sources, journals, conferences, editions):
                 else:
                     evidence = "https://doi.org/" + found
                     review.append(candidate(paper, "venue_url", evidence, evidence,
-                                            "Crossref match needs an independently verified official record", True))
+                                            "Publisher DOI conflicts with an existing catalog identifier"
+                                            if (doi_owners[found] - {paper["id"]}) or (doi and doi != found)
+                                            else "Crossref match needs an independently verified official record", True))
         if not direct:
             leads.update((url, "") for url in cvf_pages(paper, venue[2], sources))
         verified = openreview_proceedings(paper, venue[2], sources)
@@ -801,12 +806,19 @@ def from_publishers(papers, sources, journals, conferences, editions):
         variants = {json.dumps(item["changes"], sort_keys=True) for item in verified}
         if len(variants) == 1:
             chosen = verified[0]
-            if found_doi := chosen["changes"].get("doi"):
-                doi_owners[found_doi].add(paper["id"])
             proposals.append(chosen)
         elif verified:
             review.extend({**item, "decision": "Review Required", "reason": "Conflicting official records"}
                           for item in verified)
+    incoming = Counter(item["changes"]["doi"] for item in proposals if "doi" in item["changes"])
+    if any(count > 1 for count in incoming.values()):
+        unique = []
+        for item in proposals:
+            if incoming[item["changes"].get("doi")] > 1:
+                review.append({**item, "decision": "Review Required", "reason": "DOI proposed for multiple publications"})
+            else:
+                unique.append(item)
+        proposals = unique
     stats["proposals"] = len(proposals)
     stats["review_required"] = len(review)
     return proposals, review

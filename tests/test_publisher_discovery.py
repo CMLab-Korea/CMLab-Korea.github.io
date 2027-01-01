@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from discover_publication_releases import apply, from_publishers, publisher_targets, release_fingerprint, unseen_proposals
 from index_site_media import load, save
+from validate_journal_metrics import publisher_doi
 
 
 class FixtureSources:
@@ -69,6 +70,45 @@ class PublisherDiscoveryTest(unittest.TestCase):
     def scan(self, paper=None):
         return from_publishers([paper or self.paper], self.sources, self.journals,
                                self.conferences, self.editions)
+
+    def test_normalizes_only_supported_publisher_dois(self):
+        for value in (" 10.1016/J.NEUCOM.2026.136049 ", "HTTPS://DOI.ORG/10.1016%2FJ.NEUCOM.2026.136049"):
+            self.assertEqual(publisher_doi(value), self.doi)
+        for value in (None, 10, "10.48550/arXiv.2604.26883", "10.1016/a b", "10.1016/a%20b",
+                      "10.1016/a%ZZ", "10.1016/a%252Fb", "10.1016///", "https://doi.org/10.1016/a?x=1",
+                      "https://doi.org.evil.test/10.1016/a", "https://doi.org/10.1016/a#section"):
+            with self.subTest(value=value):
+                self.assertEqual(publisher_doi(value), "")
+
+    def test_doi_conflicts_do_not_overwrite_or_assign_twice(self):
+        other = {**self.paper, "id": 9}
+        args = self.sources, self.journals, self.conferences, self.editions
+        proposed, review = from_publishers([self.paper, other], *args)
+        self.assertFalse(proposed)
+        self.assertEqual({r["id"] for r in review if "multiple" in r["reason"]}, {7, 9})
+        other.update(doi=self.doi, status="Published", volume="3", pages="1–8", venue_url=self.url)
+        proposed, review = from_publishers([self.paper, other], *args)
+        self.assertFalse(proposed)
+        self.assertIn("conflicts", review[0]["reason"])
+        found, review = self.scan({**self.paper, "doi": "10.1016/different", "venue_url": self.url})
+        self.assertFalse(found)
+        self.assertTrue(review)
+
+    def test_completion_by_status_stage_and_locator(self):
+        journal = {**self.paper, "status": "Published", "venue_url": self.url,
+                   "doi": self.doi, "pages": "12–21"}
+        self.assertTrue(list(publisher_targets([journal])))
+        self.assertFalse(list(publisher_targets([{**journal, "volume": "8"}])))
+        final = {**journal, "publisher_release": {"stage": "version_of_record"}}
+        self.assertFalse(list(publisher_targets([final])))
+        for stage in ("journal_preproof", "in_press", "early_access"):
+            self.assertTrue(list(publisher_targets([{**journal, "volume": "8",
+                                                     "publisher_release": {"stage": stage}}])))
+        self.assertTrue(list(publisher_targets([{**final, "status": "Accepted"}])))
+        self.assertTrue(list(publisher_targets([{**final, "pages": ""}])))
+        conference = {**journal, "type": "Conference", "doi": ""}
+        self.assertFalse(list(publisher_targets([conference])))
+        self.assertTrue(list(publisher_targets([{**conference, "status": "Accepted"}])))
 
     def test_accepted_in_press_and_idempotent_atomic_changes(self):
         proposals, review = self.scan()

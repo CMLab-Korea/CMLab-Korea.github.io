@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 import unicodedata
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -207,6 +207,26 @@ def select_metric(journal, edition, *, mode="common", year=None, publication_yea
     return record, category
 
 
+def publisher_doi(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    if not value or re.search(r"\s|[\x00-\x1f\x7f]", value):
+        return ""
+    try:
+        parts = urlsplit(value)
+        if parts.scheme:
+            if parts.scheme.lower() != "https" or parts.netloc.lower() != "doi.org" or "?" in value or "#" in value:
+                return ""
+            value = parts.path.removeprefix("/")
+        value = unquote(value, errors="strict").lower()
+    except (ValueError, UnicodeError):
+        return ""
+    if not re.fullmatch(r"10\.\d{4,9}/[a-z0-9._;()/:+-]*[a-z0-9][a-z0-9._;()/:+-]*", value):
+        return ""
+    return "" if value.startswith("10.48550/") else value
+
+
 def validate_catalog(papers):
     require(isinstance(papers, list), "Expected a publication list")
     seen_ids, seen_numbers, seen_titles = set(), set(), set()
@@ -233,11 +253,12 @@ def validate_catalog(papers):
             require(paper["status"] in ("Accepted", "Published"), f"{number}: Invalid peer-reviewed publication status")
         if "doi" in paper:
             doi = paper["doi"]
-            require(kind in ("Journal", "Conference") and isinstance(doi, str)
-                    and re.fullmatch(r"10\.\d{4,9}/[a-zA-Z0-9._;()/:+-]+", doi)
-                    and not doi.lower().startswith("10.48550/") and doi.lower() not in seen_dois,
-                    f"{number}: Invalid or duplicate publisher DOI")
-            seen_dois.add(doi.lower())
+            normalized = publisher_doi(doi)
+            require(kind in ("Journal", "Conference") and normalized and normalized == doi
+                    and normalized not in seen_dois, f"{number}: Invalid, noncanonical or duplicate publisher DOI")
+            link_doi = publisher_doi(paper.get("venue_url"))
+            require(not link_doi or link_doi == normalized, f"{number}: Publisher link and DOI disagree")
+            seen_dois.add(normalized)
         if "publisher_release" in paper:
             release = paper["publisher_release"]
             require(kind in ("Journal", "Conference") and isinstance(release, dict)
