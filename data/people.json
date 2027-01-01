@@ -60,23 +60,35 @@
   },
   {
     "group": "core",
-    "degree": "M.S. candidate",
+    "degree": "Ph.D. candidate",
     "name": "Sukhun Ko",
     "photo": "assets/img/people/sukhun-ko.webp",
-    "semester": "25-1",
+    "semester": "27-1",
     "url": "https://hun-hub.github.io/",
     "sort_family_ko": "고",
-    "email": "looloo330@cau.ac.kr"
+    "email": "looloo330@cau.ac.kr",
+    "academic_history": [
+      {
+        "degree": "M.S. candidate",
+        "admission_semester": "25-1"
+      }
+    ]
   },
   {
     "group": "core",
-    "degree": "M.S. candidate",
+    "degree": "Ph.D. candidate",
     "name": "Weeyoung Kwon",
     "photo": "assets/img/people/weeyoung-kwon.webp",
-    "semester": "25-1",
+    "semester": "27-1",
     "url": "https://klavna.github.io/WeeyoungKwon.github.io/",
     "sort_family_ko": "권",
-    "email": "weeyoungkwon@cau.ac.kr"
+    "email": "weeyoungkwon@cau.ac.kr",
+    "academic_history": [
+      {
+        "degree": "M.S. candidate",
+        "admission_semester": "25-1"
+      }
+    ]
   },
   {
     "group": "core",
@@ -101,16 +113,16 @@
     "sort_family_ko": "서"
   },
   {
-    "group": "intern",
-    "degree": "Research intern",
+    "group": "core",
+    "degree": "M.S. candidate",
     "name": "Yujin Jeong",
     "photo": "assets/img/people/yujin-jeong.webp",
     "semester": "27-1",
     "sort_family_ko": "정"
   },
   {
-    "group": "intern",
-    "degree": "Research intern",
+    "group": "core",
+    "degree": "M.S. candidate",
     "name": "Moonseung Choi",
     "photo": "assets/img/people/moonseung-choi.webp",
     "semester": "27-1",

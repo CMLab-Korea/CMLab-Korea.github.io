@@ -103,6 +103,57 @@ def member_homepages(people, collaborators):
     return {key: profiles.get(next(iter(ids)), "") for key, ids in owners.items() if len(ids) == 1}
 
 
+def people_roster_fallback(html, people):
+    """Keep current roster and semester notation available without JavaScript."""
+    for group in ("core", "intern"):
+        members = sorted((person for person in people if person["group"] == group), key=lambda person: (
+            not person["degree"].startswith("Ph.D."), person["semester"],
+            person.get("sort_family_ko", ""), person["name"].casefold(),
+        ))
+        rows = []
+        for person in members:
+            name = escape(person["name"])
+            url = href(person.get("url"))
+            label = f'<a href="{url}">{name}</a>' if url else name
+            term = escape(person["semester"])
+            notation = f"({term})" if group == "intern" else f"[{term}]"
+            note = f' · {escape(person["note"])}' if person.get("note") else ""
+            rows.append(f'<li id="member-{member_name_key(person["name"])}">{label} · '
+                        f'{escape(person["degree"])} {notation}{note}</li>')
+        if rows:
+            pattern = rf'(<div\b[^>]*\bid="{group}-people"[^>]*></div>)'
+            fallback = f'<noscript><ul aria-label="{group.title()} roster">{"".join(rows)}</ul></noscript>'
+            html = re.sub(pattern, lambda match: match[1] + fallback, html, count=1)
+    alumni = []
+    for person in people:
+        former = person["group"] == "alumni"
+        history = ""
+        legacy = person.get("alumni")
+        if legacy:
+            history = f'M.S. · {legacy["from"]} → {legacy["to"]}'
+        else:
+            completed = next((program for program in person.get("academic_history", [])
+                              if program["degree"] == "M.S. candidate"
+                              and program.get("completion_verified") is True), None)
+            if completed:
+                start, end = completed["admission_semester"], completed.get("end_semester")
+                history = "M.S. completed · " + (f"{start} → {end}" if end else f"admitted {start}")
+        if former or (person["group"] == "core" and person["degree"].startswith("Ph.D.") and history):
+            name = escape(person["name"])
+            url = href(person.get("url"))
+            label = f'<a href="{url}">{name}</a>' if url else name
+            since = legacy["phd_since"] if legacy else person["semester"]
+            role = "Former member" if former else f"Ph.D. candidate at CMLab · since {since}"
+            detail = f" · {escape(history)}" if history else ""
+            anchor = f' id="member-{member_name_key(person["name"])}"' if former else ""
+            alumni.append(f"<li{anchor}>{label}{detail} · {escape(role)}</li>")
+    if alumni:
+        fallback = '<noscript><ul aria-label="Alumni roster">' + "".join(alumni) + "</ul></noscript>"
+        html = re.sub(r'(<div\b[^>]*\bid="alumni"[^>]*></div>)',
+                      lambda match: match[1] + fallback, html, count=1)
+    return html
+
+
 def linked_member_byline(byline, homepages):
     chunks = re.split(r"(,\s*(?:and\s+)?|\s+and\s+)", byline, flags=re.I)
     for index, value in enumerate(chunks):
@@ -599,6 +650,7 @@ def stage(site, root=ROOT):
                                 '<div id="gallery-events"></div><noscript><ul>' +
                                 "".join(rows) + '</ul></noscript>', 1)
         if name == "people.html":
+            html = people_roster_fallback(html, people)
             def selected_achievement(match):
                 paper = by_id.get(int(match[1]))
                 return achievement_meta(paper, venues[1].get(paper.get("conference_edition_id"))) if paper else ""
