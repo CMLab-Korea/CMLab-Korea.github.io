@@ -48,7 +48,8 @@ def update_catalog(papers, news):
             paper = by_id[update["id"]]
             acceptance = update.get("acceptance")
             for field in LINK_FIELDS:
-                if field == "venue_url" and acceptance and paper.get("status") == "Published" and paper.get("venue_url"):
+                if field == "venue_url" and acceptance and paper.get("venue_url") and (
+                        paper.get("status") == "Published" or paper.get("publisher_release") or paper.get("doi")):
                     continue
                 if field in update:
                     if not public_url(update[field]):

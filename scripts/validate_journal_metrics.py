@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 import unicodedata
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -207,10 +207,31 @@ def select_metric(journal, edition, *, mode="common", year=None, publication_yea
     return record, category
 
 
+def publisher_doi(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    if not value or re.search(r"\s|[\x00-\x1f\x7f]", value):
+        return ""
+    try:
+        parts = urlsplit(value)
+        if parts.scheme:
+            if parts.scheme.lower() != "https" or parts.netloc.lower() != "doi.org" or "?" in value or "#" in value:
+                return ""
+            value = parts.path.removeprefix("/")
+        value = unquote(value, errors="strict").lower()
+    except (ValueError, UnicodeError):
+        return ""
+    if not re.fullmatch(r"10\.\d{4,9}/[a-z0-9._;()/:+-]*[a-z0-9][a-z0-9._;()/:+-]*", value):
+        return ""
+    return "" if value.startswith("10.48550/") else value
+
+
 def validate_catalog(papers):
     require(isinstance(papers, list), "Expected a publication list")
     seen_ids, seen_numbers, seen_titles = set(), set(), set()
     prefixes = {"Journal": "J", "Conference": "C", "Preprint": "U"}
+    seen_dois = set()
     for paper in papers:
         require(isinstance(paper, dict), "Invalid publication record")
         paper_id = paper.get("id")
@@ -230,6 +251,28 @@ def validate_catalog(papers):
                     for key in ("venue", "venue_short", "status")), "Missing publication display metadata")
         if kind in ("Journal", "Conference"):
             require(paper["status"] in ("Accepted", "Published"), f"{number}: Invalid peer-reviewed publication status")
+        if "doi" in paper:
+            doi = paper["doi"]
+            normalized = publisher_doi(doi)
+            require(kind in ("Journal", "Conference") and normalized and normalized == doi
+                    and normalized not in seen_dois, f"{number}: Invalid, noncanonical or duplicate publisher DOI")
+            link_doi = publisher_doi(paper.get("venue_url"))
+            require(not link_doi or link_doi == normalized, f"{number}: Publisher link and DOI disagree")
+            seen_dois.add(normalized)
+        if "publisher_release" in paper:
+            release = paper["publisher_release"]
+            require(kind in ("Journal", "Conference") and isinstance(release, dict)
+                    and release and not set(release) - {"stage", "available_online"},
+                    f"{number}: Invalid publisher release metadata")
+            if "stage" in release:
+                allowed = {"journal_preproof", "in_press", "early_access", "version_of_record"} if kind == "Journal" else {"proceedings"}
+                require(release["stage"] in allowed, f"{number}: Invalid publisher release stage")
+            if "available_online" in release:
+                iso(release["available_online"])
+            evidence = paper.get("release_evidence", {}).get("publisher_release")
+            require(public_url(evidence) or bool(isinstance(evidence, str) and re.fullmatch(
+                r"https://openreview\.net/forum\?id=[A-Za-z0-9_-]+", evidence)),
+                f"{number}: Missing public release evidence")
         if "historical_distinction_rate" in paper:
             rate = paper["historical_distinction_rate"]
             require(kind == "Conference" and paper.get("distinction") in ("Oral", "Highlight")

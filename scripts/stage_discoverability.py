@@ -474,9 +474,9 @@ def semantic_markup(url, title, description, name, papers):
                 if href(paper.get(key)) and paper[key] not in paper.get("unavailable_urls", [])))
             doi = re.search(r"https://doi\.org/(10\.\d{4,9}/[^\s)]+)",
                             " ".join([paper.get("venue_url") or "", paper.get("source_venue") or ""]))
-            if paper.get("status") == "Published" and doi:
+            if paper.get("doi") or (paper.get("status") == "Published" and doi):
                 work["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI",
-                                      "value": doi[1].rstrip(".,")}
+                                      "value": paper.get("doi") or doi[1].rstrip(".,")}
             if references:
                 work["sameAs"] = references
             graph.append(work)

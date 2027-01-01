@@ -10,7 +10,7 @@ on:
         default: true
       verify_tracking:
         type: boolean
-        description: Re-run the three known cases by title with arXiv IDs hidden
+        description: Verify held-out arXiv cases and the J9 publisher record
         default: false
 permissions:
   contents: read
@@ -69,15 +69,16 @@ jobs:
           printf 'health=%s\n' "$health" >> "$GITHUB_OUTPUT"
           {
             printf 'Health: %s · Outcome: %s · Last healthy production scan: %s\n\n' "$health" "$(jq -r '.outcome // "DIAGNOSTIC"' "$report")" "$last_healthy"
-            jq -c '{sources,http,fallback_verification,otter_found,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length}))}' "$report"
+            jq -c '{sources,http,fallback_verification,publisher_held_out,otter_found,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length}))}' "$report"
             printf '## Publication release discovery\n\n'
-            jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence)"' "$report"
+            jq -r '"Newly verified candidates: \(.proposals | length) · Review Required: \(.review_required | length)"' "$report"
+            jq -r '(.proposals[], .review_required[]) | "- ID \(.id) · \(.decision) · \(.field) · \(.url) · evidence \(.evidence) \(.changes // {})"' "$report"
             jq -r '.provider_errors[] | "- Incomplete source · \(.)"' "$report"
             jq -r '.new_publication_review[]? | "- New paper · \(.decision) · \(.url)"' "$report"
             jq -r '.tracking_verification[]? | "- Held-out title lookup · ID \(.id) · matched \(.matched)"' "$report"
             jq -r '.official_verification[]? | "- Official arXiv metadata · ID \(.id) · matched \(.matched) · date \(.published // "unverified")"' "$report"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -cr '"::notice::Release verification " + ({health,outcome,sources,http,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length})),fallback:.fallback_verification,otter_found,proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
+          jq -cr '"::notice::Release verification " + ({health,outcome,sources,http,code_categories:((.code_audit // []) | group_by(.classification) | map({category:.[0].classification,count:length})),fallback:.fallback_verification,publisher_held_out,otter_found,proposals:(.proposals|length), review:(.review_required|length), new_leads:(.new_publication_review|length), providers:.provider_errors, tracking:.tracking_verification, official:.official_verification}|tojson)' "$report"
       - uses: actions/upload-artifact@v4
         with:
           name: publication-release-discovery
@@ -105,9 +106,13 @@ jobs:
             printf 'The same proposed changes already have a PR.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.ref | startswith("automation/publication-releases-")) | .number')
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.ref | startswith("automation/publication-releases-")) | "- [PR #\(.number)](\(.html_url))"')
           if [[ -n "$open" ]]; then
-            printf 'A release discovery PR is already open.\n' >> "$GITHUB_STEP_SUMMARY"
+            {
+              printf '\n### Pending PR blocker\n%s\n\n' "$open"
+              printf 'Verified candidates deferred until the pending PR is resolved:\n'
+              jq -r '.proposals[] | "- ID \(.id) · \(.field) · \(.url) \(.changes // {})"' "$report"
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git fetch --no-tags origin main
@@ -115,7 +120,7 @@ jobs:
             printf 'Main advanced during discovery. The next scan will use the new catalog.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          jq -r '.proposals[] | "- Publication ID \(.id) · \(.field) · \(.url) · evidence \(.evidence)"' "$report" > "$RUNNER_TEMP/release-pr.md"
+          jq -r '.proposals[] | "- Publication ID \(.id) · \(.field) · \(.url) · evidence \(.evidence) \(.changes // {})"' "$report" > "$RUNNER_TEMP/release-pr.md"
           jq -r '.proposals[] | "<!-- release-candidate:\(.key) -->"' "$report" >> "$RUNNER_TEMP/release-pr.md"
           remote_branch=$(git ls-remote --heads origin "refs/heads/$branch")
           if [[ -z "$remote_branch" ]]; then
@@ -159,8 +164,8 @@ jobs:
         run: |
           report="$RUNNER_TEMP/publication-release-discovery.json"
           python -B scripts/discover_publication_releases.py --verify-tracking --report "$report"
-          jq '{health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,otter_found}' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -cr '"::notice::Release verification " + ({health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,otter_found}|tojson)' "$report"
+          jq '{health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,publisher_held_out,otter_found}' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -cr '"::notice::Release verification " + ({health,provider_errors,sources,http,tracking_verification,official_verification,fallback_verification,publisher_held_out,otter_found}|tojson)' "$report"
           if [[ "$(jq -r .health "$report")" == BLOCKED ]]; then
             echo '::error::Core release tracking was blocked.'
             exit 1
