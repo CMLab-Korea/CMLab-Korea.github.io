@@ -20,6 +20,19 @@ from validate_journal_metrics import validate_catalog
 
 
 class DiscoverabilityTest(unittest.TestCase):
+    def test_static_member_homepages_preserve_names_order_and_marks(self):
+        from stage_discoverability import linked_member_byline, member_homepages
+        people = [
+            {"name": "A Member", "aliases": ["A. Member"], "group": "alumni",
+             "url": "https://example.edu/profile/"},
+            {"name": "Same Name", "url": "https://example.edu/member"},
+            {"name": "No Homepage"},
+        ]
+        collaborators = [{"person": "Same Name", "url": "https://example.edu/other"}]
+        markup = linked_member_byline("Same Name*, A. Member† and No Homepage", member_homepages(people, collaborators))
+        self.assertEqual(markup, 'Same Name*, <a href="https://example.edu/profile/" '
+                         'rel="noopener noreferrer">A. Member</a>† and No Homepage')
+
     def test_gallery_validates_bilingual_fields_catalog_numbers_and_media(self):
         events = read_json(ROOT, "gallery.json")
         validate_gallery(events, ROOT)

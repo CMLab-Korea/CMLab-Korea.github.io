@@ -20,6 +20,13 @@ Historical URLs in the repository's editorial fields and media manifest document
 
 The [Publication Lifecycle contract](publication-lifecycle.md) governs Catalog transitions and derived output verification. Common-edition JCR display includes Accepted and Published journals. SCIE at Publication uses separate verified evidence for the final publication year.
 
+## Member homepage registration
+
+1. Match the PI-provided name and public homepage URL to the existing record in `data/people.json`. Check the canonical name, explicit author aliases and current affiliation. Resolve namesakes or uncertain aliases with the PI before linking.
+2. Set that record's `url` to the approved public HTTPS homepage. Keep it when the same person becomes an alumnus. If there is no homepage, leave the field unset and use the existing name display and internal navigation.
+3. Let the People and author renderers reuse the Registry URL. Check Publications, Additional Research Outputs and their static fallback wherever an author byline exists. Check the Home pages and Research Network for regressions without adding new bylines or changing collaborator identities.
+4. Verify existing links, author order and role marks, CI and the live Pages output after deployment. Keep homepage registration separate from paper metadata and general prose.
+
 ## CMLab OS publication join
 
 Read the public Website Catalog and join by its numeric `id`. This ID survives a transition from U to C/J. Display `short` (fall back to `title`), `type`, `status`, `catalog_number`, `venue` and `venue_short`. `accepted_on` is optional and comes from an approved publication acceptance news entry. Keep dates at the precision supplied.
