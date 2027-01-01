@@ -5,7 +5,6 @@
     "name": "Dahyeon Kye",
     "photo": "assets/img/people/dahyeon-kye.webp",
     "semester": "26-1",
-    "note": "Lab Manager",
     "url": "https://rpdahxn.github.io/",
     "alumni": {
       "from": "24-1",
@@ -33,6 +32,7 @@
     "group": "core",
     "degree": "Ph.D. candidate",
     "name": "Seungho Choi",
+    "note": "Lab Manager",
     "photo": "assets/img/people/choi-seungho.webp",
     "semester": "26-1",
     "url": "https://oh-gnues-iohc.github.io/",
