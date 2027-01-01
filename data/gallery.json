@@ -1,5 +1,36 @@
 [
   {
+    "id": "12-30-2026-annual-research-meetup-pai-lab",
+    "title": "2026 Annual Research Meetup with PAI Lab",
+    "date": "2026-12-30",
+    "location": "Chung-Ang University, Seoul, South Korea",
+    "category": "Lab gathering",
+    "links": [
+      {
+        "label": "PAI Lab",
+        "url": "https://pailab.cau.ac.kr/"
+      }
+    ],
+    "title_ko": "2026 CMLab × PAI Lab 연례 공동 연구 교류회",
+    "summary": "CMLab and PAI Lab held their 2026 Annual Research Meetup, bringing together members of both laboratories for research presentations, academic discussions, and a year-end gathering. The event provided an opportunity to share research interests, exchange ideas, and strengthen connections across the two labs.",
+    "summary_ko": "CMLab과 PAI Lab은 2026년 연례 공동 연구 교류회를 개최하였습니다. 양 연구실 구성원들이 함께 연구 발표와 학술적 논의를 진행하고 송년 모임을 가지며, 서로의 연구 관심사를 공유하고 연구실 간 교류를 확대하는 시간을 가졌습니다.",
+    "catalog_number": "L45",
+    "media_folder": "12-30-2026-annual-research-meetup-pai-lab",
+    "media": [
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/01-campus-group.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/02-dinner-venue-group.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/03-meetup-room.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/04-research-talk-and-audience.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/05-research-talk-from-aisle.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/06-attendees-in-lecture-room.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/07-projected-research-grid.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/08-presentation-slide-with-icons.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/09-research-slide-and-attendee.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/10-presentation-screen-closeup.jpg",
+      "assets/img/gallery/12-30-2026-annual-research-meetup-pai-lab/11-event-materials.jpg"
+    ]
+  },
+  {
     "id": "12-23-2026-creators-united-2026",
     "title": "Creators United 2026",
     "date": "2026-12-23",
