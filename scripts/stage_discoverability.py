@@ -81,7 +81,39 @@ def selected_work_pools(papers):
             [paper for paper in papers if paper["type"] != "Preprint"][:10])
 
 
-def publication_list(papers, registry=None, editions=None):
+def member_name_key(name):
+    return "".join(c for c in unicodedata.normalize("NFKC", name).lower() if c.isalnum())
+
+
+def member_homepages(people, collaborators):
+    """Use the member registry for static bylines and leave ambiguous identities plain."""
+    owners = {}
+    profiles = {}
+    for rank, person in enumerate([*people, *collaborators]):
+        names = [person.get("name") or person.get("person"), person.get("author_name"),
+                 *person.get("aliases", [])]
+        keys = {member_name_key(name) for name in names if name} - {""}
+        for key in keys:
+            owners.setdefault(key, set()).add(rank)
+        url = person.get("url") or ""
+        parts = urlsplit(url)
+        if (rank < len(people) and parts.scheme == "https" and parts.hostname
+                and not (parts.username or parts.password)):
+            profiles[rank] = escape(url, quote=True)
+    return {key: profiles.get(next(iter(ids)), "") for key, ids in owners.items() if len(ids) == 1}
+
+
+def linked_member_byline(byline, homepages):
+    chunks = re.split(r"(,\s*(?:and\s+)?|\s+and\s+)", byline, flags=re.I)
+    for index, value in enumerate(chunks):
+        name, marks = re.fullmatch(r"(.*?)([*†‡+]*)", value, re.S).groups()
+        url = homepages.get(member_name_key(name)) if index % 2 == 0 else ""
+        chunks[index] = (f'<a href="{url}" rel="noopener noreferrer">{escape(name)}</a>{escape(marks)}'
+                         if url else escape(value))
+    return "".join(chunks)
+
+
+def publication_list(papers, registry=None, editions=None, homepages=None):
     rows = []
     for paper in papers:
         links = []
@@ -115,7 +147,7 @@ def publication_list(papers, registry=None, editions=None):
         badge = paper_distinction(paper, edition)
         rows.append(
             f'<li id="paper-{int(paper["id"])}"><strong>{escape(paper["title"])}</strong>'
-            f'<br>{escape(paper.get("authors", ""))}<br>'
+            f'<br>{linked_member_byline(paper.get("authors", ""), homepages or {})}<br>'
             f'{escape(paper_credit(paper))}{metric_label}{badge}'
             + (" · " + " · ".join(links) if links else "") + "</li>"
         )
@@ -359,7 +391,7 @@ def shared_footer(site):
     return re.sub(r'((?:href|src)=")(?!(?:/|#|[a-z]+:))', r'\1/', footer)
 
 
-def additional_outputs(html, records):
+def additional_outputs(html, records, homepages=None):
     groups = {}
     for record in records:
         identifier = escape(record["id"])
@@ -369,7 +401,7 @@ def additional_outputs(html, records):
                   if date else "")
         if record.get("title"):
             detail += (f'<h4 class="archive-paper-title">{escape(record["title"])}</h4>'
-                       f'<p>{escape(record["authors"])}</p><p class="archive-venue">{escape(record["venue"])}</p>')
+                       f'<p>{linked_member_byline(record["authors"], homepages or {})}</p><p class="archive-venue">{escape(record["venue"])}</p>')
         else:
             detail += f'<p>{escape(record["text"])}</p>'
         detail += "".join(f'<a class="archive-link" href="{href(link["url"])}">{escape(link["label"])}</a>'
@@ -529,8 +561,11 @@ def stage(site, root=ROOT):
         (data / name).exists() for name in ("conferences.json", "conference-editions.json")
     ) else ({}, {})
     counts = publication_counts(papers, read_json(site, "research-output.json"))
+    people = read_json(site, "people.json") if (data / "people.json").is_file() else []
+    collaborators = read_json(site, "collaborators.json") if (data / "collaborators.json").is_file() else []
+    homepages = member_homepages(people, collaborators)
     fallback = {
-        "publications.html": ("Publication catalog", publication_list(papers, journals, venues[1])),
+        "publications.html": ("Publication catalog", publication_list(papers, journals, venues[1], homepages)),
         "projects.html": ("Public project records", project_list(projects)),
     }
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -574,7 +609,7 @@ def stage(site, root=ROOT):
         if name == "publications.html":
             html = html.replace('<!-- academic-horizon -->', horizon(*venues, papers), 1)
             if (data / 'publication-archive.json').is_file():
-                html = additional_outputs(html, read_json(site, 'publication-archive.json'))
+                html = additional_outputs(html, read_json(site, 'publication-archive.json'), homepages)
         if name in fallback:
             label, listing = fallback[name]
             html = html.replace("</main>", f'<section class="section-wrap" id="catalog-static"><h2>{label}</h2>{listing}</section></main>', 1)
