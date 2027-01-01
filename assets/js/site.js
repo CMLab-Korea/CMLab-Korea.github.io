@@ -1364,14 +1364,29 @@
         card.append(heading, degree);
         if (person.note) card.append(node('small', 'member-note', person.note));
         if (person.email) card.append(nameLink('Email', 'mailto:' + person.email, 'profile-link member-email'));
-        $('#' + person.group + '-people').append(card);
+        const former = person.group === 'alumni';
+        if (!former) $('#' + person.group + '-people').append(card);
+        const history = [];
         if (person.alumni) {
-          const {from, to, phd_since} = person.alumni;
+          const {from, to} = person.alumni;
+          history.push('M.S. · ' + from + ' → ' + to);
+        } else {
+          const completed = person.academic_history?.find(program =>
+            program.degree === 'M.S. candidate' && program.completion_verified === true);
+          if (completed) {
+            const start = completed.admission_semester;
+            const end = completed.end_semester;
+            history.push('M.S. completed · ' + (end ? start + ' → ' + end : 'admitted ' + start));
+          }
+        }
+        if (former || (person.group === 'core' && degreeRank(person) === 0 && history.length)) {
           const alumni = node('article', 'alumni-card');
+          if (former) alumni.id = card.id;
           const alumniName = node('h3');
           alumniName.append(nameLink(person.name, person.url));
-          alumni.append(alumniName, node('p', '', 'M.S. · ' + from + ' → ' + to),
-            node('p', 'member-note', 'Ph.D. candidate at CMLab · since ' + phd_since));
+          alumni.append(alumniName, ...history.map(line => node('p', '', line)));
+          const since = person.alumni?.phd_since || person.semester;
+          alumni.append(node('p', 'member-note', former ? 'Former member' : 'Ph.D. candidate at CMLab · since ' + since));
           $('#alumni').append(alumni);
         }
       }

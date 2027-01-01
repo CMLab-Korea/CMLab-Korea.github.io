@@ -124,6 +124,33 @@ def people_roster_fallback(html, people):
             pattern = rf'(<div\b[^>]*\bid="{group}-people"[^>]*></div>)'
             fallback = f'<noscript><ul aria-label="{group.title()} roster">{"".join(rows)}</ul></noscript>'
             html = re.sub(pattern, lambda match: match[1] + fallback, html, count=1)
+    alumni = []
+    for person in people:
+        former = person["group"] == "alumni"
+        history = ""
+        legacy = person.get("alumni")
+        if legacy:
+            history = f'M.S. · {legacy["from"]} → {legacy["to"]}'
+        else:
+            completed = next((program for program in person.get("academic_history", [])
+                              if program["degree"] == "M.S. candidate"
+                              and program.get("completion_verified") is True), None)
+            if completed:
+                start, end = completed["admission_semester"], completed.get("end_semester")
+                history = "M.S. completed · " + (f"{start} → {end}" if end else f"admitted {start}")
+        if former or (person["group"] == "core" and person["degree"].startswith("Ph.D.") and history):
+            name = escape(person["name"])
+            url = href(person.get("url"))
+            label = f'<a href="{url}">{name}</a>' if url else name
+            since = legacy["phd_since"] if legacy else person["semester"]
+            role = "Former member" if former else f"Ph.D. candidate at CMLab · since {since}"
+            detail = f" · {escape(history)}" if history else ""
+            anchor = f' id="member-{member_name_key(person["name"])}"' if former else ""
+            alumni.append(f"<li{anchor}>{label}{detail} · {escape(role)}</li>")
+    if alumni:
+        fallback = '<noscript><ul aria-label="Alumni roster">' + "".join(alumni) + "</ul></noscript>"
+        html = re.sub(r'(<div\b[^>]*\bid="alumni"[^>]*></div>)',
+                      lambda match: match[1] + fallback, html, count=1)
     return html
 
 
