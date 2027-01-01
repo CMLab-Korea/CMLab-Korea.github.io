@@ -81,6 +81,7 @@ Real-World AI Systems and Industry Translation is a cross-cutting application di
 - Do not overwrite the old assets repo and its GitHub Actions. Keep publication URLs and old paths working during migration planning.
 - Treat user-provided initial v1.1 archive as preliminary. Check every publication, collaborator, student and link before production launch.
 - For small future data updates, change the relevant structured data entry only and follow the same verification and publication workflow.
+- Follow the [People academic status transition procedure](docs/public-data-interfaces.md#people-academic-status-transitions) for PI-confirmed role and degree changes. Keep future academic changes in Draft until the explicit effective-time and roster checks pass.
 - For new Projects records and changes, use the [Project Registry registration rules](docs/public-data-interfaces.md#register-a-new-project) and the shared card, timeline and Pages fallback.
 - When adding a paper or Lab Life event, run `python3 scripts/index_site_media.py --sync-folders` and commit the generated stable upload folder with the catalog record. Keep existing media folder names across display and lifecycle changes. See [Pages media and size reporting](docs/pages-media-size.md).
 - Use the existing Gallery importer and privacy guard for Lab Life photo batches. Follow the [Quick Start](docs/gallery-quick-start.md) and [operations record](docs/gallery-operations-record.md).

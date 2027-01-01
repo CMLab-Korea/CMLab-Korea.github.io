@@ -27,6 +27,13 @@ The [Publication Lifecycle contract](publication-lifecycle.md) governs Catalog t
 3. Let the People and author renderers reuse the Registry URL. Check Publications, Additional Research Outputs and their static fallback wherever an author byline exists. Check the Home pages and Research Network for regressions without adding new bylines or changing collaborator identities.
 4. Verify existing links, author order and role marks, CI and the live Pages output after deployment. Keep homepage registration separate from paper metadata and general prose.
 
+## People academic status transitions
+
+- Ask the PI for the member name, change type, previous and new states, official effective date and time zone, confirmation or evidence, and any facts to retain. Update the existing record and preserve identity, aliases, homepage and author links.
+- A PI-confirmed operational role can change immediately. Apply academic states only at or after the confirmed effective time. Keep a future change in its own Draft PR and leave the current public registry in place. A Draft PR has no scheduled deployment. Reconfirm the roster and degree labels when due, run CI, squash merge, then verify Pages and the live roster.
+- `degree` and `semester` describe the current profile. An intern's `(YY-T)` is expected admission, and a graduate researcher's `[YY-T]` is the actual start of the current degree. Record prior admission with optional `academic_history` entries containing `degree` and `admission_semester`. Use the existing `alumni` convention only for verified completion history. An admission-only entry implies no graduation date or degree award.
+- Verify group totals, degree and semester sorting, bylines and links, and both browser and static output. Never publish a missing degree label by inferring a degree from the group.
+
 ## CMLab OS publication join
 
 Read the public Website Catalog and join by its numeric `id`. This ID survives a transition from U to C/J. Display `short` (fall back to `title`), `type`, `status`, `catalog_number`, `venue` and `venue_short`. `accepted_on` is optional and comes from an approved publication acceptance news entry. Keep dates at the precision supplied.
